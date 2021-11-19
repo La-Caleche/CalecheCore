@@ -8,15 +8,13 @@ def commonCollectionVersion = '4.4'
 def log4jVersion = '2.14.1'
 
 def guavaVersion = '25.0-jre'
+def gsonVersion = '2.8.9'
 
 def snakeyamlVersion = '1.27'
 def jsonVersion = '20190722'
-def joorVersion = '0.9.13'
+def joorVersion = '0.9.14'
 
 def jacksonVersion = '2.12.2'
-
-def minecraftVersion = '1.17.1-R0.1-SNAPSHOT'
-def waterfallVersion = '1.17.1-R0.1-SNAPSHOT'
 
 dependencies {
     compiledImplementation group: 'mysql', name: 'mysql-connector-java', version: sqlVersion
@@ -30,6 +28,7 @@ dependencies {
     compiledImplementation group: 'org.apache.logging.log4j', name: 'log4j-core', version: log4jVersion
 
     compiledImplementation group: 'com.google.guava', name: 'guava', version: guavaVersion
+    compiledImplementation group: 'com.google.code.gson', name: 'gson', version: gsonVersion
 
     compiledImplementation group: 'org.yaml', name: 'snakeyaml', version: snakeyamlVersion
     compiledImplementation group: 'org.json', name: 'json', version: jsonVersion
@@ -37,10 +36,6 @@ dependencies {
 
     implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: jacksonVersion
     implementation group: 'com.fasterxml.jackson.core', name: 'jackson-core', version: jacksonVersion
-
-    implementation group: 'org.spigotmc', name: 'spigot', version: minecraftVersion
-    implementation group: 'com.destroystokyo.paper', name: 'paper-api', version: minecraftVersion
-    implementation group: 'io.github.waterfallmc', name: 'waterfall-api', version: waterfallVersion
 
     testImplementation group: 'org.jooq', name: 'joor', version: joorVersion
 }

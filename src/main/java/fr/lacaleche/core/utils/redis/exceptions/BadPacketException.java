@@ -1,0 +1,21 @@
+package fr.lacaleche.core.utils.redis.exceptions;
+
+
+import fr.lacaleche.core.utils.redis.packet.interfaces.IPacket;
+
+import java.io.IOException;
+
+public class BadPacketException extends IOException {
+
+	public BadPacketException(int packetId) {
+		super("No packet for id " + packetId + " (0x" + Integer.toHexString(packetId).toUpperCase() + ")");
+	}
+
+	public BadPacketException(Class<? extends IPacket> clazz) {
+		super("No packet id for class " + clazz.getName());
+	}
+
+	public BadPacketException(String s) {
+		super(s);
+	}
+}

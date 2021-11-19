@@ -1,8 +1,12 @@
 package fr.lacaleche.core;
 
+import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.utils.jyaml.Config;
+import fr.lacaleche.core.utils.mysql.SQLManager;
+import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
+import fr.lacaleche.core.utils.transaction.interfaces.ITransactionManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -16,6 +20,10 @@ public class CalecheCoreImpl implements CalecheCore {
     private Logger    logger;
     private Config config;
     private SentryAPI sentryAPI;
+
+    private IListenerManager listenerManager;
+    private ITransactionManager transactionManager;
+    private JedisFactory factory;
 
     public CalecheCoreImpl() {
         core = this;
@@ -45,6 +53,26 @@ public class CalecheCoreImpl implements CalecheCore {
     }
 
     @Override
+    public boolean connectSql() {
+        return SQLManager.setupConnection();
+    }
+
+    @Override
+    public boolean disconnectSql() {
+        return SQLManager.closeConnections();
+    }
+
+    @Override
+    public void registerJedisFactory(JedisFactory factory) {
+        this.factory = factory;
+    }
+
+    @Override
+    public JedisFactory getJedisFactory() {
+        return factory;
+    }
+
+    @Override
     public Logger getLogger() {
         StackTraceElement[] elems = Thread.currentThread().getStackTrace();
         String[] splitted = elems[3].getClassName().split("\\.");
@@ -59,6 +87,26 @@ public class CalecheCoreImpl implements CalecheCore {
     @Override
     public SentryAPI getSentry() {
         return this.sentryAPI;
+    }
+
+    @Override
+    public IListenerManager getListenerManager() {
+        return listenerManager;
+    }
+
+    @Override
+    public void setListenerManager(IListenerManager listenerManager) {
+        this.listenerManager = listenerManager;
+    }
+
+    @Override
+    public ITransactionManager getTransactionManager() {
+        return this.transactionManager;
+    }
+
+    @Override
+    public void setTransactionManager(ITransactionManager manager) {
+        this.transactionManager = manager;
     }
 
     public static CalecheCore getCore() {

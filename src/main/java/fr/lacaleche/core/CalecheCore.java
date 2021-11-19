@@ -1,12 +1,35 @@
 package fr.lacaleche.core;
 
+import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.utils.jyaml.Config;
+import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
+import fr.lacaleche.core.utils.transaction.interfaces.ITransactionManager;
 import org.apache.logging.log4j.Logger;
 
 public interface CalecheCore {
 
     public static String version = "@VERSION@";
+
+    /**
+     * TODO
+     * */
+    JedisFactory getJedisFactory();
+
+    /**
+     * TODO
+     * */
+    Config getConfig();
+
+    /**
+     * TODO
+     * */
+    boolean inDev();
+
+    /**
+     * TODO
+     * */
+    String getAppName();
 
     /**
      * Get logger for Aldostra
@@ -36,21 +59,54 @@ public interface CalecheCore {
      * */
     void setLogger(Logger logger);
 
+    /**
+     * Connect Core to SQL.
+     *
+     * @since 1.0.0
+     *
+     * @return true or false depend on connection succed or not
+     * */
+    boolean connectSql();
+
+    /**
+     * Disconnect SQL from all connections
+     *
+     * @since 1.0.0
+     *
+     * @return true or false depends on disconnection succeed or not
+     * */
+    boolean disconnectSql();
 
     /**
      * TODO
      * */
-    Config getConfig();
+    void registerJedisFactory(JedisFactory factory);
+
+    /**
+     * Get listener manager that manage modules listeners
+     *
+     * @since 2.0.0
+     *
+     * */
+    IListenerManager getListenerManager();
 
     /**
      * TODO
      * */
-    boolean inDev();
+    void setListenerManager(IListenerManager manager);
+
+    /**
+     * Get transaction manager that manage transactions
+     *
+     * @since 2.0.0
+     *
+     * */
+    ITransactionManager getTransactionManager();
 
     /**
      * TODO
      * */
-    String getAppName();
+    void setTransactionManager(ITransactionManager manager);
 
     /**
      * TODO

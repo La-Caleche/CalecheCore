@@ -1,4 +1,4 @@
-package fr.lacaleche.core.mysql.interfaces;
+package fr.lacaleche.core.utils.mysql.interfaces;
 
 public interface Model extends DbObject {
     
