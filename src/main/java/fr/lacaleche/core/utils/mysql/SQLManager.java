@@ -1,9 +1,10 @@
-package fr.lacaleche.core.mysql;
+package fr.lacaleche.core.utils.mysql;
 
 import com.mysql.jdbc.PreparedStatement;
 import fr.lacaleche.core.CalecheCore;
 import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.jyaml.Config;
+import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 
 import java.sql.*;
 import java.util.Timer;
@@ -80,7 +81,7 @@ public class SQLManager {
             return true;
         } catch (SQLException e) {
             Logger.err("SQL ERROR: " + e.getMessage());
-            CalecheCore.get().getSentry().captureException(e);
+            SentryAPIImpl.getInstance().captureException(e);
             return false;
         }
     }
@@ -141,7 +142,7 @@ public class SQLManager {
             } else openConnection();
         } catch (SQLException e) {
             Logger.err("SQL ERROR:" + e.getMessage());
-            CalecheCore.get().getSentry().captureException(e);
+            SentryAPIImpl.getInstance().captureException(e);
         }
     }
 
@@ -155,7 +156,7 @@ public class SQLManager {
         try {
             rs.close();
         } catch (SQLException e) {
-            CalecheCore.get().getSentry().captureException(e);
+            SentryAPIImpl.getInstance().captureException(e);
         }
     }
 
@@ -171,7 +172,7 @@ public class SQLManager {
             p.clearParameters();
             p.close();
         } catch (SQLException e) {
-            CalecheCore.get().getSentry().captureException(e);
+            SentryAPIImpl.getInstance().captureException(e);
         }
     }
 
@@ -202,7 +203,7 @@ public class SQLManager {
             return true;
         } catch (Exception e) {
             Logger.err("Erreur à la fermeture des connexions SQL:" + e.getMessage());
-            CalecheCore.get().getSentry().captureException(e);
+            SentryAPIImpl.getInstance().captureException(e);
             return false;
         }
     }

@@ -12,7 +12,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Utility class for storing and retrieving classes for {@link fr.aldostra.api.utils.jyaml.Configuration}.
+ * Utility class for storing and retrieving classes for {@link fr.lacaleche.core.utils.jyaml.Configuration}.
  */
 public class ConfigurationSerialization {
     public static final String SERIALIZED_TYPE_KEY = "==";

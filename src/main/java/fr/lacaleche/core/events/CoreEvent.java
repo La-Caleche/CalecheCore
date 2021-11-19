@@ -1,0 +1,43 @@
+package fr.lacaleche.core.events;
+
+import fr.lacaleche.core.CalecheCore;
+
+public abstract class CoreEvent {
+    private String name;
+    private final boolean async;
+
+    public CoreEvent() {
+        this(false);
+    }
+
+    public CoreEvent(boolean isAsync) {
+        this.async = isAsync;
+    }
+
+    public String getEventName() {
+        if (this.name == null) {
+            this.name = this.getClass().getSimpleName();
+        }
+
+        return this.name;
+    }
+
+    public final boolean isAsynchronous() {
+        return this.async;
+    }
+
+    public void call() {
+        synchronized (this) {
+            CalecheCore.get().getListenerManager().callEvent(this);
+        }
+    }
+
+    public static enum Result {
+        DENY,
+        DEFAULT,
+        ALLOW;
+
+        private Result() {
+        }
+    }
+}

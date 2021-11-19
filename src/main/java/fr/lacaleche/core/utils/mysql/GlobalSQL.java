@@ -1,9 +1,4 @@
-package fr.lacaleche.core.mysql;
-
-import fr.lacaleche.core.CalecheCore;
-
-import java.sql.ResultSet;
-import java.util.UUID;
+package fr.lacaleche.core.utils.mysql;
 
 public class GlobalSQL extends SQLServer {
 
@@ -27,7 +22,7 @@ public class GlobalSQL extends SQLServer {
 
             close(set);
         } catch (Exception exception) {
-            CalecheCore.get().getSentry().captureException(exception);
+            SentryAPIImpl.getInstance().captureException(exception);
         }
         return client;
     }
@@ -39,7 +34,7 @@ public class GlobalSQL extends SQLServer {
         try {
             close(set("global_users", "uuid", uuid.toString()));
         } catch (Exception exception) {
-            CalecheCore.get().getSentry().captureException(exception);
+            SentryAPIImpl.getInstance().captureException(exception);
         }
         return getClient(uuid, true);
     }
@@ -54,7 +49,7 @@ public class GlobalSQL extends SQLServer {
             if (set.next()) client = CalecheCore.get().getClient(UUID.fromString(set.getString("uuid")));
             close(set);
         } catch (Exception exception) {
-            CalecheCore.get().getSentry().captureException(exception);
+            SentryAPIImpl.getInstance().captureException(exception);
         }
 
         return client;

@@ -1,8 +1,9 @@
-package fr.lacaleche.core.mysql;
+package fr.lacaleche.core.utils.mysql;
 
 import com.mysql.jdbc.PreparedStatement;
 import fr.lacaleche.core.CalecheCore;
-import fr.lacaleche.core.mysql.interfaces.ISQLServer;
+import fr.lacaleche.core.utils.mysql.interfaces.ISQLServer;
+import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -56,7 +57,7 @@ public class SQLServer implements ISQLServer {
             for (int i = 0; i < args.length; i++) statement.setString(i + 1, args[i]);
             return statement.executeQuery();
         } catch (Exception exception) {
-            CalecheCore.get().getSentry().captureException(exception);
+            SentryAPIImpl.getInstance().captureException(exception);
         }
         return null;
     }
@@ -71,7 +72,7 @@ public class SQLServer implements ISQLServer {
             
             return statement.getGeneratedKeys();
         } catch (Exception exception) {
-            CalecheCore.get().getSentry().captureException(exception);
+            SentryAPIImpl.getInstance().captureException(exception);
         }
         return null;
     }
@@ -89,7 +90,7 @@ public class SQLServer implements ISQLServer {
                 if (set.getStatement() != null && set.getStatement() instanceof PreparedStatement preparedStatement)
                     this.close(preparedStatement);
             } catch (SQLException throwables) {
-                CalecheCore.get().getSentry().captureException(throwables);
+                SentryAPIImpl.getInstance().captureException(throwables);
             }
             SQLManager.closeResultSet(set);
         }
