@@ -1,0 +1,50 @@
+def sqlVersion = '5.1.48'
+def jedisVersion = '3.2.0'
+def sentryVersion = '3.2.0'
+
+def commonLangVersion = '3.7'
+def commonCollectionVersion = '4.4'
+
+def log4jVersion = '2.14.1'
+
+def guavaVersion = '25.0-jre'
+
+def snakeyamlVersion = '1.27'
+def jsonVersion = '20190722'
+def joorVersion = '0.9.13'
+
+def jacksonVersion = '2.12.2'
+
+def minecraftVersion = '1.17.1-R0.1-SNAPSHOT'
+def waterfallVersion = '1.17.1-R0.1-SNAPSHOT'
+
+dependencies {
+    compiledImplementation group: 'mysql', name: 'mysql-connector-java', version: sqlVersion
+    compiledImplementation group: 'redis.clients', name: 'jedis', version: jedisVersion
+    compiledImplementation group: 'io.sentry', name: 'sentry', version: sentryVersion
+
+    compiledImplementation group: 'org.apache.commons', name: 'commons-lang3', version: commonLangVersion
+    compiledImplementation group: 'org.apache.commons', name: 'commons-collections4', version: commonCollectionVersion
+
+    compiledImplementation group: 'org.apache.logging.log4j', name: 'log4j-api', version: log4jVersion
+    compiledImplementation group: 'org.apache.logging.log4j', name: 'log4j-core', version: log4jVersion
+
+    compiledImplementation group: 'com.google.guava', name: 'guava', version: guavaVersion
+
+    compiledImplementation group: 'org.yaml', name: 'snakeyaml', version: snakeyamlVersion
+    compiledImplementation group: 'org.json', name: 'json', version: jsonVersion
+    compiledImplementation group: 'org.jooq', name: 'joor', version: joorVersion
+
+    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: jacksonVersion
+    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-core', version: jacksonVersion
+
+    implementation group: 'org.spigotmc', name: 'spigot', version: minecraftVersion
+    implementation group: 'com.destroystokyo.paper', name: 'paper-api', version: minecraftVersion
+    implementation group: 'io.github.waterfallmc', name: 'waterfall-api', version: waterfallVersion
+
+    testImplementation group: 'org.jooq', name: 'joor', version: joorVersion
+}
+
+compileJava.options.encoding = 'UTF-8'
+compileTestJava.options.encoding = 'UTF-8'
+javadoc.options.encoding = 'UTF-8'
