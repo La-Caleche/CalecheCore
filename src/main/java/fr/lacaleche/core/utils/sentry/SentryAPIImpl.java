@@ -1,8 +1,7 @@
 package fr.lacaleche.core.utils.sentry;
 
-import fr.aldostra.api.AldostraAPI;
-import fr.aldostra.api.utils.Logger;
 import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.utils.Logger;
 import io.sentry.Sentry;
 import io.sentry.SentryLevel;
 
