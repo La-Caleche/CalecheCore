@@ -4,7 +4,7 @@ import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
-import fr.lacaleche.core.utils.transaction.interfaces.ITransactionManager;
+import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
 import org.apache.logging.log4j.Logger;
 
 public interface CalecheCore {
@@ -85,7 +85,7 @@ public interface CalecheCore {
     /**
      * Get listener manager that manage modules listeners
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * */
     IListenerManager getListenerManager();
@@ -98,7 +98,7 @@ public interface CalecheCore {
     /**
      * Get transaction manager that manage transactions
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * */
     ITransactionManager getTransactionManager();

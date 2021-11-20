@@ -1,7 +1,7 @@
-package fr.lacaleche.core.utils.transaction;
+package fr.lacaleche.core.utils.redis.packet.transaction;
 
-import fr.lacaleche.core.utils.transaction.interfaces.ITransaction;
-import fr.lacaleche.core.utils.transaction.interfaces.ITransactionManager;
+import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransaction;
+import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
 
 import java.util.HashMap;
 import java.util.Map;

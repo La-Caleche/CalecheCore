@@ -8,8 +8,8 @@ import fr.lacaleche.core.utils.redis.packet.PacketsMap;
 import fr.lacaleche.core.utils.redis.packet.enums.PacketType;
 import fr.lacaleche.core.utils.serializer.annotations.Serializer;
 import fr.lacaleche.core.utils.serializer.interfaces.CoreSerializer;
-import fr.lacaleche.core.utils.transaction.Token;
-import fr.lacaleche.core.utils.transaction.Transaction;
+import fr.lacaleche.core.utils.Token;
+import fr.lacaleche.core.utils.redis.packet.transaction.Transaction;
 import org.json.JSONArray;
 import org.json.JSONObject;
 

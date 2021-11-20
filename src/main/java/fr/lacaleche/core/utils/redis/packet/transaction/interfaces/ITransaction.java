@@ -1,7 +1,7 @@
-package fr.lacaleche.core.utils.transaction.interfaces;
+package fr.lacaleche.core.utils.redis.packet.transaction.interfaces;
 
 import fr.lacaleche.core.utils.redis.packet.Packet;
-import fr.lacaleche.core.utils.transaction.Token;
+import fr.lacaleche.core.utils.Token;
 
 public interface ITransaction {
 

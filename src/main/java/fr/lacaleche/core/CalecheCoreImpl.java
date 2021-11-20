@@ -6,7 +6,7 @@ import fr.lacaleche.core.utils.mysql.SQLManager;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
-import fr.lacaleche.core.utils.transaction.interfaces.ITransactionManager;
+import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 

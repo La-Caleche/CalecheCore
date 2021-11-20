@@ -23,7 +23,7 @@ public @interface CoreEventHandler {
      * - HIGHEST
      * - MONITOR
      *
-     * @since 2.1
+     * @since 1.0.0
      *
      * @return the priority
      */
@@ -34,7 +34,7 @@ public @interface CoreEventHandler {
      *
      * By default the executor is enabled.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @return true or false depend if enabled or not
      * */

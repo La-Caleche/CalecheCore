@@ -12,16 +12,14 @@ public class ListenersUtils {
     /**
      * Call to execute method {@link CoreEventHandler}
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @param listener listener
      * */
     public static void invokeListener(Method listener, Object instance, CoreEvent event) {
         try {
             listener.invoke(instance, event);
-        } catch (IllegalAccessException e) {
-            SentryAPIImpl.getInstance().captureException(e);
-        } catch (InvocationTargetException e) {
+        } catch (IllegalAccessException | InvocationTargetException e) {
             SentryAPIImpl.getInstance().captureException(e);
         }
     }

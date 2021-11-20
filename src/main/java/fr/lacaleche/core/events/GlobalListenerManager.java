@@ -15,11 +15,11 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class GlobalListenerManager implements IListenerManager {
-    
-    private static List<CoreListener>                                             listeners    = new ArrayList<>();
+
+    private static List<CoreListener> listeners = new ArrayList<>();
     private static Map<CoreListener, Map<Method, Class<? extends CoreEvent>>> cachedMethod = new HashMap<>();
-    private static List<CoreListener>                                             toUnregister = new ArrayList<>();
-    
+    private static List<CoreListener> toUnregister = new ArrayList<>();
+
     @Override
     public void registerListener(CoreListener listener) {
         listeners.add(listener);
@@ -36,12 +36,12 @@ public class GlobalListenerManager implements IListenerManager {
         }
         cachedMethod.put(listener, methods);
     }
-    
+
     @Override
     public void callEvent(CoreEvent event) {
         Map<Method, CoreListener> methods = loadMethods(event);
-        boolean                       packets = event instanceof PacketReadEvent;
-        
+        boolean packets = event instanceof PacketReadEvent;
+
         Set<Method> set = methods.keySet();
         set = set.stream().sorted((o1, o2) -> {
             if (packets) {
@@ -49,7 +49,7 @@ public class GlobalListenerManager implements IListenerManager {
                     return 0;
             } else if (!o1.isAnnotationPresent(CoreEventHandler.class) || !o2.isAnnotationPresent(CoreEventHandler.class))
                 return 0;
-            
+
             return packets ?
                     Integer.compare(
                             o1.getAnnotation(PacketReader.class).priority().getSlot(),
@@ -66,7 +66,7 @@ public class GlobalListenerManager implements IListenerManager {
             ListenersUtils.invokeListener(method, methods.get(method), event);
         });
     }
-    
+
     private Map<Method, CoreListener> loadMethods(CoreEvent event) {
         Map<Method, CoreListener> methods = new HashMap<>();
         listeners.forEach(listener -> {
@@ -77,15 +77,15 @@ public class GlobalListenerManager implements IListenerManager {
                                     && method.isAnnotationPresent(PacketReader.class)
                                     && method.getAnnotation(PacketReader.class).packet() == packetReadEvent.getPacket().id()
                     ) || method.isAnnotationPresent(CoreEventHandler.class);
-                    
+
                     if (puts) methods.put(method, listener);
                 }
-                
+
                 if (listener instanceof Unregisterable && ((Unregisterable) listener).isUnregistered())
                     toUnregister.add(listener);
             });
         });
-        
+
         toUnregister.forEach(coreListener -> {
             listeners.remove(coreListener);
             cachedMethod.remove(coreListener);

@@ -1,4 +1,4 @@
-package fr.lacaleche.core.utils.transaction.interfaces;
+package fr.lacaleche.core.utils.redis.packet.transaction.interfaces;
 
 import java.util.Map;
 
@@ -7,7 +7,7 @@ public interface ITransactionManager {
     /**
      * TODO
      *
-     * @since 2.0.0
+     * @since 1.0.0
      * */
     public void registerTransaction(ITransaction transaction);
 

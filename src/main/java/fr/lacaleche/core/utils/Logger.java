@@ -8,14 +8,14 @@ import org.apache.logging.log4j.Level;
  * Logger class
  *
  * @author Malo ALLAIN
- * @since 2.0.0
+ * @since 1.0.0
  * */
 public class Logger {
     
     /**
      * Use to log an Info message.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @param message message to log as Info.
      */
@@ -26,7 +26,7 @@ public class Logger {
     /**
      * Use to log an Info message.
      *
-     * @since 2.6.1
+     * @since 1.0.0
      *
      * @param source source of log.
      * @param message message to log as Info.
@@ -38,7 +38,7 @@ public class Logger {
     /**
      * Use to log an info WITH StackTrace
      *
-     * @since 2.6.1
+     * @since 1.0.0
      *
      * @param message that'll be log.
      */
@@ -50,7 +50,7 @@ public class Logger {
     /**
      * Use to log an warning message.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @param message message to log as warning.
      */
@@ -61,7 +61,7 @@ public class Logger {
     /**
      * Use to log an warning message.
      *
-     * @since 2.6.1
+     * @since 1.0.0
      *
      * @param source source of log.
      * @param message message to log as warning.
@@ -73,7 +73,7 @@ public class Logger {
     /**
      * Use to log an warning message. Alias for warning
      *
-     * @since 2.6.1
+     * @since 1.0.0
      *
      * @param message message to log as warning.
      */
@@ -84,7 +84,7 @@ public class Logger {
     /**
      * Use to log an warning message. Alias for warning
      *
-     * @since 2.6.1
+     * @since 1.0.0
      *
      * @param source source of log.
      * @param message message to log as warning.
@@ -96,7 +96,7 @@ public class Logger {
     /**
      * Use to log an error message.
      *
-     * @since 2.6.1
+     * @since 1.0.0
      *
      * @param message message to log as error.
      */
@@ -107,7 +107,7 @@ public class Logger {
     /**
      * Use to log an error message.
      *
-     * @since 2.6.1
+     * @since 1.0.0
      *
      * @param source source of log.
      * @param message message to log as error.
@@ -119,7 +119,7 @@ public class Logger {
     /**
      * Use to log an fatal message.
      *
-     * @since 2.6.1
+     * @since 1.0.0
      *
      * @param message message to log as fatal.
      */
@@ -130,7 +130,7 @@ public class Logger {
     /**
      * Use to log an fatal message.
      *
-     * @since 2.6.1
+     * @since 1.0.0
      *
      * @param source source of log.
      * @param message message to log as fatal.
@@ -142,7 +142,7 @@ public class Logger {
     /**
      * Use to log a debug message.
      *
-     * @since 2.6.1
+     * @since 1.0.0
      *
      * @param message message to log as debug.
      */
@@ -153,7 +153,7 @@ public class Logger {
     /**
      * Use to log a debug message.
      *
-     * @since 2.6.1
+     * @since 1.0.0
      *
      * @param source source of log.
      * @param message message to log as debug.
@@ -165,7 +165,7 @@ public class Logger {
     /**
      * Log message from Sentry Level
      *
-     * @since 2.6.1
+     * @since 1.0.0
      *
      * @param level specified level of current log message
      * @param message message to log as #level.
@@ -183,7 +183,7 @@ public class Logger {
     /**
      * Log message from Level
      *
-     * @since 2.6.1
+     * @since 1.0.0
      *
      * @param level specified level of current log message
      * @param message message to log as #level.

@@ -6,8 +6,8 @@ import fr.lacaleche.core.utils.promises.interfaces.Resolve;
 import fr.lacaleche.core.utils.redis.packet.Packet;
 import fr.lacaleche.core.utils.redis.packet.PacketsMap;
 import fr.lacaleche.core.utils.redis.packet.enums.PacketType;
-import fr.lacaleche.core.utils.transaction.Token;
-import fr.lacaleche.core.utils.transaction.Transaction;
+import fr.lacaleche.core.utils.Token;
+import fr.lacaleche.core.utils.redis.packet.transaction.Transaction;
 
 import java.util.UUID;
 

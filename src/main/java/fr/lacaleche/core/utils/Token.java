@@ -1,4 +1,4 @@
-package fr.lacaleche.core.utils.transaction;
+package fr.lacaleche.core.utils;
 
 import java.util.Objects;
 import java.util.Random;
