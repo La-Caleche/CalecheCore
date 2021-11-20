@@ -2,9 +2,9 @@ package fr.lacaleche.core.utils.serializer.interfaces;
 
 import fr.lacaleche.core.utils.serializer.SerializerAPI;
 
-public interface AldostraSerializer {
+public interface CoreSerializer {
     
-    public static AldostraSerializer get() {
+    public static CoreSerializer get() {
         return SerializerAPI.getInstance();
     }
     

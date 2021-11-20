@@ -11,13 +11,13 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 /**
- * Manager that manage SQL connection for Aldostra
+ * Manager that manage SQL connection
  * <p>
  * needCommit define if server need to commit data to the DB
  * timerCommit timer who regulary commit DB if needCommit is set to true. Otherwise wait next cycle
  *
  * @author Malo ALLAIN
- * @since 2.0.0
+ * @since 1.0.0
  */
 public class SQLManager {
 
@@ -46,7 +46,7 @@ public class SQLManager {
      * Init connection with DB before every request
      *
      * @return true or false depends on connection result
-     * @since 2.0.0
+     * @since 1.0.0
      */
     public static boolean setupConnection() {
         if (openConnection()) {
@@ -65,7 +65,7 @@ public class SQLManager {
     /**
      * Open SQL Connection to database
      *
-     * @since 2.0.0
+     * @since 1.0.0
      *
      * @return If connection is properly opened or not
      * */
@@ -93,7 +93,7 @@ public class SQLManager {
      * @param query Query to be executed
      * @param dbCon Connection where query will be executed
      * @return Result of the query
-     * @since 2.0.0
+     * @since 1.0.0
      */
     public synchronized static ResultSet executeQuery(String query, Connection dbCon) throws SQLException {
         Statement stat = dbCon.createStatement();
@@ -109,7 +109,7 @@ public class SQLManager {
      * @param baseQuery Query to be executed, put '?' to define variables
      * @param dbCon     Connection where query will be executed
      * @return return a prepared statement for the specified query
-     * @since 2.0.0
+     * @since 1.0.0
      */
     public synchronized static PreparedStatement newTransact(String baseQuery, Connection dbCon) throws SQLException {
         return (PreparedStatement) dbCon.prepareStatement(baseQuery);
@@ -122,7 +122,7 @@ public class SQLManager {
      * @param dbCon     Connection where query will be executed
      * @param statements  statement return result
      * @return return a prepared statement for the specified query
-     * @since 2.0.0
+     * @since 1.0.0
      */
     public synchronized static PreparedStatement newTransact(String baseQuery, Connection dbCon, int statements) throws SQLException {
         return (PreparedStatement) dbCon.prepareStatement(baseQuery, statements);
@@ -132,7 +132,7 @@ public class SQLManager {
     /**
      * Refresh SQL connection when needed
      *
-     * @since 2.0.0
+     * @since 1.0.0
      * */
     public synchronized static void refreshConnection() {
         try {
@@ -150,7 +150,7 @@ public class SQLManager {
      * Close ResultSet after getting informations on it
      *
      * @param rs resultset to be closed
-     * @since 2.0.0
+     * @since 1.0.0
      */
     public static void closeResultSet(ResultSet rs) {
         try {
@@ -165,7 +165,7 @@ public class SQLManager {
      * Clean memory after PreparedStatement has passed (or no longer usefull)
      *
      * @param p PreparedStatement to be closed
-     * @since 2.0.0
+     * @since 1.0.0
      */
     public static void closePreparedStatement(PreparedStatement p) {
         try {
@@ -179,7 +179,7 @@ public class SQLManager {
     /**
      * Close all connections.
      *
-     * @since 2.7.1
+     * @since 1.0.0
      *
      * @return true if the connection was successfully closed, or false if an error occured
      */
@@ -190,7 +190,7 @@ public class SQLManager {
     /**
      * Close all connections.
      *
-     * @since 2.0.0
+     * @since 1.0.0
      * @param systemExit does the connection need to close the timerConnection.
      *
      * @return true if the connection was successfully closed, or false if an error occured

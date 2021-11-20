@@ -1,10 +1,11 @@
-package fr.lacaleche.core.utils.transaction;
+package fr.lacaleche.core.utils.redis.packet.transaction;
 
+import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.promises.Promise;
 import fr.lacaleche.core.utils.promises.interfaces.Reject;
 import fr.lacaleche.core.utils.promises.interfaces.Resolve;
 import fr.lacaleche.core.utils.redis.packet.Packet;
-import fr.lacaleche.core.utils.transaction.interfaces.ITransaction;
+import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransaction;
 
 public class Transaction implements ITransaction {
 
