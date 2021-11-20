@@ -1,14 +1,17 @@
 package fr.lacaleche.core;
 
+import com.mongodb.client.MongoCursor;
+import fr.lacaleche.core.databases.mongodb.MongoClientImpl;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.utils.jyaml.Config;
-import fr.lacaleche.core.utils.mysql.SQLManager;
+import fr.lacaleche.core.databases.mysql.SQLManager;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import fr.lacaleche.core.utils.transaction.interfaces.ITransactionManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.bson.Document;
 
 import java.io.File;
 import java.util.Locale;
