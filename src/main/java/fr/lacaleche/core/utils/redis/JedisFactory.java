@@ -29,7 +29,7 @@ public class JedisFactory {
                 apiConfig.getInt("redis.port", 6379),
                 apiConfig.getInt("redis.timeout", 300),
                 apiConfig.getString("redis.pass", ""));
-        this.publisher = new Publisher(apiConfig.getString("redis.publisher", "aldostra"), this);
+        this.publisher = new Publisher(apiConfig.getString("redis.publisher", "la-caleche"), this);
         this.subscriber = new Subscriber();
         this.subscribers = apiConfig.getStringList("redis.subscriber");
         this.manager = new ProtocolManager();

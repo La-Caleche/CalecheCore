@@ -32,7 +32,7 @@ public interface CalecheCore {
     String getAppName();
 
     /**
-     * Get logger for Aldostra
+     * Get logger
      *
      * @since 1.0.0
      *
@@ -42,7 +42,7 @@ public interface CalecheCore {
     Logger getLogger(String child);
 
     /**
-     * Get logger for Aldostra
+     * Get logger
      *
      * @since 1.0.0
      *

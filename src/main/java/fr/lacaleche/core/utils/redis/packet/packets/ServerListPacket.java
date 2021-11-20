@@ -7,7 +7,7 @@ import fr.lacaleche.core.utils.redis.packet.Packet;
 import fr.lacaleche.core.utils.redis.packet.PacketsMap;
 import fr.lacaleche.core.utils.redis.packet.enums.PacketType;
 import fr.lacaleche.core.utils.serializer.annotations.Serializer;
-import fr.lacaleche.core.utils.serializer.interfaces.AldostraSerializer;
+import fr.lacaleche.core.utils.serializer.interfaces.CoreSerializer;
 import fr.lacaleche.core.utils.transaction.Token;
 import fr.lacaleche.core.utils.transaction.Transaction;
 import org.json.JSONArray;
@@ -84,7 +84,7 @@ public class ServerListPacket extends Packet {
 
         JSONObject serverInfos = new JSONObject();
         JSONArray array = new JSONArray();
-        this.servers.forEach(serverInfo -> array.put(new JSONObject(AldostraSerializer.get().serialize(serverInfo).get())));
+        this.servers.forEach(serverInfo -> array.put(new JSONObject(CoreSerializer.get().serialize(serverInfo).get())));
         serverInfos.put("servers", array);
 
         data = getBuilder().build(id()).build(this.token).build(this.packetType).build(serverInfos.toString()).toString();

@@ -11,13 +11,13 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 /**
- * Manager that manage SQL connection for Aldostra
+ * Manager that manage SQL connection
  * <p>
  * needCommit define if server need to commit data to the DB
  * timerCommit timer who regulary commit DB if needCommit is set to true. Otherwise wait next cycle
  *
  * @author Malo ALLAIN
- * @since 2.0.0
+ * @since 1.0.0
  */
 public class SQLManager {
 

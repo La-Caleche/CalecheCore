@@ -12,7 +12,7 @@ public class Subscriber extends JedisPubSub {
 
     @Override
     public void onMessage(String channel, String message) {
-        if (channel.startsWith("aldostra")) {
+        if (channel.startsWith("la-caleche")) {
             String[] data = message.split("#");
             try {
                 Class<? extends Packet> packet = CalecheCore.get().getJedisFactory().getManager().getPacketFor(Integer.parseInt(data[0]));

@@ -61,7 +61,7 @@ public class GlobalListenerManager implements IListenerManager {
                     );
         }).collect(Collectors.toSet());
 
-        if (set == null) Logger.warn("AldostraEvent set is nil. Please check if everything OK on server.");
+        if (set == null) Logger.warn("Event set is nil. Please check if everything OK on server.");
         set.forEach((method) -> {
             ListenersUtils.invokeListener(method, methods.get(method), event);
         });
@@ -86,9 +86,9 @@ public class GlobalListenerManager implements IListenerManager {
             });
         });
         
-        toUnregister.forEach(aldostraListener -> {
-            listeners.remove(aldostraListener);
-            cachedMethod.remove(aldostraListener);
+        toUnregister.forEach(coreListener -> {
+            listeners.remove(coreListener);
+            cachedMethod.remove(coreListener);
         });
         toUnregister.clear();
         return methods;
