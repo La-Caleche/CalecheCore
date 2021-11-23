@@ -1,6 +1,8 @@
 package fr.lacaleche.core;
 
+import fr.lacaleche.core.commands.interfaces.CommandManager;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
+import fr.lacaleche.core.modules.interfaces.IModuleHandler;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
@@ -83,6 +85,17 @@ public interface CalecheCore {
     void registerJedisFactory(JedisFactory factory);
 
     /**
+     * TODO
+     * */
+    IModuleHandler getModuleHandler();
+
+    /**
+     * TODO
+     * */
+    void setModuleHandler(IModuleHandler handler);
+
+
+    /**
      * Get listener manager that manage modules listeners
      *
      * @since 1.0.0
@@ -94,6 +107,20 @@ public interface CalecheCore {
      * TODO
      * */
     void setListenerManager(IListenerManager manager);
+
+    /**
+     * Get command manager that manager modules commands
+     *
+     * @since 1.0.0
+     *
+     * @return a BukkitCommandManager or a BungeeCommandManager depend on api child
+     * */
+    CommandManager getCommandManager();
+
+    /**
+     * TODO
+     * */
+    void setCommandManager(CommandManager manager);
 
     /**
      * Get transaction manager that manage transactions

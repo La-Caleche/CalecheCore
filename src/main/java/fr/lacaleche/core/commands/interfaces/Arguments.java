@@ -1,0 +1,13 @@
+package fr.lacaleche.core.commands.interfaces;
+
+import fr.lacaleche.core.commands.argument.interfaces.Argument;
+
+public interface Arguments {
+
+    public Argument get(String key);
+
+    public boolean exist(String key);
+
+    public boolean mandatory(String key);
+
+}
