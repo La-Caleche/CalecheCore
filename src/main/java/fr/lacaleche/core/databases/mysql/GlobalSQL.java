@@ -1,4 +1,4 @@
-package fr.lacaleche.core.utils.mysql;
+package fr.lacaleche.core.databases.mysql;
 
 public class GlobalSQL extends SQLServer {
 

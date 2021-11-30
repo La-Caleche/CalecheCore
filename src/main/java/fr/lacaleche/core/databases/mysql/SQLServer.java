@@ -1,8 +1,7 @@
-package fr.lacaleche.core.utils.mysql;
+package fr.lacaleche.core.databases.mysql;
 
 import com.mysql.jdbc.PreparedStatement;
-import fr.lacaleche.core.CalecheCore;
-import fr.lacaleche.core.utils.mysql.interfaces.ISQLServer;
+import fr.lacaleche.core.databases.mysql.interfaces.ISQLServer;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 
 import java.sql.ResultSet;
@@ -23,7 +22,7 @@ public class SQLServer implements ISQLServer {
         }
         
         close(set);
-        
+
         return exist;
     }
     

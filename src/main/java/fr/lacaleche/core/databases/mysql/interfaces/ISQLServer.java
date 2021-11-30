@@ -1,4 +1,4 @@
-package fr.lacaleche.core.utils.mysql.interfaces;
+package fr.lacaleche.core.databases.mysql.interfaces;
 
 import com.mysql.jdbc.PreparedStatement;
 

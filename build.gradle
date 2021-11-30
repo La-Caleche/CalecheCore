@@ -1,6 +1,7 @@
 def sqlVersion = '5.1.48'
 def jedisVersion = '3.2.0'
 def sentryVersion = '3.2.0'
+def mongoDbVersion = '3.12.10'
 
 def commonLangVersion = '3.7'
 def commonCollectionVersion = '4.4'
@@ -20,6 +21,7 @@ dependencies {
     compiledImplementation group: 'mysql', name: 'mysql-connector-java', version: sqlVersion
     compiledImplementation group: 'redis.clients', name: 'jedis', version: jedisVersion
     compiledImplementation group: 'io.sentry', name: 'sentry', version: sentryVersion
+    compiledImplementation group: 'org.mongodb', name: 'mongodb-driver', version: mongoDbVersion
 
     compiledImplementation group: 'org.apache.commons', name: 'commons-lang3', version: commonLangVersion
     compiledImplementation group: 'org.apache.commons', name: 'commons-collections4', version: commonCollectionVersion
@@ -36,6 +38,7 @@ dependencies {
 
     implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: jacksonVersion
     implementation group: 'com.fasterxml.jackson.core', name: 'jackson-core', version: jacksonVersion
+
 
     testImplementation group: 'org.jooq', name: 'joor', version: joorVersion
 }
