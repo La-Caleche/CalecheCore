@@ -8,6 +8,8 @@ public interface Arguments {
 
     public boolean exist(String key);
 
+    public boolean blank(String key);
+
     public boolean mandatory(String key);
 
 }

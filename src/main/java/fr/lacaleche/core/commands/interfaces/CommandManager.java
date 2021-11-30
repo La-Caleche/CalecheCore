@@ -5,6 +5,7 @@ import fr.lacaleche.core.commands.annotations.CommandExecutor;
 import fr.lacaleche.core.commands.annotations.CoreCommand;
 import fr.lacaleche.core.commands.argument.interfaces.ArgumentManager;
 import fr.lacaleche.core.commands.argument.interfaces.Completer;
+import fr.lacaleche.core.commands.enums.CommandResult;
 
 import java.util.Map;
 
@@ -39,7 +40,12 @@ public interface CommandManager {
     /**
      * TODO
      * */
-    public boolean validateSender(CommandExecutor executor, Object obj);
+    public boolean validateSender(CommandExecutor executor, Object sender);
+
+    /**
+     * TODO
+     * */
+    public boolean validatePermissions(Object sender);
 
     /**
      * TODO
@@ -95,7 +101,7 @@ public interface CommandManager {
      *
      * @return true if the command exist even if it's failed. If the command didn't exist, return false.
      * */
-    boolean executeCommand(Object sender, Class<?> command, ArgumentManager manager);
+    CommandResult executeCommand(Object sender, Class<?> command, ArgumentManager manager);
 
     /**
      * Check if command is already registred as CoreCommand.
@@ -150,5 +156,10 @@ public interface CommandManager {
      * TODO
      * */
     public void customCompleter(Completer completer);
+
+    /**
+     * TODO
+     * */
+    public boolean validateArguments(ArgumentManager manager);
 
 }

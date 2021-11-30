@@ -2,6 +2,7 @@ package fr.lacaleche.core.commands;
 
 import fr.lacaleche.core.CalecheCore;
 import fr.lacaleche.core.commands.argument.interfaces.ArgumentManager;
+import fr.lacaleche.core.commands.enums.CommandResult;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +24,7 @@ public class CoreCommandImpl {
     }
 
 
-    public boolean execute() {
+    public CommandResult execute() {
         return CalecheCore.get().getCommandManager().executeCommand(getCommandSender(), getCommand(), getManager());
     }
 

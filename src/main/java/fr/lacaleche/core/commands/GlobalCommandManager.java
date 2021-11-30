@@ -8,13 +8,17 @@ import fr.lacaleche.core.commands.argument.arguments.StringArgument;
 import fr.lacaleche.core.commands.argument.interfaces.Argument;
 import fr.lacaleche.core.commands.argument.interfaces.ArgumentManager;
 import fr.lacaleche.core.commands.argument.interfaces.Completer;
+import fr.lacaleche.core.commands.enums.CommandResult;
+import fr.lacaleche.core.commands.interfaces.Arguments;
 import fr.lacaleche.core.commands.interfaces.CommandManager;
+import fr.lacaleche.core.commands.utils.CommandsUtils;
 import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 import static fr.lacaleche.core.commands.utils.CommandsUtils.*;
@@ -35,7 +39,7 @@ public abstract class GlobalCommandManager implements CommandManager {
         if ((command = validateCommand(classCommand)) == null)
             return null;
 
-        if (!isRegistered(command.label())) {
+        if (!this.isRegistered(command.label())) {
             commands.put(command.label(), classCommand);
             for (String alias : command.aliases()) {
                 if (!aliases.containsKey(alias)) aliases.put(alias, classCommand);
@@ -51,7 +55,7 @@ public abstract class GlobalCommandManager implements CommandManager {
     public boolean unregisterCommand(Class<?> unregistered) {
         CoreCommand command = null;
         Class<CoreCommand> classCommand = (Class<CoreCommand>) unregistered;
-        if ((command = validateCommand(classCommand)) == null || !isRegistered(command.label()))
+        if ((command = validateCommand(classCommand)) == null || !this.isRegistered(command.label()))
             return false;
 
         commands.remove(command.label());
@@ -71,7 +75,7 @@ public abstract class GlobalCommandManager implements CommandManager {
         Class<CoreCommand> object = getCommand(label);
         CoreCommand coreCommand = validateCommand(object);
         if (!coreCommand.enabled()) return null;
-        return handleChild(label, sender, object, userInput, arguments);
+        return this.handleChild(label, sender, object, userInput, arguments);
     }
 
     /**
@@ -83,7 +87,7 @@ public abstract class GlobalCommandManager implements CommandManager {
             for (Class<?> subCommands : command.getDeclaredClasses()) {
                 CommandChild child = validateChild(subCommands);
                 if (child != null && child.label().equalsIgnoreCase(arguments[0]) && child.enabled())
-                    return handleChild(label, sender, subCommands, userInput, Arrays.copyOfRange(arguments, 1, arguments.length));
+                    return this.handleChild(label, sender, subCommands, userInput, Arrays.copyOfRange(arguments, 1, arguments.length));
             }
         }
         ArgumentManager manager = this.parseArguments(command, arguments);
@@ -101,7 +105,7 @@ public abstract class GlobalCommandManager implements CommandManager {
     public ArgumentManager handleArguments(Class<?> command) {
         ArgumentManager argumentManager = new ArgumentManagerImpl(command);
 
-        Method method = validateArguments(command);
+        Method method = CommandsUtils.validateArguments(command);
         Object instance = CalecheCore.get().getCommandManager().getCachedInstance(command);
 
         if (method != null && instance != null) invokeArgumentsManager(method, instance, argumentManager);
@@ -112,25 +116,37 @@ public abstract class GlobalCommandManager implements CommandManager {
 
     /**
      * {@inheritDoc}
+     * */
+    @Override
+    public boolean validatePermissions(Object sender) {
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
      */
     @Override
-    public boolean executeCommand(Object sender, Class<?> command, ArgumentManager manager) {
+    public CommandResult executeCommand(Object sender, Class<?> command, ArgumentManager manager) {
         Object[] executors = validateExecutor(command);
-        if (executors == null) return false;
+        if (executors == null) return CommandResult.MISSING_EXECUTOR;
         CommandExecutor executor = (CommandExecutor) executors[0];
         Method method = (Method) executors[1];
 
-        Object instance = getCachedInstance(command);
-        if (instance == null) return false;
-        if (!validateSender(executor, sender)) return true;
+        Object instance = this.getCachedInstance(command);
+        if (instance == null) return CommandResult.COMMAND_NOT_FOUND;
+        if (!this.validateSender(executor, sender)) return CommandResult.BAD_EXECUTOR;
+        if (!this.validatePermissions(sender)) return CommandResult.MISSING_PERMISSION;
+
+        if (!this.validateArguments(manager)) return CommandResult.MISSING_ARGUMENT;
 
         boolean result = invokeExecutor(method, sender, instance, new ArgumentsImpl(manager));
 
         if (!result) {
             CoreCommand coreCommand = validateCommand(command.getSuperclass());
-            if (coreCommand != null) parseHelpToSender(command, sender);
+            if (coreCommand != null) this.parseHelpToSender(command, sender);
         }
-        return true;
+
+        return result ? CommandResult.COMMAND_SUCESS : CommandResult.COMMAND_FAILED;
     }
 
     /**
@@ -154,7 +170,7 @@ public abstract class GlobalCommandManager implements CommandManager {
      */
     @Override
     public Class<CoreCommand> getCommand(String label) {
-        if (!isRegistered(label)) return null;
+        if (!this.isRegistered(label)) return null;
         Class<CoreCommand> object = commands.containsKey(label) ? commands.get(label) : aliases.get(label);
         return object;
     }
@@ -162,6 +178,7 @@ public abstract class GlobalCommandManager implements CommandManager {
     /**
      * {@inheritDoc}
      */
+    @Override
     public void parseCompleter(Object sender, Completer completer) {
         ArgumentManager manager = completer.getArgumentManager();
         Argument currentArgument = manager.getArgument(completer.index() >= manager.getArguments().size() ? manager.getArguments().size() - 1 : completer.index());
@@ -197,6 +214,7 @@ public abstract class GlobalCommandManager implements CommandManager {
     /**
      * {@inheritDoc}
      */
+    @Override
     public void customCompleter(Completer completer) {
         Method method = validateCompleter(completer.getArgumentManager().getCommand());
         if (method == null) return;
@@ -210,6 +228,7 @@ public abstract class GlobalCommandManager implements CommandManager {
     /**
      * {@inheritDoc}
      */
+    @Override
     public Object getCachedInstance(Class<?> command) {
         Object instance = null;
 
@@ -222,6 +241,15 @@ public abstract class GlobalCommandManager implements CommandManager {
             }
         }
         return instance;
+    }
+
+    @Override
+    public boolean validateArguments(ArgumentManager argumentManager) {
+        for (Argument argument : argumentManager.getArguments()) {
+            String value = argument.getValue();
+            if (argument.isMandatory() && value.isBlank()) return false;
+        }
+        return true;
     }
 
     /**

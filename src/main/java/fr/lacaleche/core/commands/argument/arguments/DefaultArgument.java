@@ -12,7 +12,7 @@ public abstract class DefaultArgument implements Argument {
     public DefaultArgument(String key) {
         this.key = key;
         this.value = "";
-        this.mandatory = false;
+        this.mandatory = true;
         this.multiple = false;
     }
 
