@@ -1,7 +1,7 @@
-def sqlVersion = '5.1.48'
 def jedisVersion = '3.2.0'
 def sentryVersion = '3.2.0'
 def mongoDbVersion = '3.12.10'
+def morphiaVersion = '2.2.3'
 
 def commonLangVersion = '3.7'
 def commonCollectionVersion = '4.4'
@@ -18,10 +18,10 @@ def joorVersion = '0.9.14'
 def jacksonVersion = '2.12.2'
 
 dependencies {
-    compiledImplementation group: 'mysql', name: 'mysql-connector-java', version: sqlVersion
     compiledImplementation group: 'redis.clients', name: 'jedis', version: jedisVersion
     compiledImplementation group: 'io.sentry', name: 'sentry', version: sentryVersion
     compiledImplementation group: 'org.mongodb', name: 'mongodb-driver', version: mongoDbVersion
+    compiledImplementation group: 'dev.morphia.morphia', name: 'morphia-core', version: morphiaVersion
 
     compiledImplementation group: 'org.apache.commons', name: 'commons-lang3', version: commonLangVersion
     compiledImplementation group: 'org.apache.commons', name: 'commons-collections4', version: commonCollectionVersion

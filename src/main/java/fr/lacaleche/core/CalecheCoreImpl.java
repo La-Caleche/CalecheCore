@@ -1,11 +1,12 @@
 package fr.lacaleche.core;
 
-import fr.lacaleche.core.commands.interfaces.CommandManager;
-import fr.lacaleche.core.databases.mongodb.MongoClientImpl;
+import fr.lacaleche.core.models.interfaces.ModelManager;
+import fr.lacaleche.core.models.manager.ModelManagerImpl;
+import fr.lacaleche.core.mongodb.DatabaseManager;
+import fr.lacaleche.core.mongodb.DbManager;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.modules.interfaces.IModuleHandler;
 import fr.lacaleche.core.utils.jyaml.Config;
-import fr.lacaleche.core.databases.mysql.SQLManager;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
@@ -23,18 +24,21 @@ public class CalecheCoreImpl implements CalecheCore {
     private Logger    logger;
     private Config config;
     private SentryAPI sentryAPI;
+    private DbManager databaseManager;
 
     private IModuleHandler moduleHandler;
     private IListenerManager listenerManager;
-    private CommandManager commandManager;
     private ITransactionManager transactionManager;
     private JedisFactory factory;
+    private ModelManager modelManager;
 
     public CalecheCoreImpl() {
         core = this;
 
         this.config = new Config(new File("caleche.yml"));
         this.sentryAPI = new SentryAPIImpl();
+        this.databaseManager = new DatabaseManager();
+        this.modelManager = new ModelManagerImpl();
     }
 
     @Override
@@ -53,18 +57,28 @@ public class CalecheCoreImpl implements CalecheCore {
     }
 
     @Override
+    public ModelManager getModelManager() {
+        return modelManager;
+    }
+
+    @Override
     public Logger getLogger(String child) {
         return LogManager.getLogger(child.toUpperCase(Locale.ROOT));
     }
 
     @Override
-    public boolean connectSql() {
-        return SQLManager.setupConnection();
+    public DbManager getDbManager() {
+        return this.databaseManager;
     }
 
     @Override
-    public boolean disconnectSql() {
-        return SQLManager.closeConnections();
+    public boolean connectSql(ClassLoader classLoader) {
+        return this.getDbManager().openClient(classLoader);
+    }
+
+    @Override
+    public void disconnectSql() {
+        this.getDbManager().closeClient();
     }
 
     @Override
@@ -102,16 +116,6 @@ public class CalecheCoreImpl implements CalecheCore {
     @Override
     public void setListenerManager(IListenerManager listenerManager) {
         this.listenerManager = listenerManager;
-    }
-
-    @Override
-    public CommandManager getCommandManager() {
-        return commandManager;
-    }
-
-    @Override
-    public void setCommandManager(CommandManager commandManager) {
-        this.commandManager = commandManager;
     }
 
     @Override

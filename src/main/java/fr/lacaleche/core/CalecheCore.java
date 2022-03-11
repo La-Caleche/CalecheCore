@@ -1,8 +1,9 @@
 package fr.lacaleche.core;
 
-import fr.lacaleche.core.commands.interfaces.CommandManager;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
+import fr.lacaleche.core.models.interfaces.ModelManager;
 import fr.lacaleche.core.modules.interfaces.IModuleHandler;
+import fr.lacaleche.core.mongodb.DbManager;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
@@ -34,6 +35,11 @@ public interface CalecheCore {
     String getAppName();
 
     /**
+     * TODO
+     * */
+    ModelManager getModelManager();
+
+    /**
      * Get logger
      *
      * @since 1.0.0
@@ -62,22 +68,25 @@ public interface CalecheCore {
     void setLogger(Logger logger);
 
     /**
+     * TODO
+     * */
+    DbManager getDbManager();
+
+    /**
      * Connect Core to SQL.
      *
      * @since 1.0.0
      *
      * @return true or false depend on connection succed or not
      * */
-    boolean connectSql();
+    boolean connectSql(ClassLoader classLoader);
 
     /**
      * Disconnect SQL from all connections
      *
      * @since 1.0.0
-     *
-     * @return true or false depends on disconnection succeed or not
      * */
-    boolean disconnectSql();
+    void disconnectSql();
 
     /**
      * TODO
@@ -107,20 +116,6 @@ public interface CalecheCore {
      * TODO
      * */
     void setListenerManager(IListenerManager manager);
-
-    /**
-     * Get command manager that manager modules commands
-     *
-     * @since 1.0.0
-     *
-     * @return a BukkitCommandManager or a BungeeCommandManager depend on api child
-     * */
-    CommandManager getCommandManager();
-
-    /**
-     * TODO
-     * */
-    void setCommandManager(CommandManager manager);
 
     /**
      * Get transaction manager that manage transactions
