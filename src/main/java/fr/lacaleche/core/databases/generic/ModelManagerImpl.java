@@ -1,7 +1,6 @@
 package fr.lacaleche.core.databases.generic;
 
 import fr.lacaleche.core.databases.generic.interfaces.Model;
-import fr.lacaleche.core.databases.mongodb.models.MongoModel;
 import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
 
 import java.util.*;

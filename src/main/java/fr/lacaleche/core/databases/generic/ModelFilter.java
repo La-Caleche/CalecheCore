@@ -8,12 +8,9 @@ import fr.lacaleche.core.CalecheCore;
 import fr.lacaleche.core.databases.generic.interfaces.Database;
 import fr.lacaleche.core.databases.generic.interfaces.IModelFilter;
 import fr.lacaleche.core.databases.generic.interfaces.Model;
-import fr.lacaleche.core.databases.mongodb.MongoDatabase;
-import fr.lacaleche.core.databases.mongodb.models.MongoModel;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.promises.Default;
-import fr.lacaleche.core.databases.mongodb.models.interfaces.IMongoModel;
 
 import javax.xml.crypto.Data;
 import java.util.Collection;
@@ -30,9 +27,7 @@ public class ModelFilter<T extends Model> implements IModelFilter<T> {
         T object = findedModel.stream().filter(predicate).findFirst().orElse(null);
 
         if (object == null) {
-            if (core.getDatabase() instanceof MongoDatabase) {
-                object = ((MongoDatabase) core.getDatabase()).getDatastore().find(clazz).stream().filter(predicate).findFirst().orElse(null);
-            } else if (core.getDatabase() instanceof SqlDatabase) {
+            if (core.getDatabase() instanceof SqlDatabase) {
                 object = ((SqlDatabase) core.getDatabase()).getDatastore().find(clazz).stream().filter(predicate).findFirst().orElse(null);
             }
         }

@@ -1,8 +1,5 @@
 def jedisVersion = '3.2.0'
 def sentryVersion = '3.2.0'
-def mongoDbVersion = '4.5.0'
-def mongoJavaDriverVersion = '3.12.10'
-def morphiaVersion = '2.2.3'
 def sqlVersion = '8.0.28'
 
 def commonLangVersion = '3.7'
@@ -24,11 +21,6 @@ dependencies {
     compiledImplementation group: 'io.sentry', name: 'sentry', version: sentryVersion
 
     compiledImplementation group: 'mysql', name: 'mysql-connector-java', version: sqlVersion
-
-    compiledImplementation group: 'org.mongodb', name: 'mongo-java-driver', version: mongoJavaDriverVersion
-    compiledImplementation group: 'org.mongodb', name: 'mongodb-driver-sync', version: mongoDbVersion
-    compiledImplementation group: 'org.mongodb', name: 'mongodb-driver-core', version: mongoDbVersion
-    compiledImplementation group: 'dev.morphia.morphia', name: 'morphia-core', version: morphiaVersion
 
     compiledImplementation group: 'org.apache.commons', name: 'commons-lang3', version: commonLangVersion
     compiledImplementation group: 'org.apache.commons', name: 'commons-collections4', version: commonCollectionVersion
