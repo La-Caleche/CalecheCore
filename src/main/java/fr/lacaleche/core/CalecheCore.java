@@ -1,16 +1,15 @@
 package fr.lacaleche.core;
 
 import fr.lacaleche.core.events.interfaces.IListenerManager;
-import fr.lacaleche.core.models.interfaces.ModelManager;
+import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
 import fr.lacaleche.core.modules.interfaces.IModuleHandler;
-import fr.lacaleche.core.mongodb.DbManager;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
 import org.apache.logging.log4j.Logger;
 
-public interface CalecheCore {
+public interface CalecheCore<T> {
 
     public static String version = "@VERSION@";
 
@@ -45,9 +44,10 @@ public interface CalecheCore {
      * @since 1.0.0
      *
      * @param child source of log
+     * @param upper need to upper source or not
      * @return instance of child plugin logger
      * */
-    Logger getLogger(String child);
+    Logger getLogger(String child, boolean upper);
 
     /**
      * Get logger
@@ -70,23 +70,12 @@ public interface CalecheCore {
     /**
      * TODO
      * */
-    DbManager getDbManager();
+    T getDatabase();
 
     /**
-     * Connect Core to SQL.
-     *
-     * @since 1.0.0
-     *
-     * @return true or false depend on connection succed or not
+     * TODO
      * */
-    boolean connectSql(ClassLoader classLoader);
-
-    /**
-     * Disconnect SQL from all connections
-     *
-     * @since 1.0.0
-     * */
-    void disconnectSql();
+    void setDatabase(T dbManager);
 
     /**
      * TODO

@@ -1,11 +1,12 @@
-package fr.lacaleche.core.models.manager;
+package fr.lacaleche.core.databases.generic;
 
-import fr.lacaleche.core.models.Model;
-import fr.lacaleche.core.models.interfaces.ModelManager;
+import fr.lacaleche.core.databases.generic.interfaces.Model;
+import fr.lacaleche.core.databases.mongodb.models.MongoModel;
+import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
 
 import java.util.*;
 
-public class ModelManagerImpl implements ModelManager {
+public class ModelManagerImpl<T> implements ModelManager<T> {
 
     private static ModelManager instance;
 
@@ -25,6 +26,8 @@ public class ModelManagerImpl implements ModelManager {
 
     @Override
     public boolean insert(Model model) {
+        if (model == null) return false;
+
         Class<? extends Model> modelClass = model.getClass();
         List<Model> modelList = this.models.getOrDefault(modelClass, new ArrayList<>());
         modelList.add(model);
@@ -33,6 +36,8 @@ public class ModelManagerImpl implements ModelManager {
 
     @Override
     public boolean delete(Model model) {
+        if (model == null) return false;
+
         Class<? extends Model> modelClass = model.getClass();
         List<Model> modelList = this.models.getOrDefault(modelClass, new ArrayList<>());
         modelList.remove(model);

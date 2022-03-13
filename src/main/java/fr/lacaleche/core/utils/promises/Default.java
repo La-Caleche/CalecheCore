@@ -1,4 +1,4 @@
-package fr.lacaleche.core.models.interfaces;
+package fr.lacaleche.core.utils.promises;
 
 public interface Default<T> {
 

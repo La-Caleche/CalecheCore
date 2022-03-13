@@ -32,7 +32,7 @@ public class Logger {
      * @param message message to log as Info.
      */
     public static void info(String source, String message) {
-        CalecheCore.get().getLogger(source).info(message);
+        CalecheCore.get().getLogger(source, false).info(message);
     }
 
     /**
@@ -67,7 +67,7 @@ public class Logger {
      * @param message message to log as warning.
      */
     public static void warning(String source, String message) {
-        CalecheCore.get().getLogger(source).warn(message);
+        CalecheCore.get().getLogger(source, false).warn(message);
     }
     
     /**
@@ -78,7 +78,7 @@ public class Logger {
      * @param message message to log as warning.
      */
     public static void warn(String message) {
-        Logger.warning(message);
+        CalecheCore.get().getLogger().warn(message);
     }
     
     /**
@@ -90,7 +90,7 @@ public class Logger {
      * @param message message to log as warning.
      */
     public static void warn(String source, String message) {
-        Logger.warning(source, message);
+        CalecheCore.get().getLogger(source, false).warn(message);
     }
     
     /**
@@ -113,7 +113,7 @@ public class Logger {
      * @param message message to log as error.
      */
     public static void err(String source, String message) {
-        CalecheCore.get().getLogger(source).error(message);
+        CalecheCore.get().getLogger(source, false).error(message);
     }
     
     /**
@@ -136,7 +136,7 @@ public class Logger {
      * @param message message to log as fatal.
      */
     public static void fatal(String source, String message) {
-        CalecheCore.get().getLogger(source).fatal(message);
+        CalecheCore.get().getLogger(source, false).fatal(message);
     }
     
     /**
@@ -159,7 +159,7 @@ public class Logger {
      * @param message message to log as debug.
      */
     public static void debug(String source, String message) {
-        CalecheCore.get().getLogger(source).debug(message);
+        CalecheCore.get().getLogger(source, false).debug(message);
     }
     
     /**

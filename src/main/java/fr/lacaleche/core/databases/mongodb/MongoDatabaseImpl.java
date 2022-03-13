@@ -1,32 +1,28 @@
-package fr.lacaleche.core.mongodb;
+package fr.lacaleche.core.databases.mongodb;
 
 import com.mongodb.ConnectionString;
 import com.mongodb.MongoClientSettings;
 import com.mongodb.MongoDriverInformation;
 import com.mongodb.client.MongoClient;
-import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.internal.MongoClientImpl;
 import com.mongodb.connection.ClusterConnectionMode;
 import dev.morphia.Datastore;
 import dev.morphia.Morphia;
 import dev.morphia.mapping.MapperOptions;
-import dev.morphia.query.DefaultQueryFactory;
 import fr.lacaleche.core.CalecheCore;
-import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.jyaml.Config;
 import org.bson.UuidRepresentation;
 
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
 
-public class DatabaseManager implements DbManager {
+public class MongoDatabaseImpl implements MongoDatabase {
 
-    private static DatabaseManager instance = null;
+    private static MongoDatabaseImpl instance = null;
     private MongoClient client;
     private MongoClientSettings.Builder settings;
     private Datastore datastore;
 
-    public DatabaseManager() {
+    public MongoDatabaseImpl() {
         instance = this;
         CalecheCore core = CalecheCore.get();
         Config config = core.getConfig();
@@ -39,7 +35,7 @@ public class DatabaseManager implements DbManager {
     }
 
     @Override
-    public MongoDatabase getDatabase() {
+    public com.mongodb.client.MongoDatabase getDatabase() {
         return this.client.getDatabase(CalecheCore.get().getConfig().getString("mongodb.database"));
     }
 
@@ -51,10 +47,10 @@ public class DatabaseManager implements DbManager {
     @Override
     public boolean openClient(ClassLoader classLoader) {
         if (this.client != null) return false;
-        MapperOptions options = MapperOptions.builder()
-                .mapSubPackages(true)
-                .classLoader(classLoader)
-                .build();
+        MapperOptions.Builder builder = MapperOptions.builder();
+        builder.mapSubPackages(true);
+        if (classLoader != null) builder.classLoader(classLoader);
+        MapperOptions options = builder.build();
 
         this.client = new MongoClientImpl(this.settings.build(), MongoDriverInformation.builder().build());
         this.datastore = Morphia.createDatastore(this.client, this.getDatabase().getName(), options);

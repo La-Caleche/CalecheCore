@@ -1,10 +1,8 @@
-package fr.lacaleche.core.models.interfaces;
-
-import fr.lacaleche.core.models.Model;
+package fr.lacaleche.core.databases.generic.interfaces;
 
 import java.util.Collection;
 
-public interface ModelManager {
+public interface ModelManager<T> {
 
     public boolean insert(Model model);
 
