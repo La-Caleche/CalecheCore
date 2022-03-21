@@ -2,6 +2,7 @@ package fr.lacaleche.core.databases.generic;
 
 import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
+import fr.lacaleche.core.utils.Logger;
 
 import java.util.*;
 

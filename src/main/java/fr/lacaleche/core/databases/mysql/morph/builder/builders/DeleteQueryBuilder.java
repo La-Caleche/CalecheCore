@@ -1,0 +1,85 @@
+package fr.lacaleche.core.databases.mysql.morph.builder.builders;
+
+import fr.lacaleche.core.databases.mysql.morph.builder.SqlQueryBuilder;
+import fr.lacaleche.core.databases.mysql.morph.builder.sql.Update;
+import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
+import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class DeleteQueryBuilder<T> extends SqlQueryBuilder<T> {
+
+    private String table;
+    private List<Where> conditions;
+
+    public DeleteQueryBuilder(Query<T> query) {
+        super(query);
+
+        this.conditions = new ArrayList<>();
+    }
+
+    // Delete
+
+    public DeleteQueryBuilder<T> delete(String table) {
+        this.table = table;
+        return this;
+    }
+
+    // Conditions
+
+    public DeleteQueryBuilder<T> where(String key, String value) {
+        return this.where(new Where(key, value));
+    }
+
+    public DeleteQueryBuilder<T> where(Where... where) {
+        this.conditions.addAll(Arrays.stream(where).toList());
+        return this;
+    }
+
+    @Override
+    public String build() {
+        StringBuilder builder = new StringBuilder("INSERT INTO ");
+
+        if (table == null || table.isBlank()) {
+            throw new IllegalArgumentException("Table and Where are required");
+        }
+
+        builder.append(table);
+
+        if (conditions != null && conditions.size() > 0) {
+            builder.append(" WHERE ").append(conditions.stream().map(Where::toQuery).collect(Collectors.joining(" AND ")));
+        }
+
+        return builder.toString();
+    }
+
+    @Override
+    public PreparedStatement prepare() throws SQLException, IllegalArgumentException {
+        PreparedStatement statement = super.prepare();
+
+        if (conditions != null && conditions.size() > 0) {
+            for (int i = 0; i < conditions.size(); i++) {
+                this.setValue(i + 1, conditions.get(i).getValue());
+            }
+        }
+
+        return statement;
+    }
+
+    @Override
+    public ResultSet execute() throws SQLException, IllegalArgumentException {
+        if (this.getStatement() == null) {
+            this.prepare();
+        }
+
+        super.execute();
+        this.getStatement().executeUpdate();
+        return null;
+    }
+}

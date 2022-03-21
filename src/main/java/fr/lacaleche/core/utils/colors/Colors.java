@@ -1,8 +1,8 @@
 package fr.lacaleche.core.utils.colors;
 
-import fr.lacaleche.core.utils.colors.enums.AldostraColor;
+import fr.lacaleche.core.utils.colors.enums.CalecheColor;
 
-import static fr.lacaleche.core.utils.colors.enums.AldostraColor.*;
+import static fr.lacaleche.core.utils.colors.enums.CalecheColor.*;
 
 public class Colors {
 
@@ -30,7 +30,7 @@ public class Colors {
             italic = c(ITALIC),
             reset = c(RESET);
 
-    private static String c(AldostraColor color) {
+    private static String c(CalecheColor color) {
         return color.toString();
     }
 

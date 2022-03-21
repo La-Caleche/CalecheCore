@@ -4,4 +4,6 @@ public interface Model {
 
     public void save();
 
+    public void insert();
+
 }

@@ -1,0 +1,93 @@
+package fr.lacaleche.core.databases.mysql.morph.queries;
+
+import fr.lacaleche.core.databases.mysql.morph.ObjectMapper;
+import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
+import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
+import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
+import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
+import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Stream;
+
+public class SelectQuery<T> extends QueryImpl<T> implements ISelectQuery<T> {
+
+    private ObjectMapper<T> mapper;
+    private Set<T> set;
+    private Stream<T> stream;
+    private SqlPredicate<T> predicate;
+    private SelectQueryBuilder<T> builder;
+
+    public SelectQuery(Class<T> clazz, Datastore datastore) {
+        this(clazz, datastore, null);
+    }
+
+    public SelectQuery(Class<T> clazz, Datastore datastore, SqlPredicate<T> sqlPredicate) {
+        super(datastore, clazz);
+        this.mapper = new ObjectMapper<T>(this);
+        this.set = new HashSet<>();
+        this.predicate = sqlPredicate;
+        this.builder = new SelectQueryBuilder<>(this);
+
+        this.buildQuery();
+        this.execute();
+    }
+
+    private void buildQuery() {
+        this.getBuilder().select("*").from(this.getMapper().getTable());
+        if (this.getPredicate() != null) {
+            this.getPredicate().resolve(this.getBuilder());
+        }
+    }
+
+    @Override
+    public SelectQueryBuilder<T> getBuilder() {
+        return builder;
+    }
+
+    @Override
+    public SqlPredicate<T> getPredicate() {
+        return predicate;
+    }
+
+    private ObjectMapper<T> getMapper() {
+        return this.mapper;
+    }
+
+    @Override
+    public Stream<T> stream() {
+        if (this.stream == null) this.stream = this.set.stream();
+        return this.stream;
+    }
+
+    @Override
+    public void close() {
+        this.set.clear();
+        this.set = null;
+
+        this.stream.close();
+        this.stream = null;
+    }
+
+    @Override
+    public void execute() {
+        try {
+            PreparedStatement statement = this.getBuilder().prepare();
+            ResultSet set = this.getBuilder().execute();
+
+            while (set.next()) {
+                this.set.add(this.getMapper().map(set));
+            }
+
+            set.close();
+            statement.close();
+        } catch (SQLException e) {
+            SentryAPIImpl.getInstance().captureException(e);
+        }
+    }
+}

@@ -2,10 +2,12 @@ def jedisVersion = '3.2.0'
 def sentryVersion = '3.2.0'
 def sqlVersion = '8.0.28'
 
-def commonLangVersion = '3.7'
+def commonLangVersion = '3.12.0'
 def commonCollectionVersion = '4.4'
 
-def log4jVersion = '2.14.1'
+def objenesisVersion = '3.2'
+
+def log4jVersion = '2.17.2'
 
 def guavaVersion = '25.0-jre'
 def gsonVersion = '2.8.9'
@@ -21,6 +23,9 @@ dependencies {
     compiledImplementation group: 'io.sentry', name: 'sentry', version: sentryVersion
 
     compiledImplementation group: 'mysql', name: 'mysql-connector-java', version: sqlVersion
+    compiledImplementation group: 'com.github.vertical-blank', name: 'sql-formatter', version: '2.0.3'
+
+    compiledImplementation group: 'org.objenesis', name: 'objenesis', version: objenesisVersion
 
     compiledImplementation group: 'org.apache.commons', name: 'commons-lang3', version: commonLangVersion
     compiledImplementation group: 'org.apache.commons', name: 'commons-collections4', version: commonCollectionVersion
@@ -37,7 +42,6 @@ dependencies {
 
     implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: jacksonVersion
     implementation group: 'com.fasterxml.jackson.core', name: 'jackson-core', version: jacksonVersion
-
 
     testImplementation group: 'org.jooq', name: 'joor', version: joorVersion
 }

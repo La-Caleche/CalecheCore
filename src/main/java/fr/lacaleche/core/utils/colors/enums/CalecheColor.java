@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-public enum AldostraColor {
+public enum CalecheColor {
 
     BLACK('0', "black"),
     DARK_BLUE('1', "dark_blue"),
@@ -32,12 +32,12 @@ public enum AldostraColor {
     public static final char COLOR_CHAR = '§';
     public static final String ALL_CODES = "0123456789AaBbCcDdEeFfKkLlMmNnOoRr";
     public static final Pattern STRIP_COLOR_PATTERN = Pattern.compile("(?i)" + String.valueOf('§') + "[0-9A-FK-OR]");
-    private static final Map<Character, AldostraColor> BY_CHAR = new HashMap();
+    private static final Map<Character, CalecheColor> BY_CHAR = new HashMap();
     private final char code;
     private final String toString;
     private final String name;
 
-    private AldostraColor(char code, String name) {
+    private CalecheColor(char code, String name) {
         this.code = code;
         this.name = name;
         this.toString = new String(new char[]{'§', code});
@@ -64,8 +64,8 @@ public enum AldostraColor {
         return new String(b);
     }
 
-    public static AldostraColor getByChar(char code) {
-        return (AldostraColor) BY_CHAR.get(code);
+    public static CalecheColor getByChar(char code) {
+        return (CalecheColor) BY_CHAR.get(code);
     }
 
     public String getName() {
@@ -73,11 +73,11 @@ public enum AldostraColor {
     }
 
     static {
-        AldostraColor[] var0 = values();
+        CalecheColor[] var0 = values();
         int var1 = var0.length;
 
         for(int var2 = 0; var2 < var1; ++var2) {
-            AldostraColor colour = var0[var2];
+            CalecheColor colour = var0[var2];
             BY_CHAR.put(colour.code, colour);
         }
 

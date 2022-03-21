@@ -7,6 +7,8 @@ import java.sql.Connection;
 
 public interface SqlDatabase extends Database {
 
+    public String getName();
+
     public boolean openConnection();
 
     public boolean closeConnection(boolean systemExit);
