@@ -1,13 +1,10 @@
 package fr.lacaleche.core.databases.mysql.morph.queries;
 
-import fr.lacaleche.core.databases.mysql.models.SqlModel;
-import fr.lacaleche.core.databases.mysql.models.annotations.Id;
 import fr.lacaleche.core.databases.mysql.models.annotations.Property;
-import fr.lacaleche.core.databases.mysql.models.annotations.Reference;
+import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
 import fr.lacaleche.core.databases.mysql.morph.ObjectMapper;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.UpdateQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.Insert;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Update;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
@@ -48,9 +45,9 @@ public class UpdateQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
             this.getBuilder().set(new Update(column.replaceAll("([A-Z][a-z])", "_$1").toLowerCase(Locale.ROOT), reflect.get(p.getName())));
         });
 
-        this.getMapper().getReferences().forEach(ref -> {
-            Reference reference = ref.getAnnotation(Reference.class);
-            String column = reference.column().isBlank() || reference.column().equalsIgnoreCase(".") ? ref.getName() : reference.column();
+        this.getMapper().getBelongs().forEach(ref -> {
+            BelongsTo belongs = ref.getAnnotation(BelongsTo.class);
+            String column = belongs.column().isBlank() || belongs.column().equalsIgnoreCase(".") ? ref.getName() : belongs.column();
 
             this.getBuilder().set(new Update(column.replaceAll("([A-Z][a-z])", "_$1").toLowerCase(Locale.ROOT), this.getMapper().getReferenceId(reflect.get(ref.getName()))));
         });

@@ -8,6 +8,10 @@ public interface ModelManager<T> {
 
     public boolean delete(Model model);
 
+    public void cancelCacheExpiration(Model model);
+
     public <T> Collection<T> get(Class<T> modelClass);
+
+    public void expireIn(Model model, long time);
 
 }

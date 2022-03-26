@@ -3,18 +3,23 @@ package fr.lacaleche.core.databases.generic;
 import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
 import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.Token;
 
+import javax.xml.datatype.Duration;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 public class ModelManagerImpl<T> implements ModelManager<T> {
 
     private static ModelManager instance;
 
     private Map<Class<? extends Model>, List<Model>> models;
+    private Map<Token, Timer> expirationTimers;
 
     public ModelManagerImpl() {
         instance = this;
         this.models = new HashMap<>();
+        this.expirationTimers = new HashMap<>();
     }
 
     public static ModelManager getInstance() {
@@ -47,6 +52,38 @@ public class ModelManagerImpl<T> implements ModelManager<T> {
     @Override
     public <T> Collection<T> get(Class<T> modelClass) {
         return (Collection<T>) this.models.getOrDefault(modelClass, new ArrayList<>());
+    }
+
+    @Override
+    public void cancelCacheExpiration(Model model) {
+        if (model == null) return;
+
+        Token expirationToken = model.cacheExpirationToken();
+        if (expirationToken == null) return;
+
+        Timer timer = this.expirationTimers.get(expirationToken);
+        if (timer == null) return;
+
+        timer.cancel();
+        this.expirationTimers.remove(expirationToken);
+    }
+
+    @Override
+    public void expireIn(Model model, long time) {
+        Token expirationToken = new Token();
+        Timer timer = new Timer();
+
+        model.setCacheExpirationToken(expirationToken);
+
+        timer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+                Logger.info("ModelManager", "Removing cache for %s".formatted(model.toString()));
+                delete(model);
+            }
+        }, time);
+
+        this.expirationTimers.put(expirationToken, timer);
     }
 
 }

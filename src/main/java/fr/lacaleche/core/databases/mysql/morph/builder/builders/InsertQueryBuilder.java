@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
 
 public class InsertQueryBuilder<T> extends SqlQueryBuilder<T> {
 
-    private String table;
     private List<Insert> inserts;
 
     public InsertQueryBuilder(Query<T> query) {
@@ -37,7 +36,7 @@ public class InsertQueryBuilder<T> extends SqlQueryBuilder<T> {
     // Into
 
     public InsertQueryBuilder<T> into(String table) {
-        this.table = table;
+        this.setTable(table);
         return this;
     }
 
@@ -45,11 +44,11 @@ public class InsertQueryBuilder<T> extends SqlQueryBuilder<T> {
     public String build() {
         StringBuilder builder = new StringBuilder("INSERT INTO ");
 
-        if (table == null || table.isBlank() || inserts == null || inserts.size() < 1) {
+        if (this.getTable() == null || this.getTable().isBlank() || inserts == null || inserts.size() < 1) {
             throw new IllegalArgumentException("Table and Inserts are required");
         }
 
-        builder.append(table).append(" (").append(inserts.stream().map(Insert::toQuery).collect(Collectors.joining(", "))).append(") ");
+        builder.append(this.getTable()).append(" (").append(inserts.stream().map(Insert::toQuery).collect(Collectors.joining(", "))).append(") ");
         builder.append("VALUES (");
         for (int i = 0; i < inserts.size(); i++) {
             if (i > 0) {

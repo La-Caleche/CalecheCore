@@ -25,6 +25,19 @@ public class SimpleQueryBuilder<T> extends SqlQueryBuilder<T> {
         super(query);
         this.stringQuery = stringQuery;
 
+        String[] split = stringQuery.split(" ");
+        for (int i = 0; i < split.length; i++) {
+            if (split[i].equalsIgnoreCase("FROM") ||
+                    split[i].equalsIgnoreCase("UPDATE") ||
+                    split[i].equalsIgnoreCase("INTO")) {
+                this.setTable(split[i + 1]);
+                break;
+            }
+        }
+
+        if (this.getTable() == null || this.getTable().isBlank())
+            this.setTable("Unknown");
+
         this.parameters = new ArrayList<>();
     }
 

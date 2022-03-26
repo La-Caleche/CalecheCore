@@ -18,7 +18,6 @@ import java.util.stream.Collectors;
 
 public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
 
-    private String table;
     private List<Selector> selectors;
     private List<Where> conditions;
     private List<Order> orders;
@@ -48,7 +47,7 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
     // From
 
     public SelectQueryBuilder<T> from(String table) {
-        this.table = table;
+        this.setTable(table);
         return this;
     }
 
@@ -100,12 +99,12 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
     public String build() {
         StringBuilder builder = new StringBuilder("SELECT ");
 
-        if (selectors.size() < 1 || table == null || table.isBlank()) {
+        if (selectors.size() < 1 || this.getTable() == null || this.getTable().isBlank()) {
             throw new IllegalArgumentException("Selector, Table, and Where are required");
         }
 
         builder.append(selectors.stream().map(Selector::toQuery).collect(Collectors.joining(", ")));
-        builder.append(" FROM ").append(table);
+        builder.append(" FROM ").append(this.getTable());
 
         if (conditions != null && conditions.size() > 0) {
             builder.append(" WHERE ").append(conditions.stream().map(Where::toQuery).collect(Collectors.joining(" AND ")));

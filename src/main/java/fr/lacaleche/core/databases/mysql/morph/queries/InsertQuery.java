@@ -1,18 +1,12 @@
 package fr.lacaleche.core.databases.mysql.morph.queries;
 
-import fr.lacaleche.core.databases.mysql.models.annotations.Id;
 import fr.lacaleche.core.databases.mysql.models.annotations.Property;
-import fr.lacaleche.core.databases.mysql.models.annotations.Reference;
-import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
+import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
 import fr.lacaleche.core.databases.mysql.morph.ObjectMapper;
-import fr.lacaleche.core.databases.mysql.morph.builder.SqlQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.InsertQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Insert;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.Update;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.IInsertQuery;
-import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import org.joor.Reflect;
 
@@ -20,7 +14,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Locale;
-import java.util.stream.Stream;
 
 public class InsertQuery<T> extends QueryImpl<T> implements IInsertQuery<T> {
 
@@ -54,9 +47,9 @@ public class InsertQuery<T> extends QueryImpl<T> implements IInsertQuery<T> {
             this.getBuilder().insert(new Insert(column.replaceAll("([A-Z][a-z])", "_$1").toLowerCase(Locale.ROOT), reflect.get(p.getName())));
         });
 
-        this.getMapper().getReferences().forEach(ref -> {
-            Reference reference = ref.getAnnotation(Reference.class);
-            String column = reference.column().isBlank() || reference.column().equalsIgnoreCase(".") ? ref.getName() : reference.column();
+        this.getMapper().getBelongs().forEach(ref -> {
+            BelongsTo belongs = ref.getAnnotation(BelongsTo.class);
+            String column = belongs.column().isBlank() || belongs.column().equalsIgnoreCase(".") ? ref.getName() : belongs.column();
 
             this.getBuilder().insert(new Insert(column.replaceAll("([A-Z][a-z])", "_$1").toLowerCase(Locale.ROOT), this.getMapper().getReferenceId(reflect.get(ref.getName()))));
         });

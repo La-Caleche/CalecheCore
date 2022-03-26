@@ -9,6 +9,7 @@ import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.colors.AsciiColors;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
+import org.apache.commons.text.WordUtils;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -24,6 +25,7 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
     private StringBuilder debugBuilder;
     private PreparedStatement statement;
     private ResultSet resultSet;
+    private String table;
 
     public SqlQueryBuilder(Query<T> query) {
         this.debugBuilder = new StringBuilder();
@@ -42,6 +44,16 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
         } catch (SQLException e) {
             SentryAPIImpl.getInstance().captureException(e);
         }
+    }
+
+    @Override
+    public void setTable(String table) {
+        this.table = table;
+    }
+
+    @Override
+    public String getTable() {
+        return table;
     }
 
     @Override
@@ -85,14 +97,14 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
     @Override
     public ResultSet execute() throws SQLException, IllegalArgumentException {
         if (statement != null) {
-            if (this.debugBuilder.lastIndexOf(", ") != -1) {
+            if (this.debugBuilder.toString().endsWith(", ")) {
                 this.debugBuilder.delete(this.debugBuilder.lastIndexOf(", "), this.debugBuilder.length());
                 this.debugBuilder.append(AsciiColors.RESET).append(")");
             } else this.debugBuilder.delete(this.debugBuilder.lastIndexOf("("), this.debugBuilder.length());
         }
 
         if (CalecheCore.get().inDev()) {
-            String from = this.query.getClazz() != null ? this.query.getClazz().getSimpleName() : "Unknown";
+            String from = WordUtils.capitalizeFully(this.getTable().replace("_", " ")).replace(" ", "");
             String query = this.debugBuilder.toString();
             Arrays.stream(query.split("\n")).forEach(line -> Logger.info(from, "%s%s%s".formatted(AsciiColors.CYAN, line, AsciiColors.RESET)));
         }

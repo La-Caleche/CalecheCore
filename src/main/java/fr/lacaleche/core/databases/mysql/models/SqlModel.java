@@ -5,8 +5,11 @@ import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.annotations.Id;
 import fr.lacaleche.core.databases.mysql.models.annotations.Property;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
+import fr.lacaleche.core.utils.Token;
 
 public class SqlModel implements ISqlModel {
+
+    private Token cacheExpirationToken;
 
     @Id
     private int id;
@@ -26,4 +29,23 @@ public class SqlModel implements ISqlModel {
         return id;
     }
 
+    @Override
+    public void setCacheExpirationToken(Token token) {
+        this.cacheExpirationToken = token;
+    }
+
+    @Override
+    public Token cacheExpirationToken() {
+        return this.cacheExpirationToken;
+    }
+
+    @Override
+    public void cancelExpiration() {
+        CalecheCore.get().getModelManager().cancelCacheExpiration(this);
+    }
+
+    @Override
+    public void expireIn(long time) {
+        CalecheCore.get().getModelManager().expireIn(this, time);
+    }
 }

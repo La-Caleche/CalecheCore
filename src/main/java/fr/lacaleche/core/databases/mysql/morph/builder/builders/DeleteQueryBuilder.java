@@ -15,7 +15,6 @@ import java.util.stream.Collectors;
 
 public class DeleteQueryBuilder<T> extends SqlQueryBuilder<T> {
 
-    private String table;
     private List<Where> conditions;
 
     public DeleteQueryBuilder(Query<T> query) {
@@ -27,7 +26,7 @@ public class DeleteQueryBuilder<T> extends SqlQueryBuilder<T> {
     // Delete
 
     public DeleteQueryBuilder<T> delete(String table) {
-        this.table = table;
+        this.setTable(table);
         return this;
     }
 
@@ -46,11 +45,11 @@ public class DeleteQueryBuilder<T> extends SqlQueryBuilder<T> {
     public String build() {
         StringBuilder builder = new StringBuilder("INSERT INTO ");
 
-        if (table == null || table.isBlank()) {
+        if (this.getTable() == null || this.getTable().isBlank()) {
             throw new IllegalArgumentException("Table and Where are required");
         }
 
-        builder.append(table);
+        builder.append(this.getTable());
 
         if (conditions != null && conditions.size() > 0) {
             builder.append(" WHERE ").append(conditions.stream().map(Where::toQuery).collect(Collectors.joining(" AND ")));

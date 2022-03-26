@@ -29,4 +29,8 @@ public interface QueryBuilder<T> {
 
     public void close();
 
+    public void setTable(String table);
+
+    public String getTable();
+
 }

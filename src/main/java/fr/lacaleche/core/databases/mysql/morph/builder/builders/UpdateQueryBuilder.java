@@ -16,7 +16,6 @@ import java.util.stream.Collectors;
 
 public class UpdateQueryBuilder<T> extends SqlQueryBuilder<T> {
 
-    private String table;
     private List<Update> updates;
     private List<Where> conditions;
 
@@ -30,7 +29,7 @@ public class UpdateQueryBuilder<T> extends SqlQueryBuilder<T> {
     // Update
 
     public UpdateQueryBuilder<T> update(String table) {
-        this.table = table;
+        this.setTable(table);
         return this;
     }
 
@@ -61,11 +60,11 @@ public class UpdateQueryBuilder<T> extends SqlQueryBuilder<T> {
     public String build() {
         StringBuilder builder = new StringBuilder("INSERT INTO ");
 
-        if (updates.size() < 1 || table == null || table.isBlank()) {
+        if (updates.size() < 1 || this.getTable() == null || this.getTable().isBlank()) {
             throw new IllegalArgumentException("Update, Table, and Where are required");
         }
 
-        builder.append(table).append(" SET ").append(updates.stream().map(Update::toQuery).collect(Collectors.joining(", ")));
+        builder.append(this.getTable()).append(" SET ").append(updates.stream().map(Update::toQuery).collect(Collectors.joining(", ")));
 
         if (conditions != null && conditions.size() > 0) {
             builder.append(" WHERE ").append(conditions.stream().map(Where::toQuery).collect(Collectors.joining(" AND ")));
