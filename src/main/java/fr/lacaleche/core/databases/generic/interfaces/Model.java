@@ -16,4 +16,6 @@ public interface Model {
 
     public void expireIn(long time);
 
+    public void expireNow();
+
 }

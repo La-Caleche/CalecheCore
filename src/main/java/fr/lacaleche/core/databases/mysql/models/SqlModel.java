@@ -48,4 +48,9 @@ public class SqlModel implements ISqlModel {
     public void expireIn(long time) {
         CalecheCore.get().getModelManager().expireIn(this, time);
     }
+
+    @Override
+    public void expireNow() {
+        CalecheCore.get().getModelManager().expireNow(this);
+    }
 }

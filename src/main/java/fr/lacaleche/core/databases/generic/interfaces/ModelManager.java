@@ -14,4 +14,6 @@ public interface ModelManager<T> {
 
     public void expireIn(Model model, long time);
 
+    public void expireNow(Model model);
+
 }

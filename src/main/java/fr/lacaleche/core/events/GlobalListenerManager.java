@@ -16,9 +16,9 @@ import java.util.stream.Collectors;
 
 public class GlobalListenerManager implements IListenerManager {
 
-    private static List<CoreListener> listeners = new ArrayList<>();
-    private static Map<CoreListener, Map<Method, Class<? extends CoreEvent>>> cachedMethod = new HashMap<>();
-    private static List<CoreListener> toUnregister = new ArrayList<>();
+    private static final List<CoreListener> listeners = new ArrayList<>();
+    private static final Map<CoreListener, Map<Method, Class<? extends CoreEvent>>> cachedMethod = new HashMap<>();
+    private static final List<CoreListener> toUnregister = new ArrayList<>();
 
     @Override
     public void registerListener(CoreListener listener) {
@@ -61,7 +61,6 @@ public class GlobalListenerManager implements IListenerManager {
                     );
         }).collect(Collectors.toSet());
 
-        if (set == null) Logger.warn("Event set is nil. Please check if everything OK on server.");
         set.forEach((method) -> {
             ListenersUtils.invokeListener(method, methods.get(method), event);
         });

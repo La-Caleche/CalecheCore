@@ -78,12 +78,16 @@ public class ModelManagerImpl<T> implements ModelManager<T> {
         timer.schedule(new TimerTask() {
             @Override
             public void run() {
-                Logger.info("ModelManager", "Removing cache for %s".formatted(model.toString()));
                 delete(model);
             }
         }, time);
 
         this.expirationTimers.put(expirationToken, timer);
+    }
+
+    @Override
+    public void expireNow(Model model) {
+        this.delete(model);
     }
 
 }

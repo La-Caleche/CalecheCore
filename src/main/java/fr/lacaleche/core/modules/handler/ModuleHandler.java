@@ -40,9 +40,9 @@ public class ModuleHandler implements IModuleHandler {
     
     @Override
     public void reloadModule(IModule<?> module) {
-        module.onReload();
         module.onDisable();
         this.enableModule(module);
+        module.onReload();
     }
     
     @Override
