@@ -6,7 +6,7 @@ package fr.lacaleche.core.modules.interfaces;
  * @author Malo ALLAIN
  * @since 1.0.0
  */
-public interface IModule<T> {
+public interface IModule {
     
     /**
      * Function called on enable of the module
@@ -62,11 +62,11 @@ public interface IModule<T> {
     /**
      * TODO
      * */
-    T getSqlServer();
+    void registerRecipes();
 
     /**
      * TODO
      * */
-    void registerRecipes();
+    IModuleHandler getHandler();
 
 }

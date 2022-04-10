@@ -2,12 +2,16 @@ package fr.lacaleche.core;
 
 import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
+import fr.lacaleche.core.modules.interfaces.ICentralModuleManager;
 import fr.lacaleche.core.modules.interfaces.IModuleHandler;
+import fr.lacaleche.core.utils.colors.AsciiColors;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
 import org.apache.logging.log4j.Logger;
+
+import java.util.List;
 
 public interface CalecheCore<T> {
 
@@ -16,27 +20,27 @@ public interface CalecheCore<T> {
     /**
      * TODO
      * */
-    JedisFactory getJedisFactory();
+    public JedisFactory getJedisFactory();
 
     /**
      * TODO
      * */
-    Config getConfig();
+    public Config getConfig();
 
     /**
      * TODO
      * */
-    boolean inDev();
+    public boolean inDev();
 
     /**
      * TODO
      * */
-    String getAppName();
+    public String getAppName();
 
     /**
      * TODO
      * */
-    ModelManager getModelManager();
+    public ModelManager getModelManager();
 
     /**
      * Get logger
@@ -44,10 +48,9 @@ public interface CalecheCore<T> {
      * @since 1.0.0
      *
      * @param child source of log
-     * @param upper need to upper source or not
      * @return instance of child plugin logger
      * */
-    Logger getLogger(String child, boolean upper);
+    public Logger getLogger(String color, String child);
 
     /**
      * Get logger
@@ -56,7 +59,7 @@ public interface CalecheCore<T> {
      *
      * @return instance of child plugin logger
      * */
-    Logger getLogger();
+    public Logger getLogger(String color);
 
     /**
      * Define logger for current APP
@@ -65,33 +68,22 @@ public interface CalecheCore<T> {
      *
      * @param logger new instance of logger
      * */
-    void setLogger(Logger logger);
+    public void setLogger(Logger logger);
 
     /**
      * TODO
      * */
-    T getDatabase();
+    public T getDatabase();
 
     /**
      * TODO
      * */
-    void setDatabase(T dbManager);
+    public void setDatabase(T dbManager);
 
     /**
      * TODO
      * */
-    void registerJedisFactory(JedisFactory factory);
-
-    /**
-     * TODO
-     * */
-    IModuleHandler getModuleHandler();
-
-    /**
-     * TODO
-     * */
-    void setModuleHandler(IModuleHandler handler);
-
+    public void registerJedisFactory(JedisFactory factory);
 
     /**
      * Get listener manager that manage modules listeners
@@ -99,12 +91,12 @@ public interface CalecheCore<T> {
      * @since 1.0.0
      *
      * */
-    IListenerManager getListenerManager();
+    public IListenerManager getListenerManager();
 
     /**
      * TODO
      * */
-    void setListenerManager(IListenerManager manager);
+    public void setListenerManager(IListenerManager manager);
 
     /**
      * Get transaction manager that manage transactions
@@ -112,17 +104,22 @@ public interface CalecheCore<T> {
      * @since 1.0.0
      *
      * */
-    ITransactionManager getTransactionManager();
+    public ITransactionManager getTransactionManager();
 
     /**
      * TODO
      * */
-    void setTransactionManager(ITransactionManager manager);
+    public void setTransactionManager(ITransactionManager manager);
 
     /**
      * TODO
      * */
-    SentryAPI getSentry();
+    public SentryAPI getSentry();
+
+    /**
+     * TODO
+     * */
+    public ICentralModuleManager getCentralModuleManager();
 
     public static CalecheCore get() {
         return CalecheCoreImpl.getCore();

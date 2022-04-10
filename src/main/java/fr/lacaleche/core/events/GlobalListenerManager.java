@@ -6,6 +6,7 @@ import fr.lacaleche.core.events.interfaces.CoreListener;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.events.interfaces.Unregisterable;
 import fr.lacaleche.core.events.utils.ListenersUtils;
+import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.utils.redis.packet.events.PacketReadEvent;
 import fr.lacaleche.core.utils.redis.reader.PacketReader;
 import fr.lacaleche.core.utils.Logger;
@@ -16,12 +17,17 @@ import java.util.stream.Collectors;
 
 public class GlobalListenerManager implements IListenerManager {
 
-    private static final List<CoreListener> listeners = new ArrayList<>();
+    private static final Map<IModule, List<CoreListener>> customListeners = new HashMap<>();
+    private static final Map<IModule, List<CoreListener>> customToUnregister = new HashMap<>();
     private static final Map<CoreListener, Map<Method, Class<? extends CoreEvent>>> cachedMethod = new HashMap<>();
-    private static final List<CoreListener> toUnregister = new ArrayList<>();
 
     @Override
-    public void registerListener(CoreListener listener) {
+    public void registerCustomListener(IModule module, CoreListener listener) {
+        List<CoreListener> listeners = customListeners.get(module);
+
+        if (listeners == null)
+            listeners = new ArrayList<>();
+
         listeners.add(listener);
         Map<Method, Class<? extends CoreEvent>> methods = new HashMap<>();
         for (Method method : listener.getClass().getMethods()) {
@@ -34,7 +40,33 @@ public class GlobalListenerManager implements IListenerManager {
                 }
             }
         }
+
+        customListeners.put(module, listeners);
         cachedMethod.put(listener, methods);
+    }
+
+    @Override
+    public void unregisterCustomListener(CoreListener listener) {
+        IModule module = this.getModuleFor(listener);
+        if (module != null) {
+            List<CoreListener> listeners = customListeners.get(module);
+            if (listeners != null) {
+                listeners.remove(listener);
+            }
+            customListeners.put(module, listeners);
+            cachedMethod.remove(listener).clear();
+        }
+    }
+
+    @Override
+    public void unregisterCustomListeners(IModule module) {
+        List<CoreListener> listeners = this.getCustomListeners(module);
+        if (listeners.isEmpty()) return;
+
+        listeners.forEach(listener -> {
+            cachedMethod.remove(listener).clear();
+        });
+        customListeners.remove(module).clear();
     }
 
     @Override
@@ -66,30 +98,59 @@ public class GlobalListenerManager implements IListenerManager {
         });
     }
 
+    private List<CoreListener> getCustomListeners(IModule module) {
+        List<CoreListener> listeners = customListeners.get(module);
+        if (listeners == null)
+            listeners = new ArrayList<>();
+        return listeners;
+    }
+
+    private IModule getModuleFor(CoreListener listener) {
+        IModule module = null;
+        for (IModule m : customListeners.keySet()) {
+            if (customListeners.get(m).contains(listener)) {
+                module = m;
+                break;
+            }
+        }
+        return module;
+    }
+
     private Map<Method, CoreListener> loadMethods(CoreEvent event) {
         Map<Method, CoreListener> methods = new HashMap<>();
-        listeners.forEach(listener -> {
-            cachedMethod.get(listener).forEach((method, aClass) -> {
-                if (event.getClass().equals(aClass)) {
-                    boolean puts = (
-                            event instanceof PacketReadEvent packetReadEvent
-                                    && method.isAnnotationPresent(PacketReader.class)
-                                    && method.getAnnotation(PacketReader.class).packet() == packetReadEvent.getPacket().id()
-                    ) || method.isAnnotationPresent(CoreEventHandler.class);
+        customListeners.forEach((module, listeners) -> {
+            listeners.forEach(listener -> {
+                cachedMethod.get(listener).forEach((method, aClass) -> {
+                    if (event.getClass().equals(aClass)) {
+                        boolean puts = (
+                                event instanceof PacketReadEvent packetReadEvent
+                                        && method.isAnnotationPresent(PacketReader.class)
+                                        && method.getAnnotation(PacketReader.class).packet() == packetReadEvent.getPacket().id()
+                        ) || method.isAnnotationPresent(CoreEventHandler.class);
 
-                    if (puts) methods.put(method, listener);
-                }
+                        if (puts) {
+                            methods.put(method, listener);
+                        }
+                    }
 
-                if (listener instanceof Unregisterable && ((Unregisterable) listener).isUnregistered())
-                    toUnregister.add(listener);
+                    if (listener instanceof Unregisterable && ((Unregisterable) listener).isUnregistered()) {
+                        List<CoreListener> toUnregister = customListeners.get(module);
+                        if (toUnregister == null)
+                            toUnregister = new ArrayList<>();
+                        toUnregister.add(listener);
+                        customToUnregister.put(module, toUnregister);
+                    }
+                });
             });
         });
 
-        toUnregister.forEach(coreListener -> {
-            listeners.remove(coreListener);
-            cachedMethod.remove(coreListener);
+        customToUnregister.forEach((module, listenersToUnregister) -> {
+            listenersToUnregister.forEach(listener -> {
+                customListeners.remove(module).clear();
+                cachedMethod.remove(module).clear();
+            });
         });
-        toUnregister.clear();
+        customToUnregister.clear();
         return methods;
     }
 }

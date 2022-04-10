@@ -3,18 +3,28 @@ package fr.lacaleche.core;
 import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
 import fr.lacaleche.core.databases.generic.ModelManagerImpl;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
+import fr.lacaleche.core.modules.CentralModuleManager;
+import fr.lacaleche.core.modules.interfaces.ICentralModuleManager;
+import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.modules.interfaces.IModuleHandler;
 import fr.lacaleche.core.utils.CalecheDebug;
+import fr.lacaleche.core.utils.colors.AsciiColors;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 public class CalecheCoreImpl<T> implements CalecheCore<T> {
 
@@ -25,11 +35,11 @@ public class CalecheCoreImpl<T> implements CalecheCore<T> {
     private SentryAPI sentryAPI;
     private T database;
 
-    private IModuleHandler moduleHandler;
     private IListenerManager listenerManager;
     private ITransactionManager transactionManager;
     private JedisFactory factory;
     private ModelManager modelManager;
+    private ICentralModuleManager centralModuleManager;
 
     public CalecheCoreImpl() {
         core = this;
@@ -37,6 +47,7 @@ public class CalecheCoreImpl<T> implements CalecheCore<T> {
         this.config = new Config(new File("caleche.yml"));
         this.sentryAPI = new SentryAPIImpl();
         this.modelManager = new ModelManagerImpl();
+        this.centralModuleManager = new CentralModuleManager();
     }
 
     @Override
@@ -60,8 +71,8 @@ public class CalecheCoreImpl<T> implements CalecheCore<T> {
     }
 
     @Override
-    public Logger getLogger(String child, boolean upper) {
-        return LogManager.getLogger(upper ? child.toUpperCase(Locale.ROOT) : child);
+    public Logger getLogger(String color, String child) {
+        return LogManager.getLogger(color + StringUtils.capitalize(child) + AsciiColors.RESET);
     }
 
     @Override
@@ -85,16 +96,17 @@ public class CalecheCoreImpl<T> implements CalecheCore<T> {
     }
 
     @Override
-    public Logger getLogger() {
+    public Logger getLogger(String color) {
         StackTraceElement[] elems = Thread.currentThread().getStackTrace();
-        String className = elems[3].getClassName();
+        Supplier<Stream<StackTraceElement>> filter = () -> Arrays.stream(elems).filter(e -> e.getClassName().startsWith("fr.lacaleche"));
+        String className = filter.get().filter(e -> !e.getClassName().contains("core")).findFirst().orElse(filter.get().findFirst().get()).getClassName();
 
         if (this.getConfig().getBoolean("logPackage", false)) {
-            return this.getLogger(className.length() >= 40 ? CalecheDebug.shortPackage(className) : className, false);
+            return this.getLogger(color, className.length() >= 40 ? CalecheDebug.shortPackage(className) : className);
         }
 
         String[] splitted = className.split("\\.");
-        return this.getLogger(splitted.length >= 3 ? splitted[2] : splitted[0], true);
+        return this.getLogger(color, splitted.length >= 3 ? splitted[2] : splitted[0]);
     }
 
     @Override
@@ -128,13 +140,8 @@ public class CalecheCoreImpl<T> implements CalecheCore<T> {
     }
 
     @Override
-    public IModuleHandler getModuleHandler() {
-        return moduleHandler;
-    }
-
-    @Override
-    public void setModuleHandler(IModuleHandler handler) {
-        this.moduleHandler = handler;
+    public ICentralModuleManager getCentralModuleManager() {
+        return this.centralModuleManager;
     }
 
     public static CalecheCore getCore() {

@@ -1,6 +1,7 @@
 package fr.lacaleche.core.utils;
 
 import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.utils.colors.AsciiColors;
 import io.sentry.SentryLevel;
 import org.apache.logging.log4j.Level;
 
@@ -20,7 +21,7 @@ public class Logger {
      * @param message message to log as Info.
      */
     public static void info(String message) {
-        CalecheCore.get().getLogger().info(message);
+        CalecheCore.get().getLogger(AsciiColors.CYAN).info(message);
     }
     
     /**
@@ -32,7 +33,7 @@ public class Logger {
      * @param message message to log as Info.
      */
     public static void info(String source, String message) {
-        CalecheCore.get().getLogger(source, false).info(message);
+        CalecheCore.get().getLogger(AsciiColors.CYAN, source).info(message);
     }
 
     /**
@@ -44,7 +45,7 @@ public class Logger {
      */
     public static void stack(String message) {
         Exception e = new Exception();
-        CalecheCore.get().getLogger().info("[" + e.getStackTrace()[1].getFileName()+":"+e.getStackTrace()[1].getLineNumber() + "] "+message);
+        CalecheCore.get().getLogger(AsciiColors.YELLOW).info("[" + e.getStackTrace()[1].getFileName()+":"+e.getStackTrace()[1].getLineNumber() + "] "+message);
     }
     
     /**
@@ -55,7 +56,7 @@ public class Logger {
      * @param message message to log as warning.
      */
     public static void warning(String message) {
-        CalecheCore.get().getLogger().warn(message);
+        CalecheCore.get().getLogger(AsciiColors.YELLOW).warn(message);
     }
     
     /**
@@ -67,7 +68,7 @@ public class Logger {
      * @param message message to log as warning.
      */
     public static void warning(String source, String message) {
-        CalecheCore.get().getLogger(source, false).warn(message);
+        CalecheCore.get().getLogger(AsciiColors.YELLOW, source).warn(message);
     }
     
     /**
@@ -78,7 +79,7 @@ public class Logger {
      * @param message message to log as warning.
      */
     public static void warn(String message) {
-        CalecheCore.get().getLogger().warn(message);
+        CalecheCore.get().getLogger(AsciiColors.YELLOW).warn(message);
     }
     
     /**
@@ -90,7 +91,7 @@ public class Logger {
      * @param message message to log as warning.
      */
     public static void warn(String source, String message) {
-        CalecheCore.get().getLogger(source, false).warn(message);
+        CalecheCore.get().getLogger(AsciiColors.YELLOW, source).warn(message);
     }
     
     /**
@@ -101,7 +102,7 @@ public class Logger {
      * @param message message to log as error.
      */
     public static void err(String message) {
-        CalecheCore.get().getLogger().error(message);
+        CalecheCore.get().getLogger(AsciiColors.RED).error(message);
     }
     
     /**
@@ -113,7 +114,7 @@ public class Logger {
      * @param message message to log as error.
      */
     public static void err(String source, String message) {
-        CalecheCore.get().getLogger(source, false).error(message);
+        CalecheCore.get().getLogger(AsciiColors.RED, source).error(message);
     }
     
     /**
@@ -124,7 +125,7 @@ public class Logger {
      * @param message message to log as fatal.
      */
     public static void fatal(String message) {
-        CalecheCore.get().getLogger().fatal(message);
+        CalecheCore.get().getLogger(AsciiColors.RED).fatal(message);
     }
     
     /**
@@ -136,7 +137,7 @@ public class Logger {
      * @param message message to log as fatal.
      */
     public static void fatal(String source, String message) {
-        CalecheCore.get().getLogger(source, false).fatal(message);
+        CalecheCore.get().getLogger(AsciiColors.RED, source).fatal(message);
     }
     
     /**
@@ -147,7 +148,7 @@ public class Logger {
      * @param message message to log as debug.
      */
     public static void debug(String message) {
-        CalecheCore.get().getLogger().debug(message);
+        CalecheCore.get().getLogger(AsciiColors.GREEN).debug(message);
     }
     
     /**
@@ -159,7 +160,7 @@ public class Logger {
      * @param message message to log as debug.
      */
     public static void debug(String source, String message) {
-        CalecheCore.get().getLogger(source, false).debug(message);
+        CalecheCore.get().getLogger(AsciiColors.GREEN, source).debug(message);
     }
     
     /**
@@ -179,6 +180,17 @@ public class Logger {
             case FATAL -> Level.FATAL;
         }, message);
     }
+
+    public static String colorByLevel(Level level) {
+        return switch (level.getStandardLevel()) {
+            case DEBUG -> AsciiColors.GREEN;
+            case INFO -> AsciiColors.BLUE;
+            case WARN -> AsciiColors.YELLOW;
+            case ERROR -> AsciiColors.RED;
+            case FATAL -> AsciiColors.RED;
+            default -> AsciiColors.WHITE;
+        };
+    }
     
     /**
      * Log message from Level
@@ -189,7 +201,7 @@ public class Logger {
      * @param message message to log as #level.
      */
     public static void log(Level level, String message) {
-        CalecheCore.get().getLogger().log(level, message);
+        CalecheCore.get().getLogger(Logger.colorByLevel(level)).log(level, message);
     }
 
 }

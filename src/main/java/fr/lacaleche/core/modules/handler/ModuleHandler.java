@@ -3,10 +3,12 @@ package fr.lacaleche.core.modules.handler;
 import fr.lacaleche.core.CalecheCore;
 import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.modules.interfaces.IModuleHandler;
+import fr.lacaleche.core.utils.CalecheDebug;
 import fr.lacaleche.core.utils.Logger;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 
 /**
@@ -18,12 +20,27 @@ import java.util.Map;
  * */
 public class ModuleHandler implements IModuleHandler {
 
-    private static Map<Class<? extends IModule>, IModule<?>> modules = new HashMap<>();
+    private Map<Class<? extends IModule>, IModule> modules = new HashMap<>();
+
+    public ModuleHandler() {
+        CalecheCore.get().getCentralModuleManager().getHandlersList().add(this);
+    }
 
     @Override
-    public void enableModule(IModule<?> module) {
+    public void shutdown() {
+        CalecheCore.get().getCentralModuleManager().getHandlersList().remove(this);
+    }
+
+    @Override
+    public void enableModule(IModule module) {
         String name = module.getClass().getSimpleName().replace("Module", "");
-        modules.putIfAbsent(module.getClass(), module);
+
+        if (modules.containsKey(module.getClass())) {
+            Logger.warn("Module %s is already enabled".formatted(name));
+            return;
+        }
+
+        modules.put(module.getClass(), module);
     
         StackTraceElement[] elems = Thread.currentThread().getStackTrace();
         String source = elems[4].getClassName();
@@ -37,14 +54,35 @@ public class ModuleHandler implements IModuleHandler {
         module.registerPackets();
         module.registerRecipes();
     }
-    
+
     @Override
-    public void reloadModule(IModule<?> module) {
+    public void disableModule(IModule module) {
+        String name = module.getClass().getSimpleName().replace("Module", "");
+        modules.remove(module.getClass());
+
+        Logger.info("Disabling module : " + name);
         module.onDisable();
+    }
+
+    @Override
+    public void reloadModule(IModule module) {
+        this.disableModule(module);
         this.enableModule(module);
         module.onReload();
     }
-    
+
+    @Override
+    public void reloadModules() {
+        Stream<IModule> streamToRemove = this.getModules().values().stream();
+        streamToRemove.toList().forEach(this::reloadModule);
+    }
+
+    @Override
+    public void reloadModulesExcept(IModule... excepts) {
+        Stream<IModule> streamToRemove = this.getModules().values().stream().filter(m -> Arrays.stream(excepts).noneMatch(e -> e.getClass().equals(m.getClass())));
+        streamToRemove.toList().forEach(this::reloadModule);
+    }
+
     @Override
     public void enableSuccess() {
         getModules().values().forEach(IModule::onEnableFinish);
@@ -52,11 +90,12 @@ public class ModuleHandler implements IModuleHandler {
     
     @Override
     public void disableAllModules() {
-        modules.values().forEach(IModule::onDisable);
+        List<IModule> modulesToDisable = new ArrayList<>(modules.values());
+        modulesToDisable.forEach(this::disableModule);
     }
 
     @Override
-    public Map<Class<? extends IModule>, IModule<?>> getModules() {
+    public Map<Class<? extends IModule>, IModule> getModules() {
         return modules;
     }
 
@@ -64,5 +103,27 @@ public class ModuleHandler implements IModuleHandler {
     public <T> T getModule(Class<T> module) {
         return (T) getModules().getOrDefault(module, null);
     }
-    
+
+    @Override
+    public IModule getShortPackageModule(String shortPackage) {
+        return this.getModules().values().stream().filter(m -> CalecheDebug.shortPackage(m.getClass().getName()).equalsIgnoreCase(shortPackage)).findFirst().orElse(null);
+    }
+
+    @Override
+    public IModule getPackageModule(String packageName) {
+        return this.getModules().values().stream().filter(m -> m.getClass().getName().equalsIgnoreCase(packageName)).findFirst().orElse(null);
+    }
+
+    @Override
+    public IModule getModule(String moduleName) {
+        return this.getModules().values().stream().filter(m -> m.getClass().getSimpleName().equalsIgnoreCase(moduleName)).findFirst().orElse(null);
+    }
+
+    @Override
+    public IModule getAnyModule(String module) {
+        IModule foundedModule = this.getShortPackageModule(module);
+        if (foundedModule == null) foundedModule = this.getPackageModule(module);
+        if (foundedModule == null) foundedModule = this.getModule(module);
+        return foundedModule;
+    }
 }

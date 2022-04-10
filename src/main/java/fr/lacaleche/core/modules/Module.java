@@ -1,10 +1,15 @@
 package fr.lacaleche.core.modules;
 
 import fr.lacaleche.core.modules.interfaces.IModule;
+import fr.lacaleche.core.modules.interfaces.IModuleHandler;
 
-public class Module<T> implements IModule<T> {
+public class Module implements IModule {
 
-    public T sqlServer;
+    private IModuleHandler handler;
+
+    public Module(IModuleHandler handler) {
+        this.handler = handler;
+    }
 
     /**
      * {@inheritDoc}
@@ -58,12 +63,13 @@ public class Module<T> implements IModule<T> {
      * {@inheritDoc}
      * */
     @Override
-    public T getSqlServer() {return sqlServer;}
+    public void registerRecipes() {}
 
     /**
      * {@inheritDoc}
      * */
     @Override
-    public void registerRecipes() {}
-
+    public IModuleHandler getHandler() {
+        return this.handler;
+    }
 }
