@@ -2,7 +2,7 @@ package fr.lacaleche.core.utils.redis.packet.interfaces;
 
 public interface IPacket {
 
-    int id();
+    String id();
     
     void read(String[] data);
 

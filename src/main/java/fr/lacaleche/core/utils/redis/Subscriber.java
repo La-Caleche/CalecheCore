@@ -15,7 +15,7 @@ public class Subscriber extends JedisPubSub {
         if (channel.startsWith("la-caleche")) {
             String[] data = message.split("#");
             try {
-                Class<? extends Packet> packet = CalecheCore.get().getJedisFactory().getManager().getPacketFor(Integer.parseInt(data[0]));
+                Class<? extends Packet> packet = CalecheCore.get().getJedisFactory().getManager().getPacketFor(data[0]);
                 Packet p = packet.newInstance();
                 p.read(data);
                 p.handle();

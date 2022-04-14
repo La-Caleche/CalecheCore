@@ -14,6 +14,11 @@ public abstract class Packet implements IPacket {
     }
     
     @Override
+    public String id() {
+        return this.getClass().getSimpleName();
+    }
+    
+    @Override
     public StringBuilder build() {
         return getBuilder().getStringBuilder();
     }
