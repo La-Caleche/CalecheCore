@@ -99,7 +99,7 @@ public class CalecheCoreImpl<T> implements CalecheCore<T> {
     public Logger getLogger(String color) {
         StackTraceElement[] elems = Thread.currentThread().getStackTrace();
         Supplier<Stream<StackTraceElement>> filter = () -> Arrays.stream(elems).filter(e -> e.getClassName().startsWith("fr.lacaleche"));
-        String className = filter.get().filter(e -> !e.getClassName().contains("core")).findFirst().orElse(filter.get().findFirst().get()).getClassName();
+        String className = filter.get().filter(e -> !e.getClassName().contains("core") && !e.getClassName().contains("pipe")).findFirst().orElse(filter.get().findFirst().get()).getClassName();
 
         if (this.getConfig().getBoolean("logPackage", false)) {
             return this.getLogger(color, className.length() >= 40 ? CalecheDebug.shortPackage(className) : className);
