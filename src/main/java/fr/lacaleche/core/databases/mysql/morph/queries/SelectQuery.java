@@ -17,19 +17,23 @@ import java.util.stream.Stream;
 
 public class SelectQuery<T> extends QueryImpl<T> implements ISelectQuery<T> {
 
-    private ObjectMapper<T> mapper;
+    private final ObjectMapper<T> mapper;
     private Set<T> set;
     private Stream<T> stream;
-    private SqlPredicate<T> predicate;
-    private SelectQueryBuilder<T> builder;
+    private final SqlPredicate<T> predicate;
+    private final SelectQueryBuilder<T> builder;
 
     public SelectQuery(Class<T> clazz, Datastore datastore) {
         this(clazz, datastore, null);
     }
 
-    public SelectQuery(Class<T> clazz, Datastore datastore, SqlPredicate<T> sqlPredicate) {
+    public SelectQuery(Class<T> clazz, Datastore datastore, Object parent) {
+        this(clazz, datastore, parent, null);
+    }
+
+    public SelectQuery(Class<T> clazz, Datastore datastore, Object parent, SqlPredicate<T> sqlPredicate) {
         super(datastore, clazz);
-        this.mapper = new ObjectMapper<T>(this);
+        this.mapper = new ObjectMapper<T>(this, parent);
         this.set = new HashSet<>();
         this.predicate = sqlPredicate;
         this.builder = new SelectQueryBuilder<>(this);

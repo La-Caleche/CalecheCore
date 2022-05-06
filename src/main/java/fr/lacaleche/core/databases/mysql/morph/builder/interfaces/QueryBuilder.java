@@ -9,28 +9,34 @@ import java.util.Map;
 
 public interface QueryBuilder<T> {
 
-    public StringBuilder getDebugBuilder();
+    StringBuilder getDebugBuilder();
 
-    public Query<T> getQuery();
+    Query<T> getQuery();
 
-    public PreparedStatement getStatement();
+    PreparedStatement getStatement();
 
-    public String build();
+    String build();
 
-    public PreparedStatement prepare() throws SQLException, IllegalArgumentException;
+    String reduceQuery(String query);
 
-    public void setValue(int id, Object value) throws SQLException;
+    PreparedStatement prepare() throws SQLException, IllegalArgumentException;
 
-    public ResultSet execute() throws SQLException;
+    void setValue(int id, Object value) throws SQLException;
 
-    public ResultSet getResultSet();
+    void setValue(int id, Object value, boolean debug) throws SQLException;
 
-    public void setResultSet(ResultSet set);
+    void debugList(int from, int to, Object value);
 
-    public void close();
+    ResultSet execute() throws SQLException;
 
-    public void setTable(String table);
+    ResultSet getResultSet();
 
-    public String getTable();
+    void setResultSet(ResultSet set);
+
+    void close();
+
+    void setTable(String table);
+
+    String getTable();
 
 }

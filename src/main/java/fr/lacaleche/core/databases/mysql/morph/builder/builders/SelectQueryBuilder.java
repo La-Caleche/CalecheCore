@@ -1,12 +1,8 @@
 package fr.lacaleche.core.databases.mysql.morph.builder.builders;
 
 import fr.lacaleche.core.databases.mysql.morph.builder.SqlQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.Limit;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.Order;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.Selector;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
+import fr.lacaleche.core.databases.mysql.morph.builder.sql.*;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
-import fr.lacaleche.core.databases.mysql.morph.queries.SelectQuery;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -15,13 +11,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
 
-    private List<Selector> selectors;
-    private List<Where> conditions;
-    private List<Order> orders;
-    private List<Selector> groups;
+    private final List<Selector> selectors;
+    private final List<Where> conditions;
+    private final List<WhereIn> whereIn;
+    private final List<Order> orders;
+    private final List<Selector> groups;
     private Limit limit;
 
     public SelectQueryBuilder(Query<T> query) {
@@ -29,6 +27,7 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
 
         this.selectors = new ArrayList<>();
         this.conditions = new ArrayList<>();
+        this.whereIn = new ArrayList<>();
         this.orders = new ArrayList<>();
         this.groups = new ArrayList<>();
     }
@@ -88,6 +87,17 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
         return this;
     }
 
+    // In
+
+    public SelectQueryBuilder<T> whereIn(String key, List<String> values) {
+        return this.whereIn(new WhereIn(key, values));
+    }
+
+    public SelectQueryBuilder<T> whereIn(WhereIn whereIn) {
+        this.whereIn.add(whereIn);
+        return this;
+    }
+
     // Limit
 
     public SelectQueryBuilder<T> limit(int limit) {
@@ -106,8 +116,9 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
         builder.append(selectors.stream().map(Selector::toQuery).collect(Collectors.joining(", ")));
         builder.append(" FROM ").append(this.getTable());
 
-        if (conditions != null && conditions.size() > 0) {
-            builder.append(" WHERE ").append(conditions.stream().map(Where::toQuery).collect(Collectors.joining(" AND ")));
+        if (conditions != null && whereIn != null && (conditions.size() > 0 || whereIn.size() > 0)) {
+            Stream<KeyValue> fullConditions = Stream.concat(conditions.stream(), whereIn.stream());
+            builder.append(" WHERE ").append(fullConditions.map(KeyValue::toQuery).collect(Collectors.joining(" AND ")));
         }
 
         if (groups != null && groups.size() > 0) {
@@ -129,9 +140,21 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
     public PreparedStatement prepare() throws SQLException, IllegalArgumentException {
         PreparedStatement statement = super.prepare();
 
-        if (conditions != null && conditions.size() > 0) {
-            for (int i = 0; i < conditions.size(); i++) {
-                this.setValue(i + 1, conditions.get(i).getValue());
+        if (conditions != null && whereIn != null && (conditions.size() > 0 || whereIn.size() > 0)) {
+            List<KeyValue> fullConditions = Stream.concat(conditions.stream(), whereIn.stream()).toList();
+            int index = 1;
+
+            for (KeyValue keyValue : fullConditions) {
+                if (keyValue instanceof WhereIn whereIn && whereIn.getValue() instanceof List list) {
+                    int from = index;
+                    for (Object o : list) {
+                        this.setValue(index++, o.toString(), false);
+                    }
+                    this.debugList(from, index - 1, list);
+                    continue;
+                }
+
+                this.setValue(index++, keyValue.getValue());
             }
         }
 

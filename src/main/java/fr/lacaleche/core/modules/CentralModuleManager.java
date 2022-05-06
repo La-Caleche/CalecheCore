@@ -4,11 +4,14 @@ import fr.lacaleche.core.modules.interfaces.ICentralModuleManager;
 import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.modules.interfaces.IModuleHandler;
 import fr.lacaleche.core.utils.CalecheDebug;
+import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.colors.AsciiColors;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class CentralModuleManager implements ICentralModuleManager {
@@ -68,5 +71,10 @@ public class CentralModuleManager implements ICentralModuleManager {
     @Override
     public List<IModuleHandler> getHandlersList() {
         return handlersList;
+    }
+
+    @Override
+    public boolean moduleExist(Class<? extends IModule> module) {
+        return this.getModules().containsKey(module);
     }
 }

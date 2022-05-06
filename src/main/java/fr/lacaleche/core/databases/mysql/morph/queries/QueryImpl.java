@@ -11,8 +11,8 @@ import java.util.stream.Stream;
 
 public abstract class QueryImpl<T> implements Query<T> {
 
-    private Class<T> clazz;
-    private Datastore datastore;
+    private final Class<T> clazz;
+    private final Datastore datastore;
 
     public QueryImpl(Datastore datastore, Class<T> clazz) {
         this.datastore = datastore;

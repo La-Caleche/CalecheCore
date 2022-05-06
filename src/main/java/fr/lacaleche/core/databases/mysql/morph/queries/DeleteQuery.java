@@ -18,9 +18,9 @@ import java.util.Locale;
 
 public class DeleteQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
 
-    private ObjectMapper<T> mapper;
-    private T object;
-    private DeleteQueryBuilder<T> builder;
+    private final ObjectMapper<T> mapper;
+    private final T object;
+    private final DeleteQueryBuilder<T> builder;
 
     public DeleteQuery(Datastore datastore, T object) {
         super(datastore, (Class<T>) object.getClass());
@@ -34,7 +34,6 @@ public class DeleteQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
 
     private void buildQuery() {
         ISqlModel sqlModel = (ISqlModel) this.object;
-        Reflect reflect = Reflect.on(this.object);
 
         this.getBuilder().delete(this.getMapper().getTable());
         this.getBuilder().where(new Where("id", sqlModel.getId()));

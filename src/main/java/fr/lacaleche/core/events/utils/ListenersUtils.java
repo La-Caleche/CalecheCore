@@ -2,6 +2,8 @@ package fr.lacaleche.core.events.utils;
 
 import fr.lacaleche.core.events.CoreEvent;
 import fr.lacaleche.core.events.annotations.CoreEventHandler;
+import fr.lacaleche.core.utils.redis.packet.PacketImpl;
+import fr.lacaleche.core.utils.redis.packet.events.PacketReadEvent;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 
 import java.lang.reflect.InvocationTargetException;
@@ -16,9 +18,14 @@ public class ListenersUtils {
      *
      * @param listener listener
      * */
-    public static void invokeListener(Method listener, Object instance, CoreEvent event) {
+    public static void invokeListener(Method listener, Object instance, CoreEvent event, boolean packet) {
         try {
-            listener.invoke(instance, event);
+            if (packet) {
+                PacketReadEvent readEvent = (PacketReadEvent) event;
+                listener.invoke(instance, event, readEvent.getPacket());
+            } else {
+                listener.invoke(instance, event);
+            }
         } catch (IllegalAccessException | InvocationTargetException e) {
             SentryAPIImpl.getInstance().captureException(e);
         }

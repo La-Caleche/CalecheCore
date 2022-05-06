@@ -5,6 +5,8 @@ import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.annotations.Id;
 import fr.lacaleche.core.databases.mysql.models.annotations.Property;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
+import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
+import fr.lacaleche.core.databases.mysql.morph.queries.RefreshModelQuery;
 import fr.lacaleche.core.utils.Token;
 
 public class SqlModel implements ISqlModel {
@@ -16,7 +18,7 @@ public class SqlModel implements ISqlModel {
 
     @Override
     public void save() {
-        ((CalecheCore<SqlDatabase>) CalecheCore.get()).getDatabase().getDatastore().save(this);
+        CalecheCore.get().<SqlDatabase>getDatabase().getDatastore().save(this);
     }
 
     @Override
@@ -52,5 +54,10 @@ public class SqlModel implements ISqlModel {
     @Override
     public void expireNow() {
         CalecheCore.get().getModelManager().expireNow(this);
+    }
+
+    @Override
+    public void refresh() {
+        new RefreshModelQuery<>(this, CalecheCore.get().<SqlDatabase>getDatabase().getDatastore(), this, (sqlBuilder) -> sqlBuilder.where(new Where("id", this.getId())));
     }
 }

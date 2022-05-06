@@ -100,6 +100,11 @@ public interface ICentralModuleManager {
     /**
      * TODO
      * */
-    public List<IModuleHandler> getHandlersList();
+    List<IModuleHandler> getHandlersList();
+
+    /**
+     * TODO
+     * */
+    boolean moduleExist(Class<? extends IModule> module);
 
 }

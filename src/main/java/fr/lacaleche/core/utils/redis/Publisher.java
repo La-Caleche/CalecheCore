@@ -1,6 +1,6 @@
 package fr.lacaleche.core.utils.redis;
 
-import fr.lacaleche.core.utils.redis.packet.Packet;
+import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 import fr.lacaleche.core.utils.redis.packet.events.PacketWriteEvent;
 import redis.clients.jedis.Jedis;
 
@@ -17,7 +17,7 @@ public class Publisher {
         this.jedisFactory = jedisFactory;
     }
 
-    public void publish(Packet packet) {
+    public void publish(PacketImpl packet) {
         try {
             Jedis jedis = null;
             try {
@@ -54,7 +54,7 @@ public class Publisher {
         }
     }
 
-    public void publish(Packet packet, String channel) {
+    public void publish(PacketImpl packet, String channel) {
         this.publish(packet.write(), channel);
     }
 }

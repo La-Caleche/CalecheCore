@@ -11,12 +11,12 @@ import java.lang.annotation.Target;
 @Target({ElementType.FIELD, ElementType.METHOD})
 public @interface HasMany {
 
-    public Class<? extends SqlModel> type();
+    Class<? extends SqlModel> clazz();
 
-    public String table();
+    String table();
 
-    public String key1();
+    String field();
 
-    public String key2();
+    String targetField();
 
 }

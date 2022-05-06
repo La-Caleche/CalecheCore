@@ -4,18 +4,18 @@ import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.promises.Promise;
 import fr.lacaleche.core.utils.promises.interfaces.Reject;
 import fr.lacaleche.core.utils.promises.interfaces.Resolve;
-import fr.lacaleche.core.utils.redis.packet.Packet;
+import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransaction;
 
 public class Transaction implements ITransaction {
 
     private final Token token;
-    private final Packet packet;
+    private final PacketImpl packet;
     private final Resolve<Object> resolve;
     private final Reject<Object> reject;
     private Object result = null;
 
-    public Transaction(Packet packet, Token token, Resolve<Object> resolve, Reject<Object> reject) {
+    public Transaction(PacketImpl packet, Token token, Resolve<Object> resolve, Reject<Object> reject) {
         this.packet = packet;
         this.token = token;
         this.resolve = resolve;
@@ -28,7 +28,7 @@ public class Transaction implements ITransaction {
     }
 
     @Override
-    public Packet getPacket() {
+    public PacketImpl getPacket() {
         return packet;
     }
 

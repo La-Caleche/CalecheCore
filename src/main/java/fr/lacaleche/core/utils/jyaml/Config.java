@@ -21,7 +21,7 @@ public class Config extends YamlConfiguration {
 		}
 		this.save();
 	}
-	
+
 	public void save() {
 		try {
 			this.save(this.file);

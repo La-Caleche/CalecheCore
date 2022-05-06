@@ -58,7 +58,7 @@ public class UpdateQueryBuilder<T> extends SqlQueryBuilder<T> {
 
     @Override
     public String build() {
-        StringBuilder builder = new StringBuilder("INSERT INTO ");
+        StringBuilder builder = new StringBuilder("UPDATE ");
 
         if (updates.size() < 1 || this.getTable() == null || this.getTable().isBlank()) {
             throw new IllegalArgumentException("Update, Table, and Where are required");

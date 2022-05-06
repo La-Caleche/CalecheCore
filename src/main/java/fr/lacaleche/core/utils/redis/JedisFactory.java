@@ -1,6 +1,7 @@
 package fr.lacaleche.core.utils.redis;
 
 import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.jyaml.Config;
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
@@ -31,7 +32,7 @@ public class JedisFactory {
                 apiConfig.getString("redis.pass", ""));
         this.publisher = new Publisher(apiConfig.getString("redis.publisher", "la-caleche"), this);
         this.subscriber = new Subscriber();
-        this.subscribers = apiConfig.getStringList("redis.subscriber");
+        this.subscribers = apiConfig.getStringList("redis.subscribers");
         this.manager = new ProtocolManager();
         this.subscribeChannels();
     }

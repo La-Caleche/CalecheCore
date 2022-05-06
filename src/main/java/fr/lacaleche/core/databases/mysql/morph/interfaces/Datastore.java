@@ -12,11 +12,19 @@ public interface Datastore {
 
     <T extends Model> ISelectQuery<T> find(Class<T> clazz);
 
+    <T extends Model> ISelectQuery<T> find(Class<T> clazz, Object parent);
+
+    <T extends Model> ISelectQuery<T> find(Class<T> clazz, Object parent, SqlPredicate<T> sqlPredicate);
+
     <T extends Model> ISelectQuery<T> find(Class<T> clazz, SqlPredicate<T> sqlPredicate);
 
     <T extends Model> void insert(List<T> entities);
 
     <T extends Model> T save(T entity);
+
+    <T extends Model> ICountQuery<T> count(Class<T> clazz);
+
+    <T extends Model> ICountQuery<T> count(Class<T> clazz, SqlPredicate<T> sqlPredicate);
 
     public SqlDatabase getDatabase();
 

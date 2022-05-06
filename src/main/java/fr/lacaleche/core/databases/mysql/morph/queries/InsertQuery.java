@@ -17,9 +17,9 @@ import java.util.Locale;
 
 public class InsertQuery<T> extends QueryImpl<T> implements IInsertQuery<T> {
 
-    private ObjectMapper<T> mapper;
-    private T object;
-    private InsertQueryBuilder<T> builder;
+    private final ObjectMapper<T> mapper;
+    private final T object;
+    private final InsertQueryBuilder<T> builder;
 
     public InsertQuery(Datastore datastore, T object) {
         super(datastore, (Class<T>) object.getClass());
@@ -74,7 +74,7 @@ public class InsertQuery<T> extends QueryImpl<T> implements IInsertQuery<T> {
                 reflect.set(this.getMapper().getId().getName(), resultSet.getInt(1));
             }
 
-            if (resultSet != null) resultSet.close();
+            resultSet.close();
             preparedStatement.close();
         } catch (SQLException e) {
             SentryAPIImpl.getInstance().captureException(e);

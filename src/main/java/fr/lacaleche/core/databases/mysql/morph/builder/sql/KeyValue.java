@@ -4,8 +4,11 @@ import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.KeyValueQuery;
 
 import java.io.InputStream;
 import java.time.*;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
 
-abstract class KeyValue implements KeyValueQuery {
+public abstract class KeyValue implements KeyValueQuery {
 
     private String key;
     private Object value;
@@ -37,7 +40,10 @@ abstract class KeyValue implements KeyValueQuery {
                 value instanceof java.util.Calendar ||
                 value instanceof InputStream ||
                 value instanceof Boolean ||
-                value instanceof Number
+                value instanceof Number ||
+                value instanceof List<?> ||
+                value instanceof Stream<?> ||
+                value instanceof Set<?>
         ) return value;
         return value.toString();
     }

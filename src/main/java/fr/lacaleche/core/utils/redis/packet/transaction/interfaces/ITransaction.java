@@ -1,6 +1,6 @@
 package fr.lacaleche.core.utils.redis.packet.transaction.interfaces;
 
-import fr.lacaleche.core.utils.redis.packet.Packet;
+import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 import fr.lacaleche.core.utils.Token;
 
 public interface ITransaction {
@@ -13,7 +13,7 @@ public interface ITransaction {
     /**
      * TODO
      * */
-    Packet getPacket();
+    PacketImpl getPacket();
 
     /**
      * TODO

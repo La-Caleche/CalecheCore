@@ -1,9 +1,5 @@
 package fr.lacaleche.core.utils.colors;
 
-import fr.lacaleche.core.utils.colors.enums.CalecheColor;
-
-import static fr.lacaleche.core.utils.colors.enums.CalecheColor.*;
-
 public class AsciiColors {
 
     public static final String RESET = "\033[0m";  // Text Reset

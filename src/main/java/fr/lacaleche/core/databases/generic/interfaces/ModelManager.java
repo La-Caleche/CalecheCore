@@ -2,7 +2,7 @@ package fr.lacaleche.core.databases.generic.interfaces;
 
 import java.util.Collection;
 
-public interface ModelManager<T> {
+public interface ModelManager {
 
     public boolean insert(Model model);
 

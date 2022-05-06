@@ -1,5 +1,6 @@
 package fr.lacaleche.core;
 
+import fr.lacaleche.core.databases.generic.interfaces.Database;
 import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
 import fr.lacaleche.core.databases.generic.ModelManagerImpl;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
@@ -26,20 +27,19 @@ import java.util.Locale;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-public class CalecheCoreImpl<T> implements CalecheCore<T> {
+public class CalecheCoreImpl implements CalecheCore {
 
     private static CalecheCore core;
 
-    private Logger    logger;
-    private Config config;
-    private SentryAPI sentryAPI;
-    private T database;
+    private final Config config;
+    private final SentryAPI sentryAPI;
+    private Database database;
 
     private IListenerManager listenerManager;
     private ITransactionManager transactionManager;
     private JedisFactory factory;
-    private ModelManager modelManager;
-    private ICentralModuleManager centralModuleManager;
+    private final ModelManager modelManager;
+    private final ICentralModuleManager centralModuleManager;
 
     public CalecheCoreImpl() {
         core = this;
@@ -48,6 +48,8 @@ public class CalecheCoreImpl<T> implements CalecheCore<T> {
         this.sentryAPI = new SentryAPIImpl();
         this.modelManager = new ModelManagerImpl();
         this.centralModuleManager = new CentralModuleManager();
+
+        fr.lacaleche.core.utils.Logger.customDebug(AsciiColors.RED + this);
     }
 
     @Override
@@ -76,12 +78,12 @@ public class CalecheCoreImpl<T> implements CalecheCore<T> {
     }
 
     @Override
-    public T getDatabase() {
-        return this.database;
+    public <T> T getDatabase() {
+        return (T) this.database;
     }
 
     @Override
-    public void setDatabase(T dbManager) {
+    public void setDatabase(Database dbManager) {
         this.database = dbManager;
     }
 
@@ -110,18 +112,13 @@ public class CalecheCoreImpl<T> implements CalecheCore<T> {
     }
 
     @Override
-    public void setLogger(Logger logger) {
-        this.logger = logger;
-    }
-
-    @Override
     public SentryAPI getSentry() {
         return this.sentryAPI;
     }
 
     @Override
-    public IListenerManager getListenerManager() {
-        return listenerManager;
+    public <T> T getListenerManager() {
+        return (T) listenerManager;
     }
 
     @Override
@@ -151,8 +148,7 @@ public class CalecheCoreImpl<T> implements CalecheCore<T> {
     }
 
     private static boolean validateCore() {
-        if (core == null) return false;
-        return true;
+        return core != null;
     }
 
 }

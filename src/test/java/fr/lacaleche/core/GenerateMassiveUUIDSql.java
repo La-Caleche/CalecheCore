@@ -19,10 +19,10 @@ import java.util.UUID;
 public class GenerateMassiveUUIDSql {
 
     public static void main(String[] args) throws IOException, SQLException {
-        CalecheCore<SqlDatabase> core = CalecheCore.get();
+        CalecheCore core = CalecheCore.get();
         core.setDatabase(new SqlDatabaseImpl());
 
-        if (core.getDatabase().openConnection()) {
+        if (core.<SqlDatabase>getDatabase().openConnection()) {
             Logger.info("Mysql connection initialized");
         } else {
             Logger.err("Mysql connection failed");
@@ -30,7 +30,7 @@ public class GenerateMassiveUUIDSql {
 
         for (int i = 0; i < 8896; i++) {
             UUID uuid = UUID.randomUUID();
-            PreparedStatement statement = core.getDatabase().getConnection().prepareStatement("INSERT INTO `clients` (uuid) VALUES (?)", Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement statement = core.<SqlDatabase>getDatabase().getConnection().prepareStatement("INSERT INTO `clients` (uuid) VALUES (?)", Statement.RETURN_GENERATED_KEYS);
             statement.setString(1, uuid.toString());
 
             int affectedRows = statement.executeUpdate();
@@ -50,7 +50,7 @@ public class GenerateMassiveUUIDSql {
             statement.close();
         }
 
-        if (core.getDatabase().closeConnection(true)) {
+        if (core.<SqlDatabase>getDatabase().closeConnection(true)) {
             Logger.info("Mysql connection closed");
         } else {
             Logger.err("Mysql connection failed");

@@ -1,6 +1,7 @@
 package fr.lacaleche.core.utils.redis.reader;
 
 import fr.lacaleche.core.events.enums.EventPriority;
+import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -43,6 +44,6 @@ public @interface PacketReader {
     /**
      * TODO
      * */
-    int packet();
+    Class<? extends PacketImpl> packet();
     
 }

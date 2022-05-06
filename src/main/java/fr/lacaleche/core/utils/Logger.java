@@ -139,7 +139,7 @@ public class Logger {
     public static void fatal(String source, String message) {
         CalecheCore.get().getLogger(AsciiColors.RED, source).fatal(message);
     }
-    
+
     /**
      * Use to log a debug message.
      *
@@ -150,7 +150,7 @@ public class Logger {
     public static void debug(String message) {
         CalecheCore.get().getLogger(AsciiColors.GREEN).debug(message);
     }
-    
+
     /**
      * Use to log a debug message.
      *
@@ -161,6 +161,29 @@ public class Logger {
      */
     public static void debug(String source, String message) {
         CalecheCore.get().getLogger(AsciiColors.GREEN, source).debug(message);
+    }
+
+    /**
+     * Use to log a custom debug message using Info.
+     *
+     * @since 1.0.0
+     *
+     * @param message message to log as debug.
+     */
+    public static void customDebug(String message) {
+        if (CalecheCore.get().inDev()) CalecheCore.get().getLogger(AsciiColors.GREEN).info(message);
+    }
+
+    /**
+     * Use to log a custom debug message using Info.
+     *
+     * @since 1.0.0
+     *
+     * @param source source of log.
+     * @param message message to log as debug.
+     */
+    public static void customDebug(String source, String message) {
+        if (CalecheCore.get().inDev()) CalecheCore.get().getLogger(AsciiColors.GREEN, source).info(message);
     }
     
     /**

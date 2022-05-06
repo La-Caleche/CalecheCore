@@ -15,15 +15,13 @@ import java.util.TimerTask;
 
 public class SqlDatabaseImpl implements SqlDatabase {
 
-    private static SqlDatabaseImpl instance = null;
     private static final int REFRESH_TIME = 5 * 60 * 1000;
 
     private Connection connection;
     private Timer timerConnection;
-    private Datastore datastore;
+    private final Datastore datastore;
 
     public SqlDatabaseImpl() {
-        instance = this;
         this.datastore = new DatastoreImpl(this);
     }
 

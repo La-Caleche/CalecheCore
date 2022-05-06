@@ -19,15 +19,15 @@ import java.util.Locale;
 
 public class UpdateQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
 
-    private ObjectMapper<T> mapper;
-    private T object;
-    private UpdateQueryBuilder<T> builder;
+    private final ObjectMapper<T> mapper;
+    private final T object;
+    private final UpdateQueryBuilder<T> builder;
 
     public UpdateQuery(Datastore datastore, T object) {
         super(datastore, (Class<T>) object.getClass());
-        this.mapper = new ObjectMapper<T>(this);
+        this.mapper = new ObjectMapper<>(this);
         this.object = object;
-        this.builder = new UpdateQueryBuilder<T>(this);
+        this.builder = new UpdateQueryBuilder<>(this);
 
         this.buildQuery();
         this.execute();

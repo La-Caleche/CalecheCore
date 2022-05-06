@@ -82,12 +82,17 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
     }
 
     @Override
+    public String reduceQuery(String query) {
+        return query.replaceAll("\\((\\?, *\\?(, )*)+\\)", "(?)");
+    }
+
+    @Override
     public PreparedStatement prepare() throws SQLException, IllegalArgumentException {
         String query = this.build();
         if (query.split("\n").length > 1) {
             query = SqlFormatter.format(query);
         }
-        this.debugBuilder.append(AsciiColors.CYAN).append(query).append(AsciiColors.RESET).append(" (");
+        this.debugBuilder.append(AsciiColors.CYAN).append(this.reduceQuery(query)).append(AsciiColors.RESET).append(" (");
 
         this.statement = this.query.getConnection().prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
 
@@ -106,7 +111,7 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
         if (CalecheCore.get().inDev()) {
             String from = WordUtils.capitalizeFully(this.getTable().replace("_", " ")).replace(" ", "");
             String query = this.debugBuilder.toString();
-            Arrays.stream(query.split("\n")).forEach(line -> Logger.info(from, "%s%s%s".formatted(AsciiColors.CYAN, line, AsciiColors.RESET)));
+            Arrays.stream(query.split("\n")).forEach(line -> Logger.customDebug(from, "%s%s%s".formatted(AsciiColors.CYAN, line, AsciiColors.RESET)));
         }
 
         return null;
@@ -114,13 +119,22 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
 
     @Override
     public void setValue(int id, Object value) throws SQLException {
-        this.debugBuilder.append(AsciiColors.GREEN).append("[%d, %s]".formatted(id, value)).append(AsciiColors.RESET).append(", ");
+        this.setValue(id, value, true);
+    }
 
-        if (value instanceof String) {
-            statement.setString(id, (String) value);
+    @Override
+    public void setValue(int id, Object value, boolean debug) throws SQLException {
+        if (debug) this.debugBuilder.append(AsciiColors.GREEN).append("[%d, %s]".formatted(id, value)).append(AsciiColors.RESET).append(", ");
+
+        if (value instanceof String str) {
+            statement.setString(id, str);
         } else {
             statement.setObject(id, value);
         }
     }
 
+    @Override
+    public void debugList(int from, int to, Object value) {
+        this.debugBuilder.append(AsciiColors.GREEN).append("[%d..%d, %s]".formatted(from, to, value)).append(AsciiColors.RESET).append(", ");
+    }
 }

@@ -35,7 +35,7 @@ public class ModuleHandler implements IModuleHandler {
     public void enableModule(IModule module) {
         String name = module.getClass().getSimpleName().replace("Module", "");
 
-        if (modules.containsKey(module.getClass())) {
+        if (CalecheCore.get().getCentralModuleManager().moduleExist(module.getClass()) || modules.containsKey(module.getClass())) {
             Logger.warn("Module %s is already enabled".formatted(name));
             return;
         }
@@ -46,7 +46,7 @@ public class ModuleHandler implements IModuleHandler {
         String source = elems[4].getClassName();
         source = source.startsWith("fr.lacaleche.core") ? elems[5].getClassName().split("\\.")[2] : source.split("\\.")[2];
         
-        Logger.info(source, "Enabling module : " + name);
+        Logger.customDebug(source, "Enabling module : " + name);
         module.onEnable();
         module.registerSql();
         module.registerListeners();
@@ -60,14 +60,12 @@ public class ModuleHandler implements IModuleHandler {
         String name = module.getClass().getSimpleName().replace("Module", "");
         modules.remove(module.getClass());
 
-        Logger.info("Disabling module : " + name);
+        Logger.customDebug("Disabling module : " + name);
         module.onDisable();
     }
 
     @Override
     public void reloadModule(IModule module) {
-        this.disableModule(module);
-        this.enableModule(module);
         module.onReload();
     }
 

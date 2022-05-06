@@ -1,6 +1,7 @@
 package fr.lacaleche.core.events;
 
 import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.events.interfaces.IListenerManager;
 
 public abstract class CoreEvent {
     private String name;
@@ -28,7 +29,7 @@ public abstract class CoreEvent {
 
     public void call() {
         synchronized (this) {
-            CalecheCore.get().getListenerManager().callEvent(this);
+            CalecheCore.get().<IListenerManager>getListenerManager().callEvent(this);
         }
     }
 

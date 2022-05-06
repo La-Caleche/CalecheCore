@@ -4,6 +4,6 @@ import fr.lacaleche.core.databases.generic.interfaces.Model;
 
 public interface ISqlModel extends Model {
 
-    public int getId();
+    int getId();
 
 }

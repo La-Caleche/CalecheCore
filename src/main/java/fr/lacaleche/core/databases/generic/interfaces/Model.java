@@ -4,18 +4,20 @@ import fr.lacaleche.core.utils.Token;
 
 public interface Model {
 
-    public void save();
+    void save();
 
-    public void insert();
+    void insert();
 
-    public Token cacheExpirationToken();
+    Token cacheExpirationToken();
 
-    public void setCacheExpirationToken(Token token);
+    void setCacheExpirationToken(Token token);
 
-    public void cancelExpiration();
+    void cancelExpiration();
 
-    public void expireIn(long time);
+    void expireIn(long time);
 
-    public void expireNow();
+    void expireNow();
+
+    void refresh();
 
 }

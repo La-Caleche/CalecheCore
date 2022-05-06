@@ -7,6 +7,8 @@ import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.events.interfaces.Unregisterable;
 import fr.lacaleche.core.events.utils.ListenersUtils;
 import fr.lacaleche.core.modules.interfaces.IModule;
+import fr.lacaleche.core.utils.redis.packet.PacketImpl;
+import fr.lacaleche.core.utils.redis.packet.annotations.Packet;
 import fr.lacaleche.core.utils.redis.packet.events.PacketReadEvent;
 import fr.lacaleche.core.utils.redis.reader.PacketReader;
 import fr.lacaleche.core.utils.Logger;
@@ -72,17 +74,20 @@ public class GlobalListenerManager implements IListenerManager {
     @Override
     public void callEvent(CoreEvent event) {
         Map<Method, CoreListener> methods = loadMethods(event);
-        boolean packets = event instanceof PacketReadEvent;
+        boolean packet = event instanceof PacketReadEvent;
 
         Set<Method> set = methods.keySet();
+
+        if (packet)
+            set = set.stream().filter(method -> method.isAnnotationPresent(PacketReader.class)).collect(Collectors.toSet());
+
         set = set.stream().sorted((o1, o2) -> {
-            if (packets) {
-                if (!o1.isAnnotationPresent(PacketReader.class) || !o2.isAnnotationPresent(PacketReader.class))
-                    return 0;
-            } else if (!o1.isAnnotationPresent(CoreEventHandler.class) || !o2.isAnnotationPresent(CoreEventHandler.class))
+            if (packet && (!o1.isAnnotationPresent(PacketReader.class) || !o2.isAnnotationPresent(PacketReader.class)))
+                return 0;
+            else if (!o1.isAnnotationPresent(CoreEventHandler.class) || !o2.isAnnotationPresent(CoreEventHandler.class))
                 return 0;
 
-            return packets ?
+            return packet ?
                     Integer.compare(
                             o1.getAnnotation(PacketReader.class).priority().getSlot(),
                             o2.getAnnotation(PacketReader.class).priority().getSlot()
@@ -94,7 +99,7 @@ public class GlobalListenerManager implements IListenerManager {
         }).collect(Collectors.toSet());
 
         set.forEach((method) -> {
-            ListenersUtils.invokeListener(method, methods.get(method), event);
+            ListenersUtils.invokeListener(method, methods.get(method), event, packet);
         });
     }
 
@@ -122,15 +127,18 @@ public class GlobalListenerManager implements IListenerManager {
             listeners.forEach(listener -> {
                 cachedMethod.get(listener).forEach((method, aClass) -> {
                     if (event.getClass().equals(aClass)) {
-                        boolean puts = (
-                                event instanceof PacketReadEvent packetReadEvent
-                                        && method.isAnnotationPresent(PacketReader.class)
-                                        && method.getAnnotation(PacketReader.class).packet() == packetReadEvent.getPacket().id()
-                        ) || method.isAnnotationPresent(CoreEventHandler.class);
+                        boolean puts = method.isAnnotationPresent(CoreEventHandler.class) || method.isAnnotationPresent(PacketReader.class);
+                        if (!puts) return;
 
-                        if (puts) {
-                            methods.put(method, listener);
+                        if (event instanceof PacketReadEvent packetReadEvent && method.isAnnotationPresent(PacketReader.class)) {
+                            Class<? extends PacketImpl> packet = method.getAnnotation(PacketReader.class).packet();
+                            if (packet.isAnnotationPresent(Packet.class)) {
+                                if (!packet.getAnnotation(Packet.class).name().equals(packetReadEvent.getPacket().id()))
+                                    puts = false;
+                            }
                         }
+
+                        if (puts) methods.put(method, listener);
                     }
 
                     if (listener instanceof Unregisterable && ((Unregisterable) listener).isUnregistered()) {

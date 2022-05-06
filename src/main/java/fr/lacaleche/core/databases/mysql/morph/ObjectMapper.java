@@ -6,9 +6,10 @@ import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.*;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
+import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
+import fr.lacaleche.core.databases.mysql.morph.builder.sql.WhereIn;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
-import fr.lacaleche.core.databases.mysql.morph.queries.SelectQuery;
 import fr.lacaleche.core.databases.mysql.morph.queries.SimpleQuery;
 import fr.lacaleche.core.utils.Logger;
 import org.joor.Reflect;
@@ -26,9 +27,15 @@ import java.util.stream.Stream;
 public class ObjectMapper<T> {
 
     private Query<T> query;
+    private Object parent;
+
+    public ObjectMapper(Query<T> query, Object parent) {
+        this.query = query;
+        this.parent = parent;
+    }
 
     public ObjectMapper(Query<T> query) {
-        this.query = query;
+        this(query, null);
     }
 
     public Class<T> getClazz() {
@@ -37,8 +44,12 @@ public class ObjectMapper<T> {
 
     public T map(ResultSet rs) throws SQLException {
         Objenesis objenesis = new ObjenesisStd();
-        T t = (T) objenesis.newInstance(this.getClazz());
+        T t = objenesis.newInstance(this.getClazz());
 
+        return this.map(rs, t);
+    }
+
+    public T map(ResultSet rs, T t) throws SQLException{
         this.setId(rs, t);
         this.mapProperties(rs, t);
         this.mapBelongsTo(rs, t);
@@ -98,8 +109,19 @@ public class ObjectMapper<T> {
             int id = rs.getInt(this.toSnakeCase(columnName));
             if (id == 0) continue;
 
+            if (this.parent != null) {
+                if(f.getType() == this.parent.getClass()) {
+                    if (f.getType().isAssignableFrom(SqlModel.class) && this.parent instanceof SqlModel parentModel) {
+                        if (parentModel.getId() == id) reflect.set(f.getName(), this.parent);
+                    } else {
+                        reflect.set(f.getName(), this.parent);
+                    }
+                    continue;
+                }
+            }
+
             String finalIdColumnName = idColumnName;
-            SqlModel ref = new ModelFilter<SqlModel>().findWithSql((Class<SqlModel>) f.getType(), c -> c.getId() == id, (queryBuilder) -> queryBuilder.where(new Where(finalIdColumnName, id)));
+            SqlModel ref = new ModelFilter<SqlModel>().find((Class<SqlModel>) f.getType(), c -> c.getId() == id, (queryBuilder) -> queryBuilder.where(new Where(finalIdColumnName, id)), t);
             if (ref == null) continue;
 
             reflect.set(f.getName(), ref);
@@ -109,20 +131,18 @@ public class ObjectMapper<T> {
     private void mapHasMany(ResultSet rs, T t) throws SQLException {
         Reflect reflect = Reflect.on(t);
         Field idField = this.getId(this.getClazz());
-        int tId = (int) reflect.get(idField.getName());
+        int tId = reflect.get(idField.getName());
 
         for (Field f : this.getHasMany()) {
             HasMany hasMany = f.getAnnotation(HasMany.class);
             Class<?> clazz = f.getType();
-            String table = hasMany.table();
-            List<SqlModel> refs = new ArrayList<>();
 
             if (!(clazz.isAssignableFrom(List.class) || clazz.isAssignableFrom(Set.class) || clazz.isAssignableFrom(Stream.class) || clazz.isAssignableFrom(Collection.class))) {
                 Logger.warn("%s is not supported yet. Please use List, Set, Stream or Collection", clazz.getName());
                 continue;
             }
 
-            Field hasManyIdField = this.getId(hasMany.type());
+            Field hasManyIdField = this.getId(hasMany.clazz());
             Id idAnnotation = hasManyIdField.getAnnotation(Id.class);
 
             if (idAnnotation == null)
@@ -135,27 +155,26 @@ public class ObjectMapper<T> {
 
             List<Integer> ids = this.getHasManyIds(hasMany, tId);
 
-            for (Integer id : ids) {
-                SqlModel ref = new ModelFilter<SqlModel>().findWithSql((Class<SqlModel>) hasMany.type(), c -> c.getId() == id, (queryBuilder) -> queryBuilder.where(new Where(finalIdColumnName, id)));
-                refs.add(ref);
-            }
+            if (ids.isEmpty()) continue;
+
+            Stream<SqlModel> models = new ModelFilter<SqlModel>().list((Class<SqlModel>) hasMany.clazz(), null, (queryBuilder) -> queryBuilder.whereIn(new WhereIn(finalIdColumnName, ids)), t);
+            List<SqlModel> refs = models.toList();
 
             reflect.set(f.getName(), refs);
         }
     }
 
     private List<Integer> getHasManyIds(HasMany hasMany, int tId) throws SQLException {
-        CalecheCore<SqlDatabase> core = CalecheCore.get();
-        SimpleQuery<SqlModel> simpleQuery = new SimpleQuery<>(core.getDatabase().getDatastore());
+        CalecheCore core = CalecheCore.get();
+        SimpleQuery<SqlModel> simpleQuery = new SimpleQuery<>(core.<SqlDatabase>getDatabase().getDatastore());
         SelectQueryBuilder<SqlModel> queryBuilder = new SelectQueryBuilder<>(simpleQuery);
-
-        queryBuilder.select("*").from(hasMany.table()).where(new Where(hasMany.key1(), tId));
-
         List<Integer> ids = new ArrayList<>();
+
+        queryBuilder.select("*").from(hasMany.table()).where(new Where(hasMany.field(), tId));
 
         ResultSet set = queryBuilder.execute();
         while (set.next()) {
-            ids.add(set.getInt(hasMany.key2()));
+            ids.add(set.getInt(hasMany.targetField()));
         }
         queryBuilder.close();
 
@@ -168,7 +187,7 @@ public class ObjectMapper<T> {
             throw new RuntimeException("Class %s is not annotated with @Id".formatted(o.getClass().getName()));
         }
 
-        return (int) Reflect.on(o).get(id.getName());
+        return Reflect.on(o).get(id.getName());
     }
     
     private String toSnakeCase(String camel) {

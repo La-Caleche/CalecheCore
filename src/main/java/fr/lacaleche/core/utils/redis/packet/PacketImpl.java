@@ -1,9 +1,10 @@
 package fr.lacaleche.core.utils.redis.packet;
 
+import fr.lacaleche.core.utils.redis.packet.annotations.Packet;
 import fr.lacaleche.core.utils.redis.packet.interfaces.IPacket;
 import fr.lacaleche.core.utils.redis.packet.interfaces.IPacketBuilder;
 
-public abstract class Packet implements IPacket {
+public abstract class PacketImpl implements IPacket {
 
     private IPacketBuilder builder;
 
@@ -15,7 +16,9 @@ public abstract class Packet implements IPacket {
     
     @Override
     public String id() {
-        return this.getClass().getSimpleName();
+        if (this.getClass().isAnnotationPresent(Packet.class)) {
+            return this.getClass().getAnnotation(Packet.class).name();
+        } else throw new RuntimeException("Packet not annotated");
     }
     
     @Override
