@@ -9,7 +9,7 @@ public class PacketBuilder implements IPacketBuilder {
     @Override
     public IPacketBuilder build(Object value) {
         if (builder == null) builder = new StringBuilder(value.toString());
-        else builder.append("⁄").append(value);
+        else builder.append(PacketData.DELIMITER).append(value);
         return this;
     }
 

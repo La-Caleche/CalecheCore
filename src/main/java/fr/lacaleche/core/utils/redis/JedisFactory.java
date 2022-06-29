@@ -3,6 +3,8 @@ package fr.lacaleche.core.utils.redis;
 import fr.lacaleche.core.CalecheCore;
 import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.jyaml.Config;
+import fr.lacaleche.core.utils.redis.packet.PacketManager;
+import fr.lacaleche.core.utils.redis.packet.PacketManagerImpl;
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
 import redis.clients.jedis.JedisPoolConfig;
@@ -14,12 +16,9 @@ public class JedisFactory {
     private static JedisFactory instance;
 
     private JedisPool jedisPool;
-    private Publisher publisher;
-    private ProtocolManager manager;
-    private Subscriber subscriber;
+    private PacketManager packetManager;
     
-    private List<String> subscribers;
-    
+
     public JedisFactory() {
         instance = this;
         Config apiConfig = CalecheCore.get().getConfig();
@@ -30,10 +29,8 @@ public class JedisFactory {
                 apiConfig.getInt("redis.port", 6379),
                 apiConfig.getInt("redis.timeout", 300),
                 apiConfig.getString("redis.pass", ""));
-        this.publisher = new Publisher(apiConfig.getString("redis.publisher", "la-caleche"), this);
-        this.subscriber = new Subscriber();
-        this.subscribers = apiConfig.getStringList("redis.subscribers");
-        this.manager = new ProtocolManager();
+
+        this.packetManager = new PacketManagerImpl(this);
         this.subscribeChannels();
     }
 
@@ -45,36 +42,22 @@ public class JedisFactory {
         return instance;
     }
 
-    public Publisher getPublisher() {
-        return publisher;
-    }
-
-    public List<String> getSubscribers() {
-        return subscribers;
-    }
-    
-    public Subscriber getSubscriber() {
-        return subscriber;
-    }
-    
-    public ProtocolManager getManager() {
-        return manager;
+    public PacketManager getPacketManager() {
+        return packetManager;
     }
 
     private void subscribeChannels() {
         final JedisFactory factory = this;
-        final Subscriber subscriber = this.getSubscriber();
-        new Thread(new Runnable() {
-            public void run() {
-                try (Jedis jedis = factory.getPool().getResource()) {
-                    jedis.subscribe(subscriber, factory.getSubscribers().toArray(new String[]{}));
-                }
+        final Subscriber subscriber = this.getPacketManager().getSubscriber();
+        new Thread(() -> {
+            try (Jedis jedis = factory.getPool().getResource()) {
+                jedis.subscribe(subscriber, factory.getPacketManager().getSubscribers().toArray(new String[]{}));
             }
         }).start();
     }
     
     public void close() {
-        this.getSubscriber().unsubscribe();
+        this.getPacketManager().getSubscriber().unsubscribe();
         this.getPool().getResource().close();
     }
 }

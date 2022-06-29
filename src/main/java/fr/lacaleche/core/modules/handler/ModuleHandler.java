@@ -49,9 +49,9 @@ public class ModuleHandler implements IModuleHandler {
         Logger.customDebug(source, "Enabling module : " + name);
         module.onEnable();
         module.registerSql();
+        module.registerPackets();
         module.registerListeners();
         module.registerCommands();
-        module.registerPackets();
         module.registerRecipes();
     }
 

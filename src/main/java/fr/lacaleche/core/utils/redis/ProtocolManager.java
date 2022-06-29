@@ -32,7 +32,7 @@ public class ProtocolManager {
         else throw new BadPacketException(packetClass);
     }
 
-    public boolean newPacket(Class<? extends PacketImpl> packet) {
+    public boolean registerPacket(Class<? extends PacketImpl> packet) {
         if (this.getPackets().containsKey(this.packetNameForClass(packet)) || this.getPackets().inverse().containsKey(packet))
             return false;
         this.getPackets().put(this.packetNameForClass(packet), packet);

@@ -96,11 +96,9 @@ public class GlobalListenerManager implements IListenerManager {
                             o1.getAnnotation(CoreEventHandler.class).priority().getSlot(),
                             o2.getAnnotation(CoreEventHandler.class).priority().getSlot()
                     );
-        }).collect(Collectors.toSet());
+        }).collect(Collectors.toCollection(LinkedHashSet::new));
 
-        set.forEach((method) -> {
-            ListenersUtils.invokeListener(method, methods.get(method), event, packet);
-        });
+        set.forEach((method) -> ListenersUtils.invokeListener(method, methods.get(method), event, packet));
     }
 
     private List<CoreListener> getCustomListeners(IModule module) {

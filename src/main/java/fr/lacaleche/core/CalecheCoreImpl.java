@@ -12,6 +12,8 @@ import fr.lacaleche.core.utils.CalecheDebug;
 import fr.lacaleche.core.utils.colors.AsciiColors;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
+import fr.lacaleche.core.utils.redis.Publisher;
+import fr.lacaleche.core.utils.redis.packet.PacketManager;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
@@ -95,6 +97,11 @@ public class CalecheCoreImpl implements CalecheCore {
     @Override
     public JedisFactory getJedisFactory() {
         return factory;
+    }
+
+    @Override
+    public PacketManager getPacketManager() {
+        return this.getJedisFactory().getPacketManager();
     }
 
     @Override

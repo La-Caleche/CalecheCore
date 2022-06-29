@@ -5,6 +5,7 @@ import fr.lacaleche.core.utils.promises.Promise;
 import fr.lacaleche.core.utils.promises.interfaces.Reject;
 import fr.lacaleche.core.utils.promises.interfaces.Resolve;
 import fr.lacaleche.core.utils.redis.packet.PacketImpl;
+import fr.lacaleche.core.utils.redis.packet.transaction.enums.TransactionResult;
 import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransaction;
 
 public class Transaction implements ITransaction {
@@ -13,7 +14,9 @@ public class Transaction implements ITransaction {
     private final PacketImpl packet;
     private final Resolve<Object> resolve;
     private final Reject<Object> reject;
-    private Object result = null;
+    private TransactionResult result = null;
+    private Object response = null;
+    private boolean isResolved = false;
 
     public Transaction(PacketImpl packet, Token token, Resolve<Object> resolve, Reject<Object> reject) {
         this.packet = packet;
@@ -25,6 +28,7 @@ public class Transaction implements ITransaction {
     @Override
     public void execute() {
         getPromise().then(resolve, reject);
+        this.isResolved = true;
     }
 
     @Override
@@ -34,6 +38,7 @@ public class Transaction implements ITransaction {
 
     @Override
     public void timedOut() {
+        if (isResolved) return;
         Promise<Object> promise = new Promise<Object>() {
             @Override
             public void run() {
@@ -49,11 +54,21 @@ public class Transaction implements ITransaction {
             @Override
             public void run() {
                 if (token.equals(transaction.getToken())) {
-                    if (transaction.result() != null) this.resolve(transaction.result());
-                    else this.reject(false);
+                    if (transaction.result() == TransactionResult.ACCEPT) this.resolve(transaction.response());
+                    else this.reject(transaction.response() == null ? false : transaction.response());
                 }
             }
         };
+    }
+
+    @Override
+    public TransactionResult result() {
+        return this.result;
+    }
+
+    @Override
+    public void setResult(TransactionResult result) {
+        this.result = result;
     }
 
     @Override
@@ -62,12 +77,12 @@ public class Transaction implements ITransaction {
     }
 
     @Override
-    public Object result() {
-        return this.result;
+    public Object response() {
+        return this.response;
     }
 
     @Override
-    public void setResult(Object result) {
-        this.result = result;
+    public void setResponse(Object response) {
+        this.response = response;
     }
 }

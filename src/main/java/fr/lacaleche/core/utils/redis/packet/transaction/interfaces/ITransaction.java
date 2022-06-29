@@ -2,6 +2,7 @@ package fr.lacaleche.core.utils.redis.packet.transaction.interfaces;
 
 import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 import fr.lacaleche.core.utils.Token;
+import fr.lacaleche.core.utils.redis.packet.transaction.enums.TransactionResult;
 
 public interface ITransaction {
 
@@ -28,10 +29,20 @@ public interface ITransaction {
     /**
      * TODO
      * */
-    Object result();
+    TransactionResult result();
 
     /**
      * TODO
      * */
-    void setResult(Object result);
+    void setResult(TransactionResult result);
+
+    /**
+     * TODO
+     * */
+    Object response();
+
+    /**
+     * TODO
+     * */
+    void setResponse(Object response);
 }

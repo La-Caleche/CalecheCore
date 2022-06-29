@@ -9,6 +9,8 @@ import fr.lacaleche.core.modules.interfaces.IModuleHandler;
 import fr.lacaleche.core.utils.colors.AsciiColors;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
+import fr.lacaleche.core.utils.redis.Publisher;
+import fr.lacaleche.core.utils.redis.packet.PacketManager;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
 import org.apache.logging.log4j.Logger;
@@ -23,6 +25,11 @@ public interface CalecheCore {
      * TODO
      * */
     JedisFactory getJedisFactory();
+
+    /**
+     * TODO
+     * */
+    PacketManager getPacketManager();
 
     /**
      * TODO
