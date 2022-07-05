@@ -36,6 +36,7 @@ public class CalecheCoreImpl implements CalecheCore {
     private final Config config;
     private final SentryAPI sentryAPI;
     private Database database;
+    private boolean debugEnabled = false;
 
     private IListenerManager listenerManager;
     private ITransactionManager transactionManager;
@@ -67,6 +68,16 @@ public class CalecheCoreImpl implements CalecheCore {
     @Override
     public boolean inDev() {
         return getConfig().getBoolean("dev", false);
+    }
+
+    @Override
+    public boolean debugEnabled() {
+        return this.debugEnabled;
+    }
+
+    @Override
+    public void setDebugEnabled(boolean debugEnabled) {
+        this.debugEnabled = debugEnabled;
     }
 
     @Override

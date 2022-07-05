@@ -16,7 +16,7 @@ public class Limit implements Query {
 
     @Override
     public String toQuery() {
-        return "%d".formatted(this.getLimit());
+        return String.valueOf(this.getLimit());
     }
 
 }

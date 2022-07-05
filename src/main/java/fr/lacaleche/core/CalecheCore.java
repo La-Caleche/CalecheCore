@@ -44,6 +44,16 @@ public interface CalecheCore {
     /**
      * TODO
      * */
+    boolean debugEnabled();
+
+    /**
+     * TODO
+     * */
+    void setDebugEnabled(boolean debugEnabled);
+
+    /**
+     * TODO
+     * */
     String getAppName();
 
     /**
