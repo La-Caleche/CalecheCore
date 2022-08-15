@@ -2,19 +2,13 @@ package fr.lacaleche.core.databases.mysql.morph.builder.builders;
 
 import com.mysql.cj.QueryReturnType;
 import com.mysql.cj.jdbc.ClientPreparedStatement;
-import fr.lacaleche.core.CalecheCore;
-import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.morph.builder.SqlQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
-import fr.lacaleche.core.databases.mysql.morph.queries.SimpleQuery;
-import org.apache.commons.collections4.KeyValue;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class SimpleQueryBuilder<T> extends SqlQueryBuilder<T> {
 
@@ -72,7 +66,7 @@ public class SimpleQueryBuilder<T> extends SqlQueryBuilder<T> {
         super.execute();
 
         ClientPreparedStatement statement = (ClientPreparedStatement) this.getStatement();
-        QueryReturnType type = statement.getParseInfo().getQueryReturnType();
+        QueryReturnType type = statement.getQueryInfo().getQueryReturnType();
         if (type != QueryReturnType.PRODUCES_RESULT_SET && type != QueryReturnType.MAY_PRODUCE_RESULT_SET) {
             statement.executeUpdate();
         } else {

@@ -124,6 +124,16 @@ public interface CalecheCore {
     /**
      * TODO
      * */
+    void registerChild(Object child);
+
+    /**
+     * TODO
+     * */
+    List<Object> getChilds();
+
+    /**
+     * TODO
+     * */
     SentryAPI getSentry();
 
     /**
@@ -131,8 +141,39 @@ public interface CalecheCore {
      * */
     ICentralModuleManager getCentralModuleManager();
 
+    /**
+     * TODO
+     * */
+    AppType getAppType();
+
+    /**
+     * TODO
+     * */
+    void setAppType(AppType appType);
+
+    /**
+     * TODO
+     * */
+    String getPrefixFormat();
+
+    /**
+     * TODO
+     * */
+    void setPrefixFormat(String prefixFormat);
+
     static CalecheCore get() {
         return CalecheCoreImpl.getCore();
+    }
+
+    /**
+     * TODO
+     * */
+    enum AppType {
+
+        BUKKIT,
+        BUNGEE,
+        OTHER
+
     }
 
 }

@@ -43,6 +43,10 @@ public class CalecheCoreImpl implements CalecheCore {
     private JedisFactory factory;
     private final ModelManager modelManager;
     private final ICentralModuleManager centralModuleManager;
+    private AppType appType;
+    private String prefixFormat;
+
+    private final List<Object> childs;
 
     public CalecheCoreImpl() {
         core = this;
@@ -51,8 +55,8 @@ public class CalecheCoreImpl implements CalecheCore {
         this.sentryAPI = new SentryAPIImpl();
         this.modelManager = new ModelManagerImpl();
         this.centralModuleManager = new CentralModuleManager();
-
-        fr.lacaleche.core.utils.Logger.customDebug(AsciiColors.RED + this);
+        this.childs = new ArrayList<>();
+        this.prefixFormat = "{{from}} ➤";
     }
 
     @Override
@@ -157,6 +161,36 @@ public class CalecheCoreImpl implements CalecheCore {
     @Override
     public ICentralModuleManager getCentralModuleManager() {
         return this.centralModuleManager;
+    }
+
+    @Override
+    public void registerChild(Object child) {
+        this.childs.add(child);
+    }
+
+    @Override
+    public List<Object> getChilds() {
+        return childs;
+    }
+
+    @Override
+    public AppType getAppType() {
+        return appType;
+    }
+
+    @Override
+    public void setAppType(AppType appType) {
+        this.appType = appType;
+    }
+
+    @Override
+    public String getPrefixFormat() {
+        return prefixFormat;
+    }
+
+    @Override
+    public void setPrefixFormat(String prefixFormat) {
+        this.prefixFormat = prefixFormat;
     }
 
     public static CalecheCore getCore() {

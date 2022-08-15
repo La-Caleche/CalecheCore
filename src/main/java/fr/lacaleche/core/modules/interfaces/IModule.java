@@ -1,5 +1,7 @@
 package fr.lacaleche.core.modules.interfaces;
 
+import java.util.Map;
+
 /**
  * Interface containing all default module functions
  *
@@ -63,6 +65,66 @@ public interface IModule {
      * TODO
      * */
     void registerRecipes();
+
+    /**
+     * TODO
+     * */
+    Map<ModuleFeature, Boolean> getFeatures();
+
+    /**
+     * TODO
+     * */
+    void registerNewFeature(ModuleFeature feature);
+
+    /**
+     * TODO
+     * */
+    void unregisterFeature(ModuleFeature feature);
+
+    /**
+     * TODO
+     * */
+    void enableFeature(ModuleFeature feature);
+
+    /**
+     * TODO
+     * */
+    void disableFeature(ModuleFeature feature);
+
+    /**
+     * TODO
+     * */
+    boolean isFeatureEnabled(ModuleFeature feature);
+
+    /**
+     * TODO
+     * */
+    boolean isFeatureDisabled(ModuleFeature feature);
+
+    /**
+     * TODO
+     * */
+    void toggleFeature(ModuleFeature feature);
+
+    /**
+     * TODO
+     * */
+    void toggleFeature(ModuleFeature feature, boolean value);
+
+    /**
+     * TODO
+     * */
+    void enableAllFeatures();
+
+    /**
+     * TODO
+     * */
+    void disableAllFeatures();
+
+    /**
+     * TODO
+     * */
+    ModuleFeature getFeatureByName(String name);
 
     /**
      * TODO

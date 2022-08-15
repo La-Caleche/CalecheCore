@@ -35,7 +35,7 @@ public class ModuleHandler implements IModuleHandler {
     public void enableModule(IModule module) {
         String name = module.getClass().getSimpleName().replace("Module", "");
 
-        if (CalecheCore.get().getCentralModuleManager().moduleExist(module.getClass()) || modules.containsKey(module.getClass())) {
+        if (CalecheCore.get().getCentralModuleManager().moduleEnabled(module.getClass()) || modules.containsKey(module.getClass())) {
             Logger.warn("Module %s is already enabled".formatted(name));
             return;
         }

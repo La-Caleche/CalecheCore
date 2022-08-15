@@ -11,6 +11,7 @@ import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import org.apache.commons.text.WordUtils;
 
+import java.nio.channels.Pipe;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -83,7 +84,7 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
 
     @Override
     public String reduceQuery(String query) {
-        return query.replaceAll("\\((\\?, *\\?(, )*)+\\)", "(?)");
+        return query.replaceAll("\\((\\?([, ]*))+\\)", "(?)");
     }
 
     @Override
@@ -135,6 +136,8 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
 
     @Override
     public void debugList(int from, int to, Object value) {
-        this.debugBuilder.append(AsciiColors.GREEN).append("[%d..%d, %s]".formatted(from, to, value)).append(AsciiColors.RESET).append(", ");
+        String printableValue = value.toString();
+        if (printableValue.length() > 25 && !CalecheCore.get().debugEnabled()) printableValue = "[.. debug mode to expand ..]";
+        this.debugBuilder.append(AsciiColors.GREEN).append("[%d..%d, %s]".formatted(from, to, printableValue)).append(AsciiColors.RESET).append(", ");
     }
 }
