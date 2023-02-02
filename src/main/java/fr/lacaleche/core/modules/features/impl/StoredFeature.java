@@ -1,0 +1,48 @@
+package fr.lacaleche.core.modules.features.impl;
+
+import fr.lacaleche.core.databases.mysql.models.SqlModel;
+import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
+import fr.lacaleche.core.databases.mysql.models.annotations.HasOne;
+import fr.lacaleche.core.databases.mysql.models.annotations.Property;
+import fr.lacaleche.core.modules.features.interfaces.IFeatureValue;
+import fr.lacaleche.core.modules.features.interfaces.IStoredFeature;
+import fr.lacaleche.core.modules.features.interfaces.IStoredFeatureValue;
+
+public class StoredFeature<T> extends SqlModel implements IStoredFeature<T> {
+
+    @Property
+    private final String name;
+
+    @HasOne(clazz = StoredFeatureValue.class, table = "feature_values", field = "feature_id", targetField = "id")
+    private StoredFeatureValue<T> value;
+
+    public StoredFeature(String name, T defaultValue) {
+        this.name = name;
+
+        this.save();
+        this.insert();
+
+        this.value = new StoredFeatureValue<>(this, defaultValue);
+    }
+
+
+    @Override
+    public String name() {
+        return this.name;
+    }
+
+    @Override
+    public IFeatureValue<T> value() {
+        return this.value;
+    }
+
+    @Override
+    public void setValue(T newValue) {
+        this.value.setValue(newValue);
+    }
+
+    @Override
+    public String toString() {
+        return "StoredFeature { id='%d', name='%s', value='%s' }".formatted(this.getId(), this.name, this.value);
+    }
+}

@@ -53,6 +53,7 @@ public class ObjectMapper<T> {
         this.setId(rs, t);
         this.mapProperties(rs, t);
         this.mapBelongsTo(rs, t);
+        this.mapHasOne(rs, t);
         this.mapHasMany(rs, t);
 
         return t;
@@ -84,6 +85,54 @@ public class ObjectMapper<T> {
 
             reflect.set(f.getName(), rs.getObject(this.toSnakeCase(columnName)));
         }
+    }
+
+    private void mapHasOne(ResultSet rs, T t) throws SQLException {
+        Reflect reflect = Reflect.on(t);
+        Field idField = this.getId(this.getClazz());
+        int tId = reflect.get(idField.getName());
+
+        for (Field f : this.getHasOne()) {
+            HasOne hasOne = f.getAnnotation(HasOne.class);
+            Class<?> clazz = f.getType();
+
+            Field hasOneIdField = this.getId(hasOne.clazz());
+            Id idAnnotation = hasOneIdField.getAnnotation(Id.class);
+
+            if (idAnnotation == null)
+                continue;
+
+            String idColumnName = idAnnotation.column();
+            if (idColumnName.isBlank() || idColumnName.equals("."))
+                idColumnName = hasOneIdField.getName();
+            String finalIdColumnName = idColumnName;
+
+            int id = this.getHasOneId(hasOne, tId);
+
+            if (id == -1) continue;
+
+            Stream<SqlModel> models = new ModelFilter<SqlModel>().list((Class<SqlModel>) hasOne.clazz(), null, (queryBuilder) -> queryBuilder.whereIn(new WhereIn(finalIdColumnName, id)), t);
+            SqlModel ref = models.findFirst().orElse(null);
+
+            reflect.set(f.getName(), ref);
+        }
+    }
+
+    private int getHasOneId(HasOne hasOne, int tId) throws SQLException {
+        CalecheCore core = CalecheCore.get();
+        SimpleQuery<SqlModel> simpleQuery = new SimpleQuery<>(core.<SqlDatabase>getDatabase().getDatastore());
+        SelectQueryBuilder<SqlModel> queryBuilder = new SelectQueryBuilder<>(simpleQuery);
+        int id = -1;
+
+        queryBuilder.select("*").from(hasOne.table()).where(new Where(hasOne.field(), tId));
+
+        ResultSet set = queryBuilder.execute();
+        if (set.next()) {
+            id = set.getInt(hasOne.targetField());
+        }
+        queryBuilder.close();
+
+        return id;
     }
 
     private void mapBelongsTo(ResultSet rs, T t) throws SQLException {
@@ -252,6 +301,14 @@ public class ObjectMapper<T> {
 
     public List<Field> getHasMany(Class<?> clazz) {
         return this.getAnnotated(clazz, HasMany.class);
+    }
+
+    public List<Field> getHasOne() {
+        return this.getHasOne(this.getClazz());
+    }
+
+    public List<Field> getHasOne(Class<?> clazz) {
+        return this.getAnnotated(clazz, HasOne.class);
     }
 
     public List<Field> getAnnotated(Class<? extends Annotation> annotation) {

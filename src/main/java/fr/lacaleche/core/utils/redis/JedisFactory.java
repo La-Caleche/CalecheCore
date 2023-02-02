@@ -24,7 +24,10 @@ public class JedisFactory {
         Config apiConfig = CalecheCore.get().getConfig();
         JedisPoolConfig config = new JedisPoolConfig();
         config.setTestOnBorrow(true);
-        this.jedisPool = new JedisPool(config,
+
+
+
+        this.connect(config,
                 apiConfig.getString("redis.ip", "192.168.1.42"),
                 apiConfig.getInt("redis.port", 6379),
                 apiConfig.getInt("redis.timeout", 300),
@@ -54,6 +57,14 @@ public class JedisFactory {
                 jedis.subscribe(subscriber, factory.getPacketManager().getSubscribers().toArray(new String[]{}));
             }
         }).start();
+    }
+
+    private void connect(JedisPoolConfig config, String host, int port, int timeout, String password) {
+        if (password.isBlank()) {
+            this.jedisPool = new JedisPool(config, host, port, timeout);
+        } else {
+            this.jedisPool = new JedisPool(config, host, port, timeout, password);
+        }
     }
     
     public void close() {

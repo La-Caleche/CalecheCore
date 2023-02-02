@@ -1,0 +1,48 @@
+package fr.lacaleche.core.modules.features.impl;
+
+import fr.lacaleche.core.databases.generic.ModelFilter;
+import fr.lacaleche.core.databases.mysql.models.SqlModel;
+import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
+import fr.lacaleche.core.databases.mysql.models.annotations.Property;
+import fr.lacaleche.core.modules.features.interfaces.IFeature;
+import fr.lacaleche.core.modules.features.interfaces.IStoredFeature;
+import fr.lacaleche.core.modules.features.interfaces.IStoredFeatureValue;
+
+public class StoredFeatureValue<T> extends SqlModel implements IStoredFeatureValue<T> {
+
+    @Property(column = "feature_value")
+    private T value;
+
+    @BelongsTo(column = "feature_id")
+    private StoredFeature<T> feature;
+
+    public StoredFeatureValue(StoredFeature<T> feature, T value) {
+        this.value = value;
+        this.feature = feature;
+
+        this.save();
+        this.insert();
+    }
+
+
+    @Override
+    public IFeature<T> getFeature() {
+        return this.feature;
+    }
+
+    @Override
+    public T getValue() {
+        return this.value;
+    }
+
+    @Override
+    public void setValue(T newValue) {
+        this.value = newValue;
+        this.save();
+    }
+
+    @Override
+    public String toString() {
+        return "StoredFeatureValue { id='%d', value='%s' }".formatted(this.getId(), this.value);
+    }
+}

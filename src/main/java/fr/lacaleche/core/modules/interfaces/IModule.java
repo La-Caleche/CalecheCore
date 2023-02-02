@@ -1,5 +1,6 @@
 package fr.lacaleche.core.modules.interfaces;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -69,62 +70,12 @@ public interface IModule {
     /**
      * TODO
      * */
-    Map<ModuleFeature, Boolean> getFeatures();
+    void setFeatureManager(IFeatureManager featureManager);
 
     /**
      * TODO
      * */
-    void registerNewFeature(ModuleFeature feature);
-
-    /**
-     * TODO
-     * */
-    void unregisterFeature(ModuleFeature feature);
-
-    /**
-     * TODO
-     * */
-    void enableFeature(ModuleFeature feature);
-
-    /**
-     * TODO
-     * */
-    void disableFeature(ModuleFeature feature);
-
-    /**
-     * TODO
-     * */
-    boolean isFeatureEnabled(ModuleFeature feature);
-
-    /**
-     * TODO
-     * */
-    boolean isFeatureDisabled(ModuleFeature feature);
-
-    /**
-     * TODO
-     * */
-    void toggleFeature(ModuleFeature feature);
-
-    /**
-     * TODO
-     * */
-    void toggleFeature(ModuleFeature feature, boolean value);
-
-    /**
-     * TODO
-     * */
-    void enableAllFeatures();
-
-    /**
-     * TODO
-     * */
-    void disableAllFeatures();
-
-    /**
-     * TODO
-     * */
-    ModuleFeature getFeatureByName(String name);
+    IFeatureManager getFeatureManager();
 
     /**
      * TODO
