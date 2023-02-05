@@ -3,18 +3,16 @@ package fr.lacaleche.core.utils.serializer.interfaces;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.JsonObject;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 public interface IResult {
     
-    public String get();
+    String get();
     
-    public void log();
+    void log();
+
+    JsonNode getJsonNode();
     
-    public JsonObject getJsonObject();
-    
-    public ObjectMapper getObjectMapper();
-    
-    public JsonNode getNode() throws JsonProcessingException;
+    ObjectMapper getObjectMapper();
     
 }

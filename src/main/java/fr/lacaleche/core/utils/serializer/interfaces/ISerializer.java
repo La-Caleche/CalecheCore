@@ -1,16 +1,17 @@
 package fr.lacaleche.core.utils.serializer.interfaces;
 
-import com.google.gson.JsonObject;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 public interface ISerializer {
     
-    public Object getObject();
+    Object getObject();
     
-    public IResult serialize();
-    public IParser getJsonParser();
+    IResult serialize();
+    IParser getJsonParser();
     
-    public IParser getObjectParser();
+    IParser getObjectParser();
     
-    public JsonObject processObject(Object object);
+    JsonNode processObject(Object object);
     
 }

@@ -1,6 +1,10 @@
 package fr.lacaleche.core.utils.serializer.impl;
 
-import com.google.gson.JsonObject;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import fr.lacaleche.core.utils.serializer.annotations.Serializer;
 import fr.lacaleche.core.utils.serializer.interfaces.IParser;
@@ -14,12 +18,12 @@ import java.util.List;
 
 public class SerializerImpl implements ISerializer {
     
-    private final Object  object;
+    private final Object  objectToSerialize;
     private final IParser jsonParser;
     private final IParser objectParser;
     
-    public SerializerImpl(Object object) {
-        this.object = object;
+    public SerializerImpl(Object objectToSerialize) {
+        this.objectToSerialize = objectToSerialize;
         this.jsonParser = new JsonParser(this);
         this.objectParser = new ObjectParser(this);
     }
@@ -31,7 +35,7 @@ public class SerializerImpl implements ISerializer {
     
     @Override
     public Object getObject() {
-        return this.object;
+        return this.objectToSerialize;
     }
     
     @Override
@@ -45,23 +49,23 @@ public class SerializerImpl implements ISerializer {
     }
     
     @Override
-    public JsonObject processObject(Object object) {
+    public JsonNode processObject(Object object) {
+        final ObjectMapper mapper = new ObjectMapper();
+
         if (object.getClass().isAnnotationPresent(Serializer.class)) {
-            JsonObject   jsonObject    = new JsonObject();
+            ObjectNode objectNode = mapper.createObjectNode();
             List<String> vars          = Arrays.asList(object.getClass().getAnnotation(Serializer.class).variables());
             String       formattedJson = "";
         
             vars.forEach(var -> {
-                try {
-                    String[] splitted = var.split("\\.");
-                    Object   result   = this.getObjectParser().parse(splitted, object, 0);
-                    getJsonParser().parse(result, splitted[0], jsonObject); // alouette gentil alouette
-                } catch (Exception exception) {
-                    SentryAPIImpl.getInstance().captureException(exception);
-                }
+                String[] subVarsSplitted = var.split("\\.");
+                String currentVar = subVarsSplitted[0];
+                Object   result   = this.getObjectParser().parse(subVarsSplitted, object, 0);
+
+                this.getJsonParser().parse(result, currentVar, objectNode);
             });
-        
-            return jsonObject;
+
+            return objectNode;
         }
         return null;
     }

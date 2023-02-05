@@ -42,4 +42,9 @@ public class PacketData implements IPacketData {
         return this.data.size() > this.index;
     }
 
+    @Override
+    public String raw() {
+        return this.rawData;
+    }
+
 }

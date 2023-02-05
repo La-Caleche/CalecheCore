@@ -1,13 +1,9 @@
 package fr.lacaleche.core.utils.serializer.parser;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.BooleanNode;
-import com.fasterxml.jackson.databind.node.IntNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+import com.fasterxml.jackson.databind.node.*;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import fr.lacaleche.core.utils.serializer.interfaces.ISerializer;
 import org.joor.Reflect;
@@ -15,46 +11,59 @@ import org.joor.ReflectException;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Predicate;
 
 public class JsonParser extends DefaultParser {
-    
+
     public JsonParser(ISerializer serializer) {
         super(serializer);
     }
     
     @Override
-    public Object parse(Object result, String field, JsonObject jsonObject) throws JsonProcessingException {
-        if (result instanceof JsonObject element) {
-            JsonObject jObj = null;
-            if (jsonObject.has(field)) jObj = jsonObject.getAsJsonObject(field);
-            else jObj = element;
-            
-            ObjectNode node      = new ObjectMapper().readValue(result.toString(), ObjectNode.class);
+    public Object parse(Object result, String field, ObjectNode objectNode) {
+        if (result instanceof ObjectNode element) {
+            ObjectNode subObject = element;
+            if (objectNode.has(field)) subObject = (ObjectNode) objectNode.get(field);
+
+            JsonNode node      = null;
+            try {
+                node = new ObjectMapper().readValue(result.toString(), JsonNode.class);
+            } catch (JsonProcessingException e) {
+                SentryAPIImpl.getInstance().captureException(e);
+                return null;
+            }
             String     fieldName = node.fieldNames().next();
             Object     value     = node.get(fieldName);
             
-            parse(value, fieldName, jObj);
-            
-            jsonObject.add(field, jObj);
+            this.parse(value, fieldName, subObject);
+
+            objectNode.set(field, subObject);
         } else {
             if (result instanceof Integer || result instanceof IntNode)
-                jsonObject.addProperty(field, result instanceof Integer integer ? integer : ((IntNode) result).intValue());
+                objectNode.put(field, this.parseInt(result));
             else if (result instanceof Boolean || result instanceof BooleanNode)
-                jsonObject.addProperty(field, result instanceof Boolean bool ? bool : ((BooleanNode) result).booleanValue());
+                objectNode.put(field, this.parseBoolean(result));
+            else if (result instanceof Double || result instanceof DoubleNode)
+                objectNode.put(field, this.parseDouble(result));
+            else if (result instanceof Float || result instanceof FloatNode)
+                objectNode.put(field, this.parseFloat(result));
+            else if (result instanceof Long || result instanceof LongNode)
+                objectNode.put(field, this.parseLong(result));
             else if (result instanceof ArrayList<?> arrayList) {
-                JsonArray array = new JsonArray();
+                ArrayNode array = new ArrayNode(JsonNodeFactory.instance);
                 arrayList.forEach(o -> {
-                    JsonObject res = this.getSerializer().processObject(o);
+                    JsonNode res = this.getSerializer().processObject(o);
                     if (res == null) array.add(o.toString());
                     else array.add(res);
                 });
-                jsonObject.add(field, array);
+                objectNode.set(field, array);
             } else if (result instanceof HashMap<?, ?> map) {
                 Reflect r = Reflect.on(result);
-                
-                JsonObject obj = new JsonObject();
+
+                ObjectNode obj = new ObjectMapper().createObjectNode();
                 map.forEach((o, o2) -> {
-                    JsonObject valueRes = this.getSerializer().processObject(o2);
+                    JsonNode valueRes = this.getSerializer().processObject(o2);
                     Reflect reflect  = Reflect.on(o);
                     String     key      = "";
                     
@@ -64,21 +73,47 @@ public class JsonParser extends DefaultParser {
                         key = "no_name_%s".formatted(o.getClass().getSimpleName());
                     }
     
-                    try {
-                        parse(valueRes == null ? o2 : valueRes, key, obj);
-                    } catch (JsonProcessingException e) {
-                        SentryAPIImpl.getInstance().captureException(e);
-                    }
+                    this.parse(valueRes == null ? o2 : valueRes, key, obj);
                 });
-                jsonObject.add(field, obj);
+                objectNode.set(field, obj);
             } else if(result instanceof TextNode text)
-                jsonObject.addProperty(field, text.asText());
+                objectNode.put(field, text.asText());
             else if (result instanceof String string)
-                jsonObject.addProperty(field, string);
-            else jsonObject.addProperty(field, result.toString() + "-" + result.getClass());
+                objectNode.put(field, string);
+            else objectNode.put(field, result.toString() + "-" + result.getClass());
         }
-        
-        return jsonObject;
+
+        return objectNode;
+    }
+
+    private int parseInt(Object r) {
+        if (r instanceof Integer integer) return integer;
+        else if (r instanceof IntNode intNode) return intNode.intValue();
+        else return 0;
+    }
+
+    private double parseDouble(Object r) {
+        if (r instanceof Double d) return d;
+        else if (r instanceof DoubleNode doubleNode) return doubleNode.doubleValue();
+        else return 0d;
+    }
+
+    private float parseFloat(Object r) {
+        if (r instanceof Float f) return f;
+        else if (r instanceof FloatNode floatNode) return floatNode.floatValue();
+        else return 0f;
+    }
+
+    private long parseLong(Object r) {
+        if (r instanceof Long l) return l;
+        else if (r instanceof IntNode intNode) return intNode.longValue();
+        else return 0L;
+    }
+
+    private boolean parseBoolean(Object r) {
+        if (r instanceof Boolean bool) return bool;
+        else if (r instanceof BooleanNode boolNode) return boolNode.booleanValue();
+        else return false;
     }
     
 }

@@ -10,11 +10,9 @@ def objenesisVersion = '3.2'
 
 def log4jVersion = '2.17.2'
 
-def guavaVersion = '30.0-android'
-def gsonVersion = '2.8.9'
+def guavaVersion = '31.1-jre'
 
-def snakeyamlVersion = '1.27'
-def jsonVersion = '20200518'
+def snakeyamlVersion = '1.33'
 def joorVersion = '0.9.14'
 
 def reflectionsVersion = '0.10.2'
@@ -22,29 +20,27 @@ def reflectionsVersion = '0.10.2'
 def jacksonVersion = '2.13.3'
 
 dependencies {
-    compiledImplementation group: 'redis.clients', name: 'jedis', version: jedisVersion
-    compiledImplementation group: 'io.sentry', name: 'sentry', version: sentryVersion
+    implementation group: 'redis.clients', name: 'jedis', version: jedisVersion
+    implementation group: 'io.sentry', name: 'sentry', version: sentryVersion
 
-    compiledImplementation group: 'mysql', name: 'mysql-connector-java', version: sqlVersion
-    compiledImplementation group: 'com.github.vertical-blank', name: 'sql-formatter', version: '2.0.3'
+    implementation group: 'mysql', name: 'mysql-connector-java', version: sqlVersion
+    implementation group: 'com.github.vertical-blank', name: 'sql-formatter', version: '2.0.3'
 
-    compiledImplementation group: 'org.objenesis', name: 'objenesis', version: objenesisVersion
+    implementation group: 'org.objenesis', name: 'objenesis', version: objenesisVersion
 
-    compiledImplementation group: 'org.apache.commons', name: 'commons-lang3', version: commonLangVersion
-    compiledImplementation group: 'org.apache.commons', name: 'commons-text', version: commonTextVersion
-    compiledImplementation group: 'org.apache.commons', name: 'commons-collections4', version: commonCollectionVersion
+    implementation group: 'org.apache.commons', name: 'commons-lang3', version: commonLangVersion
+    implementation group: 'org.apache.commons', name: 'commons-text', version: commonTextVersion
+    implementation group: 'org.apache.commons', name: 'commons-collections4', version: commonCollectionVersion
 
-    compiledImplementation group: 'org.apache.logging.log4j', name: 'log4j-api', version: log4jVersion
-    compiledImplementation group: 'org.apache.logging.log4j', name: 'log4j-core', version: log4jVersion
+    implementation group: 'org.apache.logging.log4j', name: 'log4j-api', version: log4jVersion
+    implementation group: 'org.apache.logging.log4j', name: 'log4j-core', version: log4jVersion
 
-    compiledImplementation group: 'com.google.guava', name: 'guava', version: guavaVersion
-    compiledImplementation group: 'com.google.code.gson', name: 'gson', version: gsonVersion
+    implementation group: 'com.google.guava', name: 'guava', version: guavaVersion
 
-    compiledImplementation group: 'org.yaml', name: 'snakeyaml', version: snakeyamlVersion
-    compiledImplementation group: 'org.json', name: 'json', version: jsonVersion
-    compiledImplementation group: 'org.jooq', name: 'joor', version: joorVersion
+    implementation group: 'org.yaml', name: 'snakeyaml', version: snakeyamlVersion
+    implementation group: 'org.jooq', name: 'joor', version: joorVersion
 
-    compiledImplementation group: 'org.reflections', name: 'reflections', version: reflectionsVersion
+    implementation group: 'org.reflections', name: 'reflections', version: reflectionsVersion
 
     implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: jacksonVersion
     implementation group: 'com.fasterxml.jackson.core', name: 'jackson-core', version: jacksonVersion

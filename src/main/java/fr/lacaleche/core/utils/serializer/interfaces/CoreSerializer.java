@@ -8,6 +8,6 @@ public interface CoreSerializer {
         return SerializerAPI.getInstance();
     }
     
-    public IResult serialize(Object object);
+    IResult serialize(Object object);
     
 }

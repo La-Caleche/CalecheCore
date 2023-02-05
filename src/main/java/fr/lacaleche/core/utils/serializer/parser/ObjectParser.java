@@ -1,7 +1,8 @@
 package fr.lacaleche.core.utils.serializer.parser;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.google.gson.JsonObject;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import fr.lacaleche.core.utils.serializer.interfaces.ISerializer;
 import org.joor.Reflect;
 import org.joor.ReflectException;
@@ -13,8 +14,8 @@ public class ObjectParser extends DefaultParser {
     }
     
     @Override
-    public Object parse(String[] fields, Object object, int index) throws JsonProcessingException {
-        JsonObject jsonObject = new JsonObject();
+    public Object parse(String[] fields, Object object, int index) {
+        ObjectNode objectNode = new ObjectMapper().createObjectNode();
         Reflect reflect    = Reflect.on(object);
         
         if (fields.length == 1 || index + 1 == fields.length) {
@@ -35,9 +36,9 @@ public class ObjectParser extends DefaultParser {
         } else {
             String field  = fields[index];
             Object result = parse(fields, reflect.get(field), index + 1);
-            this.getSerializer().getJsonParser().parse(result, fields[index + 1], jsonObject);
+            this.getSerializer().getJsonParser().parse(result, fields[index + 1], objectNode);
         }
-        return jsonObject;
+        return objectNode;
     }
     
     private boolean fieldExists(Reflect reflect, String field) {
