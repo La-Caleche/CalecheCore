@@ -4,16 +4,16 @@ import java.util.Collection;
 
 public interface ModelManager {
 
-    public boolean insert(Model model);
+    boolean insert(Model model);
 
-    public boolean delete(Model model);
+    boolean delete(Model model);
 
-    public void cancelCacheExpiration(Model model);
+    void cancelCacheExpiration(Model model);
 
-    public <T> Collection<T> get(Class<T> modelClass);
+    <T> Collection<T> get(Class<T> modelClass);
 
-    public void expireIn(Model model, long time);
+    void expireIn(Model model, long time);
 
-    public void expireNow(Model model);
+    void expireNow(Model model);
 
 }

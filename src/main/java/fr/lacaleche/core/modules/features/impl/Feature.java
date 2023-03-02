@@ -8,9 +8,9 @@ public class Feature<T> implements IFeature<T> {
     private final String name;
     private IFeatureValue<T> value;
 
-    public Feature(String name, T defaultValue) {
+    public Feature(String name, T defaultValue, Class<?> type) {
         this.name = name;
-        this.value = new FeatureValue<>(this, defaultValue);
+        this.value = new FeatureValue<>(this, defaultValue, type);
     }
 
     @Override

@@ -128,11 +128,11 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
      * {@inheritDoc}
      * */
     @Override
-    public <T> IFeature<T> searchFeature(String featureName, Object defaultValue) {
+    public <T> IFeature<T> searchFeature(String featureName, Object defaultValue, Class<?> type) {
         return new ModelFilter<StoredFeature>().findOrDefault(StoredFeature.class,
                 (sf) -> sf.name().equals(featureName),
                 (queryBuilder) -> queryBuilder.where(new Where("name", featureName)),
-                () -> new StoredFeature<>(featureName, defaultValue)
+                () -> new StoredFeature<>(featureName, defaultValue, type)
         );
     }
 

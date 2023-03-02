@@ -16,9 +16,15 @@ public class StoredFeatureValue<T> extends SqlModel implements IStoredFeatureVal
     @BelongsTo(column = "feature_id")
     private StoredFeature<T> feature;
 
-    public StoredFeatureValue(StoredFeature<T> feature, T value) {
-        this.value = value;
+    private Class<?> type;
+
+    public StoredFeatureValue(StoredFeature<T> feature, T value, Class<?> type) {
         this.feature = feature;
+
+        this.type = type;
+        if (value.getClass() != type)
+            throw new IllegalArgumentException("Incompatible value type for feature " + feature.name() + " : " + value.getClass().getSimpleName() + " != " + type.getSimpleName());
+        this.value = value;
 
         this.save();
         this.insert();
@@ -44,5 +50,10 @@ public class StoredFeatureValue<T> extends SqlModel implements IStoredFeatureVal
     @Override
     public String toString() {
         return "StoredFeatureValue { id='%d', value='%s' }".formatted(this.getId(), this.value);
+    }
+
+    @Override
+    public Class<?> type() {
+        return this.type;
     }
 }

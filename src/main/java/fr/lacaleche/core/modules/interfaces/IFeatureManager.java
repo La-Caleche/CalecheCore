@@ -69,6 +69,6 @@ public interface IFeatureManager {
     /**
      * TODO
      * */
-    <T> IFeature<T> searchFeature(String featureName, Object defaultValue);
+    <T> IFeature<T> searchFeature(String featureName, Object defaultValue, Class<?> type);
 
 }

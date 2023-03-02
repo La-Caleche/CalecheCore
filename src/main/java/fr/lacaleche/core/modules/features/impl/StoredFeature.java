@@ -16,13 +16,13 @@ public class StoredFeature<T> extends SqlModel implements IStoredFeature<T> {
     @HasOne(clazz = StoredFeatureValue.class, table = "feature_values", field = "feature_id", targetField = "id")
     private StoredFeatureValue<T> value;
 
-    public StoredFeature(String name, T defaultValue) {
+    public StoredFeature(String name, T defaultValue, Class<?> type) {
         this.name = name;
 
         this.save();
         this.insert();
 
-        this.value = new StoredFeatureValue<>(this, defaultValue);
+        this.value = new StoredFeatureValue<>(this, defaultValue, type);
     }
 
 
