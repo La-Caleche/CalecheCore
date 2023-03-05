@@ -8,4 +8,6 @@ public interface IFeature<T> {
 
     void setValue(T newValue);
 
+    void setType(Class<?> type);
+
 }

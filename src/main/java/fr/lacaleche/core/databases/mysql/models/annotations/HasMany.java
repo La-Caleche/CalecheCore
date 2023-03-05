@@ -13,10 +13,10 @@ public @interface HasMany {
 
     Class<? extends SqlModel> clazz();
 
-    String table();
+    String table() default "";
 
     String field();
 
-    String targetField();
+    String targetField() default "id";
 
 }

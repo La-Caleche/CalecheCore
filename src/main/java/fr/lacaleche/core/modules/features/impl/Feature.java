@@ -28,4 +28,8 @@ public class Feature<T> implements IFeature<T> {
         this.value.setValue(value);
     }
 
+    @Override
+    public void setType(Class<?> type) {
+        this.value.setType(type);
+    }
 }

@@ -48,6 +48,11 @@ public class StoredFeatureValue<T> extends SqlModel implements IStoredFeatureVal
     }
 
     @Override
+    public void setType(Class<?> type) {
+        this.type = type;
+    }
+
+    @Override
     public String toString() {
         return "StoredFeatureValue { id='%d', value='%s' }".formatted(this.getId(), this.value);
     }

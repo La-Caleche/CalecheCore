@@ -7,6 +7,7 @@ import fr.lacaleche.core.modules.interfaces.IFeatureManager;
 import fr.lacaleche.core.modules.interfaces.FeaturePredicate;
 import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.modules.features.interfaces.IFeature;
+import fr.lacaleche.core.utils.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -129,11 +130,13 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
      * */
     @Override
     public <T> IFeature<T> searchFeature(String featureName, Object defaultValue, Class<?> type) {
-        return new ModelFilter<StoredFeature>().findOrDefault(StoredFeature.class,
+        IFeature<T> feature = new ModelFilter<StoredFeature>().findOrDefault(StoredFeature.class,
                 (sf) -> sf.name().equals(featureName),
                 (queryBuilder) -> queryBuilder.where(new Where("name", featureName)),
                 () -> new StoredFeature<>(featureName, defaultValue, type)
         );
+        feature.setType(type);
+        return feature;
     }
 
     protected <T> String parseMessage(Object event, IFeature<T> feature, String message) {

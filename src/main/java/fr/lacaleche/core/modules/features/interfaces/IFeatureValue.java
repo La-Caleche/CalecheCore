@@ -12,4 +12,6 @@ public interface IFeatureValue<T> {
 
     Class<?> type();
 
+    void setType(Class<?> type);
+
 }

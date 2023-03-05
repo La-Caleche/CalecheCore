@@ -38,4 +38,9 @@ public class FeatureValue<T> implements IFeatureValue<T> {
     public Class<?> type() {
         return this.type;
     }
+
+    @Override
+    public void setType(Class<?> type) {
+        this.type = type;
+    }
 }

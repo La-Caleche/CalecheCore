@@ -7,13 +7,14 @@ import fr.lacaleche.core.databases.mysql.models.annotations.Property;
 import fr.lacaleche.core.modules.features.interfaces.IFeatureValue;
 import fr.lacaleche.core.modules.features.interfaces.IStoredFeature;
 import fr.lacaleche.core.modules.features.interfaces.IStoredFeatureValue;
+import fr.lacaleche.core.utils.Logger;
 
 public class StoredFeature<T> extends SqlModel implements IStoredFeature<T> {
 
     @Property
     private final String name;
 
-    @HasOne(clazz = StoredFeatureValue.class, table = "feature_values", field = "feature_id", targetField = "id")
+    @HasOne(clazz = StoredFeatureValue.class, field = "feature_id")
     private StoredFeatureValue<T> value;
 
     public StoredFeature(String name, T defaultValue, Class<?> type) {
@@ -39,6 +40,11 @@ public class StoredFeature<T> extends SqlModel implements IStoredFeature<T> {
     @Override
     public void setValue(T newValue) {
         this.value.setValue(newValue);
+    }
+
+    @Override
+    public void setType(Class<?> type) {
+        this.value.setType(type);
     }
 
     @Override

@@ -33,7 +33,10 @@ public class Module implements IModule {
      * {@inheritDoc}
      * */
     @Override
-    public void onReload() {}
+    public void onReload() {
+        this.onDisable();
+        this.onEnable();
+    }
 
     /**
      * {@inheritDoc}

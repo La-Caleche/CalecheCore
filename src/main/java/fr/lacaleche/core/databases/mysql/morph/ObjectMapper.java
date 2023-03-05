@@ -96,6 +96,14 @@ public class ObjectMapper<T> {
             HasOne hasOne = f.getAnnotation(HasOne.class);
             Class<?> clazz = f.getType();
 
+            if (hasOne.table().isEmpty()) {
+                Stream<SqlModel> models = new ModelFilter<SqlModel>().list((Class<SqlModel>) hasOne.clazz(), null, (queryBuilder) -> queryBuilder.where(new Where(hasOne.field(), tId)), t);
+                SqlModel ref = models.findFirst().orElse(null);
+
+                reflect.set(f.getName(), ref);
+                continue;
+            }
+
             Field hasOneIdField = this.getId(hasOne.clazz());
             Id idAnnotation = hasOneIdField.getAnnotation(Id.class);
 
@@ -188,6 +196,14 @@ public class ObjectMapper<T> {
 
             if (!(clazz.isAssignableFrom(List.class) || clazz.isAssignableFrom(Set.class) || clazz.isAssignableFrom(Stream.class) || clazz.isAssignableFrom(Collection.class))) {
                 Logger.warn("%s is not supported yet. Please use List, Set, Stream or Collection", clazz.getName());
+                continue;
+            }
+
+            if (hasMany.table().isEmpty()) {
+                Stream<SqlModel> models = new ModelFilter<SqlModel>().list((Class<SqlModel>) hasMany.clazz(), null, (queryBuilder) -> queryBuilder.where(new Where(hasMany.field(), tId)), t);
+                List<SqlModel> refs = models.toList();
+
+                reflect.set(f.getName(), refs);
                 continue;
             }
 
