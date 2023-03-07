@@ -220,7 +220,10 @@ public class ObjectMapper<T> {
 
             List<Integer> ids = this.getHasManyIds(hasMany, tId);
 
-            if (ids.isEmpty()) continue;
+            if (ids.isEmpty()) {
+                reflect.set(f.getName(), new ArrayList<>());
+                continue;
+            }
 
             Stream<SqlModel> models = new ModelFilter<SqlModel>().list((Class<SqlModel>) hasMany.clazz(), null, (queryBuilder) -> queryBuilder.whereIn(new WhereIn(finalIdColumnName, ids)), t);
             List<SqlModel> refs = models.toList();
