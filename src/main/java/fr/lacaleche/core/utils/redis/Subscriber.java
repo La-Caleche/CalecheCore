@@ -26,7 +26,7 @@ public class Subscriber extends JedisPubSub {
                 p.handle();
                 new PacketReadEvent(p).call();
             } catch (BadPacketException exception) {
-                Logger.warn("Packet not registered : %s".formatted(exception.getMessage()));
+                if (CalecheCore.get().debugEnabled()) Logger.warn("Packet not registered : %s".formatted(exception.getMessage()));
             } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException exception) {
                 SentryAPIImpl.getInstance().captureException(exception);
             }

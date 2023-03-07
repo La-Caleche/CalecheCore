@@ -98,6 +98,7 @@ public class SqlDatabaseImpl implements SqlDatabase {
         Config config = core.getConfig();
 
         try {
+            Class.forName("com.mysql.cj.jdbc.Driver"); // Manually load the driver to avoid class not found exception.. (I don't know why it's not working without this line)
             this.connection = DriverManager.getConnection("jdbc:mysql://%s:%s/%s?useSSL=false".formatted(config.getString("sql.host"), config.getString("sql.port"), config.getString("sql.database")), config.getString("sql.username"), config.getString("sql.password"));
 
             if (!this.connection.isValid(1000)) {
@@ -108,6 +109,10 @@ public class SqlDatabaseImpl implements SqlDatabase {
             return true;
         } catch (SQLException e) {
             Logger.err("SQL ERROR: " + e.getMessage());
+            SentryAPIImpl.getInstance().captureException(e);
+            return false;
+        } catch (ClassNotFoundException e) {
+            Logger.err("Missing MySQL Driver: " + e.getMessage());
             SentryAPIImpl.getInstance().captureException(e);
             return false;
         }

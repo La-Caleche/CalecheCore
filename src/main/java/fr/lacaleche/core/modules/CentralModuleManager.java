@@ -188,7 +188,7 @@ public class CentralModuleManager implements ICentralModuleManager {
                 AModule annotation = aClass.getAnnotation(AModule.class);
                 if (annotation.target() == ModuleTarget.ALL) return aClass;
                 else if (annotation.target() == ModuleTarget.BUKKIT && CalecheCore.get().getAppType() == CalecheCore.AppType.BUKKIT) return aClass;
-                else if (annotation.target() == ModuleTarget.BUNGEE && CalecheCore.get().getAppType() == CalecheCore.AppType.BUNGEE) return aClass;
+                else if (annotation.target() == ModuleTarget.PROXY && CalecheCore.get().getAppType() == CalecheCore.AppType.BUNGEE) return aClass;
                 else if (annotation.target() == ModuleTarget.OTHER && CalecheCore.get().getAppType() == CalecheCore.AppType.OTHER) return aClass;
 
                 return null;

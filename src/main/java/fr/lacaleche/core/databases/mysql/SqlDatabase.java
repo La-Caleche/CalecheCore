@@ -7,14 +7,14 @@ import java.sql.Connection;
 
 public interface SqlDatabase extends Database {
 
-    public String getName();
+    String getName();
 
-    public boolean openConnection();
+    boolean openConnection();
 
-    public boolean closeConnection(boolean systemExit);
+    boolean closeConnection(boolean systemExit);
 
-    public Datastore getDatastore();
+    Datastore getDatastore();
 
-    public Connection getConnection();
+    Connection getConnection();
 
 }
