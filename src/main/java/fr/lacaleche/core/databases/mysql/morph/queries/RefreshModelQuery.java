@@ -7,6 +7,7 @@ import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 
+import java.lang.reflect.InvocationTargetException;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -93,8 +94,8 @@ public class RefreshModelQuery<T> extends QueryImpl<T> implements ISelectQuery<T
 
             set.close();
             statement.close();
-        } catch (SQLException e) {
-            SentryAPIImpl.getInstance().captureException(e);
+        } catch (SQLException | InvocationTargetException | NoSuchMethodException | IllegalAccessException exception) {
+            SentryAPIImpl.getInstance().captureException(exception);
         }
     }
 }

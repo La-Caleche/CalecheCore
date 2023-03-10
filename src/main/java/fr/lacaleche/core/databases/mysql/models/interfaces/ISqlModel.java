@@ -6,4 +6,6 @@ public interface ISqlModel extends Model {
 
     int getId();
 
+    void loaded();
+
 }

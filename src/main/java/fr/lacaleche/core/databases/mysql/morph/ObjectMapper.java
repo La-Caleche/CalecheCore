@@ -18,6 +18,8 @@ import org.objenesis.ObjenesisStd;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
@@ -42,19 +44,21 @@ public class ObjectMapper<T> {
         return query.getClazz();
     }
 
-    public T map(ResultSet rs) throws SQLException {
+    public T map(ResultSet rs) throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException {
         Objenesis objenesis = new ObjenesisStd();
         T t = objenesis.newInstance(this.getClazz());
 
         return this.map(rs, t);
     }
 
-    public T map(ResultSet rs, T t) throws SQLException{
+    public T map(ResultSet rs, T t) throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException {
         this.setId(rs, t);
         this.mapProperties(rs, t);
         this.mapBelongsTo(rs, t);
         this.mapHasOne(rs, t);
         this.mapHasMany(rs, t);
+
+        this.loaded(t);
 
         return t;
     }
@@ -256,6 +260,13 @@ public class ObjectMapper<T> {
         }
 
         return Reflect.on(o).get(id.getName());
+    }
+
+    private void loaded(T t) throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+        Method method = t.getClass().getMethod("loaded");
+        if (method != null) {
+            method.invoke(t);
+        }
     }
     
     private String toSnakeCase(String camel) {

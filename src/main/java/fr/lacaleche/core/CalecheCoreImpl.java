@@ -9,6 +9,7 @@ import fr.lacaleche.core.modules.interfaces.ICentralModuleManager;
 import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.modules.interfaces.IModuleHandler;
 import fr.lacaleche.core.utils.CalecheDebug;
+import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.colors.AsciiColors;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
@@ -67,6 +68,11 @@ public class CalecheCoreImpl implements CalecheCore {
     @Override
     public String getAppName() {
         return getConfig().getString("app_name", "42");
+    }
+
+    @Override
+    public String getHost() {
+        return getConfig().getString("host", new Token(8).getToken());
     }
 
     @Override

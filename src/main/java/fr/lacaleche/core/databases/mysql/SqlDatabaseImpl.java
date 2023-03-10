@@ -64,6 +64,7 @@ public class SqlDatabaseImpl implements SqlDatabase {
     @Override
     public boolean closeConnection(boolean systemExit) {
         try {
+            Class.forName("com.mysql.cj.protocol.ExportControlled");
             this.connection.close();
             if (systemExit)
                 this.timerConnection.cancel();

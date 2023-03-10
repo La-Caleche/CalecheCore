@@ -59,6 +59,11 @@ public interface CalecheCore {
     /**
      * TODO
      * */
+    String getHost();
+
+    /**
+     * TODO
+     * */
     ModelManager getModelManager();
 
     /**

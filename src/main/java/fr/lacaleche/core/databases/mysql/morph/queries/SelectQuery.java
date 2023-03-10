@@ -8,6 +8,7 @@ import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
 import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 
+import java.lang.reflect.InvocationTargetException;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -90,8 +91,8 @@ public class SelectQuery<T> extends QueryImpl<T> implements ISelectQuery<T> {
 
             set.close();
             statement.close();
-        } catch (SQLException e) {
-            SentryAPIImpl.getInstance().captureException(e);
+        } catch (SQLException | InvocationTargetException | NoSuchMethodException | IllegalAccessException exception) {
+            SentryAPIImpl.getInstance().captureException(exception);
         }
     }
 }
