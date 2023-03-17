@@ -1,0 +1,61 @@
+package fr.lacaleche.core.utils.pair;
+
+public class Pair<L, R> implements IPair<L, R> {
+
+    private L left;
+    private R right;
+
+    public Pair() {
+    }
+    public Pair(L left, R right) {
+        this.left = left;
+        this.right = right;
+    }
+
+    @Override
+    public L getLeft() {
+        return this.left;
+    }
+
+    @Override
+    public R getRight() {
+        return this.right;
+    }
+
+    @Override
+    public void setLeft(L left) {
+        this.left = left;
+    }
+
+    @Override
+    public void setRight(R right) {
+        this.right = right;
+    }
+
+    @Override
+    public void set(L left, R right) {
+        this.left = left;
+        this.right = right;
+    }
+
+    @Override
+    public boolean equals(IPair<L, R> pair) {
+        return this.equals(pair.getLeft(), pair.getRight());
+    }
+
+    @Override
+    public boolean equals(L left, R right) {
+        return this.left.equals(left) && this.right.equals(right);
+    }
+
+    @Override
+    public int hashCode() {
+        return this.left.hashCode() + this.right.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Pair(%s, %s)", this.left, this.right);
+    }
+
+}

@@ -29,11 +29,14 @@ public abstract class CoreEvent {
 
     public void call() {
         synchronized (this) {
-            CalecheCore.get().<IListenerManager>getListenerManager().callEvent(this);
+            IListenerManager manager = CalecheCore.get().getListenerManager();
+            if (manager == null) return;
+
+            manager.callEvent(this);
         }
     }
 
-    public static enum Result {
+    public enum Result {
         DENY,
         DEFAULT,
         ALLOW;
