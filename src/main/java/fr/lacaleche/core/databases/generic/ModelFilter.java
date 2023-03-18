@@ -1,6 +1,6 @@
 package fr.lacaleche.core.databases.generic;
 
-import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.generic.interfaces.IModelFilter;
 import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
@@ -8,7 +8,6 @@ import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ICountQuery;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
-import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.promises.Default;
 
 import java.util.Collection;
@@ -24,7 +23,7 @@ public class ModelFilter<T extends Model> implements IModelFilter<T> {
 
     @Override
     public Stream<T> getFromCache(Class<T> clazz, Predicate<T> predicate) {
-        Collection<T> cachedModel = CalecheCore.get().getModelManager().get(clazz);
+        Collection<T> cachedModel = Core.get().getModelManager().get(clazz);
         Stream<T> objects = cachedModel.stream();
         if (predicate != null) objects = objects.filter(predicate);
         return objects;
@@ -37,7 +36,7 @@ public class ModelFilter<T extends Model> implements IModelFilter<T> {
 
     @Override
     public Stream<T> refreshOrGetCache(Class<T> clazz) {
-        CalecheCore core = CalecheCore.get();
+        Core core = Core.get();
         ICountQuery<T> query = core.<SqlDatabase>getDatabase().getDatastore().count(clazz);
         Stream<T> objects = this.getFromCache(clazz, null);
 
@@ -54,7 +53,7 @@ public class ModelFilter<T extends Model> implements IModelFilter<T> {
 
     @Override
     public Stream<T> list(Class<T> clazz, Predicate<T> predicate, SqlPredicate<T> sqlPredicate, boolean persist, Object parent) {
-        CalecheCore core = CalecheCore.get();
+        Core core = Core.get();
         List<T> objects = persist ? this.refreshOrGetCache(clazz).collect(Collectors.toList()) : Collections.emptyList();
 
         if (core.getDatabase() instanceof SqlDatabase && (!persist || objects.isEmpty())) {

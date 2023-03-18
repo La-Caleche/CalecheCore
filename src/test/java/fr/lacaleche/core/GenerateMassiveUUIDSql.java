@@ -2,24 +2,19 @@ package fr.lacaleche.core;
 
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.SqlDatabaseImpl;
-import fr.lacaleche.core.databases.mysql.morph.builder.SqlQueryBuilder;
 import fr.lacaleche.core.utils.Logger;
-import org.apache.logging.log4j.LogManager;
 
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Properties;
 import java.util.UUID;
 
 public class GenerateMassiveUUIDSql {
 
     public static void main(String[] args) throws IOException, SQLException {
-        CalecheCore core = CalecheCore.get();
+        Core core = Core.get();
         core.setDatabase(new SqlDatabaseImpl());
 
         if (core.<SqlDatabase>getDatabase().openConnection()) {

@@ -2,8 +2,6 @@ package fr.lacaleche.core.utils.redis;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
-import fr.lacaleche.core.CalecheCore;
-import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.redis.exceptions.BadPacketException;
 import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 import fr.lacaleche.core.utils.redis.packet.annotations.Packet;

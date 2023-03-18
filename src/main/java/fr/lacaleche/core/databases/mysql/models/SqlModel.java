@@ -1,11 +1,8 @@
 package fr.lacaleche.core.databases.mysql.models;
 
-import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.annotations.Id;
-import fr.lacaleche.core.databases.mysql.models.annotations.Property;
-import fr.lacaleche.core.databases.mysql.models.events.ModelCreatedEvent;
-import fr.lacaleche.core.databases.mysql.models.events.ModelSavedEvent;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
 import fr.lacaleche.core.databases.mysql.models.packets.ModelCreatedPacket;
 import fr.lacaleche.core.databases.mysql.models.packets.ModelSavedPacket;
@@ -22,14 +19,14 @@ public class SqlModel implements ISqlModel {
 
     @Override
     public void save() {
-        CalecheCore.get().<SqlDatabase>getDatabase().getDatastore().save(this);
-        CalecheCore.get().getPacketManager().publish(new ModelSavedPacket(this));
+        Core.get().<SqlDatabase>getDatabase().getDatastore().save(this);
+        Core.get().getPacketManager().publish(new ModelSavedPacket(this));
     }
 
     @Override
     public void insert() {
-        CalecheCore.get().getModelManager().insert(this);
-        CalecheCore.get().getPacketManager().publish(new ModelCreatedPacket(this));
+        Core.get().getModelManager().insert(this);
+        Core.get().getPacketManager().publish(new ModelCreatedPacket(this));
     }
 
     @Override
@@ -52,21 +49,21 @@ public class SqlModel implements ISqlModel {
 
     @Override
     public void cancelExpiration() {
-        CalecheCore.get().getModelManager().cancelCacheExpiration(this);
+        Core.get().getModelManager().cancelCacheExpiration(this);
     }
 
     @Override
     public void expireIn(long time) {
-        CalecheCore.get().getModelManager().expireIn(this, time);
+        Core.get().getModelManager().expireIn(this, time);
     }
 
     @Override
     public void expireNow() {
-        CalecheCore.get().getModelManager().expireNow(this);
+        Core.get().getModelManager().expireNow(this);
     }
 
     @Override
     public void refresh() {
-        new RefreshModelQuery<>(this, CalecheCore.get().<SqlDatabase>getDatabase().getDatastore(), this, (sqlBuilder) -> sqlBuilder.where(new Where("id", this.getId())));
+        new RefreshModelQuery<>(this, Core.get().<SqlDatabase>getDatabase().getDatastore(), this, (sqlBuilder) -> sqlBuilder.where(new Where("id", this.getId())));
     }
 }

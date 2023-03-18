@@ -1,15 +1,11 @@
 package fr.lacaleche.core;
 
 import fr.lacaleche.core.databases.generic.interfaces.Database;
-import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
 import fr.lacaleche.core.modules.interfaces.ICentralModuleManager;
-import fr.lacaleche.core.modules.interfaces.IModuleHandler;
-import fr.lacaleche.core.utils.colors.AsciiColors;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
-import fr.lacaleche.core.utils.redis.Publisher;
 import fr.lacaleche.core.utils.redis.packet.PacketManager;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
@@ -17,7 +13,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.List;
 
-public interface CalecheCore {
+public interface Core {
 
     String version = "@VERSION@";
 
@@ -166,8 +162,8 @@ public interface CalecheCore {
      * */
     void setPrefixFormat(String prefixFormat);
 
-    static CalecheCore get() {
-        return CalecheCoreImpl.getCore();
+    static Core get() {
+        return CoreImpl.getCore();
     }
 
     /**

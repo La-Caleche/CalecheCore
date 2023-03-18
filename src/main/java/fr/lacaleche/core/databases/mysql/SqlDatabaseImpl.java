@@ -1,6 +1,6 @@
 package fr.lacaleche.core.databases.mysql;
 
-import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.mysql.morph.DatastoreImpl;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.utils.Logger;
@@ -27,7 +27,7 @@ public class SqlDatabaseImpl implements SqlDatabase {
 
     @Override
     public String getName() {
-        CalecheCore core = CalecheCore.get();
+        Core core = Core.get();
         Config config = core.getConfig();
         return config.getString("sql.database");
     }
@@ -95,7 +95,7 @@ public class SqlDatabaseImpl implements SqlDatabase {
     }
 
     private boolean connect() {
-        CalecheCore core = CalecheCore.get();
+        Core core = Core.get();
         Config config = core.getConfig();
 
         try {

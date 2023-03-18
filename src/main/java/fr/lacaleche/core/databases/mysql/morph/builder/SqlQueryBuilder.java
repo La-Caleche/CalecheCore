@@ -1,23 +1,19 @@
 package fr.lacaleche.core.databases.mysql.morph.builder;
 
 import com.github.vertical_blank.sqlformatter.SqlFormatter;
-import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.QueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.*;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.colors.AsciiColors;
-import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import org.apache.commons.text.WordUtils;
 
-import java.nio.channels.Pipe;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
 
@@ -109,7 +105,7 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
             } else this.debugBuilder.delete(this.debugBuilder.lastIndexOf("("), this.debugBuilder.length());
         }
 
-        if (CalecheCore.get().inDev()) {
+        if (Core.get().inDev()) {
             String from = WordUtils.capitalizeFully(this.getTable().replace("_", " ")).replace(" ", "");
             String query = this.debugBuilder.toString();
             Arrays.stream(query.split("\n")).forEach(line -> Logger.customDebug(from, "%s%s%s".formatted(AsciiColors.CYAN, line, AsciiColors.RESET)));
@@ -137,7 +133,7 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
     @Override
     public void debugList(int from, int to, Object value) {
         String printableValue = value.toString();
-        if (printableValue.length() > 25 && !CalecheCore.get().debugEnabled()) printableValue = "[.. debug mode to expand ..]";
+        if (printableValue.length() > 25 && !Core.get().debugEnabled()) printableValue = "[.. debug mode to expand ..]";
         this.debugBuilder.append(AsciiColors.GREEN).append("[%d..%d, %s]".formatted(from, to, printableValue)).append(AsciiColors.RESET).append(", ");
     }
 }

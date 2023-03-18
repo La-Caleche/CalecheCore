@@ -1,6 +1,6 @@
 package fr.lacaleche.core.utils.sentry;
 
-import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.Logger;
 import io.sentry.Sentry;
 import io.sentry.SentryLevel;
@@ -20,8 +20,8 @@ public class SentryAPIImpl implements SentryAPI {
     @Override
     public void init() {
         Sentry.init(options -> {
-            options.setDsn(CalecheCore.get().getConfig().getString("sentry_dsn"));
-            options.setEnvironment(CalecheCore.get().inDev() ? "development" : "production");
+            options.setDsn(Core.get().getConfig().getString("sentry_dsn"));
+            options.setEnvironment(Core.get().inDev() ? "development" : "production");
         });
     }
     
@@ -38,12 +38,12 @@ public class SentryAPIImpl implements SentryAPI {
     @Override
     public void captureException(Throwable exception, SentryLevel level) {
         Sentry.captureException(exception, level);
-        if (CalecheCore.get().inDev()) exception.printStackTrace();
+        if (Core.get().inDev()) exception.printStackTrace();
     }
     
     @Override
     public void captureMessage(String message, SentryLevel level) {
         Sentry.captureMessage(message, level);
-        if (CalecheCore.get().inDev()) Logger.log(level, message);
+        if (Core.get().inDev()) Logger.log(level, message);
     }
 }

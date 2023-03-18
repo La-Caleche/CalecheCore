@@ -1,29 +1,22 @@
 package fr.lacaleche.core.testQueries;
 
-import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.SqlDatabaseImpl;
-import fr.lacaleche.core.databases.mysql.morph.builder.SqlQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.builders.InsertQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.builders.SimpleQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.builders.UpdateQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.*;
-import fr.lacaleche.core.databases.mysql.morph.queries.SelectQuery;
 import fr.lacaleche.core.databases.mysql.morph.queries.SimpleQuery;
 import fr.lacaleche.core.utils.Logger;
 
 import java.io.IOException;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
-import java.util.UUID;
 
 public class TestSqlBuilder {
 
     public static void main(String[] args) throws IOException, SQLException {
-        CalecheCore core = CalecheCore.get();
+        Core core = Core.get();
         core.setDatabase(new SqlDatabaseImpl());
 
         if (core.<SqlDatabase>getDatabase().openConnection()) {

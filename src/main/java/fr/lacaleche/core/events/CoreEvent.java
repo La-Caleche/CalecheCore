@@ -1,6 +1,6 @@
 package fr.lacaleche.core.events;
 
-import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
 
 public abstract class CoreEvent {
@@ -29,7 +29,7 @@ public abstract class CoreEvent {
 
     public void call() {
         synchronized (this) {
-            IListenerManager manager = CalecheCore.get().getListenerManager();
+            IListenerManager manager = Core.get().getListenerManager();
             if (manager == null) return;
 
             manager.callEvent(this);

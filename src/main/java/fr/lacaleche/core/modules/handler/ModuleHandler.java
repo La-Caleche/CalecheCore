@@ -1,13 +1,12 @@
 package fr.lacaleche.core.modules.handler;
 
-import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.modules.interfaces.IModuleHandler;
 import fr.lacaleche.core.utils.CalecheDebug;
 import fr.lacaleche.core.utils.Logger;
 
 import java.util.*;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
@@ -23,19 +22,19 @@ public class ModuleHandler implements IModuleHandler {
     private Map<Class<? extends IModule>, IModule> modules = new HashMap<>();
 
     public ModuleHandler() {
-        CalecheCore.get().getCentralModuleManager().getHandlersList().add(this);
+        Core.get().getCentralModuleManager().getHandlersList().add(this);
     }
 
     @Override
     public void shutdown() {
-        CalecheCore.get().getCentralModuleManager().getHandlersList().remove(this);
+        Core.get().getCentralModuleManager().getHandlersList().remove(this);
     }
 
     @Override
     public void enableModule(IModule module) {
         String name = module.getClass().getSimpleName().replace("Module", "");
 
-        if (CalecheCore.get().getCentralModuleManager().moduleEnabled(module.getClass()) || modules.containsKey(module.getClass())) {
+        if (Core.get().getCentralModuleManager().moduleEnabled(module.getClass()) || modules.containsKey(module.getClass())) {
             Logger.warn("Module %s is already enabled".formatted(name));
             return;
         }

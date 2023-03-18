@@ -1,6 +1,6 @@
 package fr.lacaleche.core.modules;
 
-import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.modules.annotations.AModule;
 import fr.lacaleche.core.modules.enums.ModuleTarget;
 import fr.lacaleche.core.modules.interfaces.ICentralModuleManager;
@@ -174,7 +174,7 @@ public class CentralModuleManager implements ICentralModuleManager {
             List<ClassLoader> classLoadersList = new LinkedList<ClassLoader>();
             classLoadersList.add(ClasspathHelper.contextClassLoader());
             classLoadersList.add(ClasspathHelper.staticClassLoader());
-            CalecheCore.get().getChilds().forEach(o -> classLoadersList.add(o.getClass().getClassLoader()));
+            Core.get().getChilds().forEach(o -> classLoadersList.add(o.getClass().getClassLoader()));
 
             Reflections reflections = new Reflections(new ConfigurationBuilder()
                     .setScanners(Scanners.SubTypes, Scanners.Resources)
@@ -187,9 +187,9 @@ public class CentralModuleManager implements ICentralModuleManager {
 
                 AModule annotation = aClass.getAnnotation(AModule.class);
                 if (annotation.target() == ModuleTarget.ALL) return aClass;
-                else if (annotation.target() == ModuleTarget.BUKKIT && CalecheCore.get().getAppType() == CalecheCore.AppType.BUKKIT) return aClass;
-                else if (annotation.target() == ModuleTarget.PROXY && CalecheCore.get().getAppType() == CalecheCore.AppType.BUNGEE) return aClass;
-                else if (annotation.target() == ModuleTarget.OTHER && CalecheCore.get().getAppType() == CalecheCore.AppType.OTHER) return aClass;
+                else if (annotation.target() == ModuleTarget.BUKKIT && Core.get().getAppType() == Core.AppType.BUKKIT) return aClass;
+                else if (annotation.target() == ModuleTarget.PROXY && Core.get().getAppType() == Core.AppType.BUNGEE) return aClass;
+                else if (annotation.target() == ModuleTarget.OTHER && Core.get().getAppType() == Core.AppType.OTHER) return aClass;
 
                 return null;
             }).filter(Objects::nonNull).collect(Collectors.toSet());

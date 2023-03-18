@@ -1,6 +1,6 @@
 package fr.lacaleche.core.utils.redis.packet;
 
-import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.redis.ProtocolManager;
@@ -17,7 +17,7 @@ public class PacketManagerImpl implements PacketManager {
     private List<String> subscribers;
 
     public PacketManagerImpl(JedisFactory factory) {
-        Config apiConfig = CalecheCore.get().getConfig();
+        Config apiConfig = Core.get().getConfig();
 
         this.publisher = new Publisher(apiConfig.getString("redis.publisher", "la-caleche"), factory);
         this.subscriber = new Subscriber();

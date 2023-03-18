@@ -6,14 +6,11 @@ import fr.lacaleche.core.databases.generic.ModelManagerImpl;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.modules.CentralModuleManager;
 import fr.lacaleche.core.modules.interfaces.ICentralModuleManager;
-import fr.lacaleche.core.modules.interfaces.IModule;
-import fr.lacaleche.core.modules.interfaces.IModuleHandler;
 import fr.lacaleche.core.utils.CalecheDebug;
 import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.colors.AsciiColors;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
-import fr.lacaleche.core.utils.redis.Publisher;
 import fr.lacaleche.core.utils.redis.packet.PacketManager;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
@@ -26,13 +23,12 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-public class CalecheCoreImpl implements CalecheCore {
+public class CoreImpl implements Core {
 
-    private static CalecheCore core;
+    private static Core core;
 
     private final Config config;
     private final SentryAPI sentryAPI;
@@ -49,7 +45,7 @@ public class CalecheCoreImpl implements CalecheCore {
 
     private final List<Object> childs;
 
-    public CalecheCoreImpl() {
+    public CoreImpl() {
         core = this;
 
         this.config = new Config(new File("caleche.yml"));
@@ -199,10 +195,10 @@ public class CalecheCoreImpl implements CalecheCore {
         this.prefixFormat = prefixFormat;
     }
 
-    public static CalecheCore getCore() {
+    public static Core getCore() {
         if (validateCore())
             return core;
-        else return new CalecheCoreImpl();
+        else return new CoreImpl();
     }
 
     private static boolean validateCore() {

@@ -1,12 +1,11 @@
 package fr.lacaleche.core.databases.mysql.morph;
 
-import fr.lacaleche.core.CalecheCore;
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.generic.ModelFilter;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.*;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.WhereIn;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
@@ -131,7 +130,7 @@ public class ObjectMapper<T> {
     }
 
     private int getHasOneId(HasOne hasOne, int tId) throws SQLException {
-        CalecheCore core = CalecheCore.get();
+        Core core = Core.get();
         SimpleQuery<SqlModel> simpleQuery = new SimpleQuery<>(core.<SqlDatabase>getDatabase().getDatastore());
         SelectQueryBuilder<SqlModel> queryBuilder = new SelectQueryBuilder<>(simpleQuery);
         int id = -1;
@@ -237,7 +236,7 @@ public class ObjectMapper<T> {
     }
 
     private List<Integer> getHasManyIds(HasMany hasMany, int tId) throws SQLException {
-        CalecheCore core = CalecheCore.get();
+        Core core = Core.get();
         SimpleQuery<SqlModel> simpleQuery = new SimpleQuery<>(core.<SqlDatabase>getDatabase().getDatastore());
         SelectQueryBuilder<SqlModel> queryBuilder = new SelectQueryBuilder<>(simpleQuery);
         List<Integer> ids = new ArrayList<>();
