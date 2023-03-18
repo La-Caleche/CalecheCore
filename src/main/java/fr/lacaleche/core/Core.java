@@ -145,6 +145,11 @@ public interface Core {
     /**
      * TODO
      * */
+    <T> T getModule(Class<T> module);
+
+    /**
+     * TODO
+     * */
     AppType getAppType();
 
     /**
