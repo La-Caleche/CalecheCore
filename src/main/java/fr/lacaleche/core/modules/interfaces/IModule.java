@@ -75,6 +75,11 @@ public interface IModule {
     /**
      * TODO
      * */
+    boolean locked();
+
+    /**
+     * TODO
+     * */
     IFeatureManager getFeatureManager();
 
     /**

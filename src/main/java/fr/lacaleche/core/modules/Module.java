@@ -1,5 +1,6 @@
 package fr.lacaleche.core.modules;
 
+import fr.lacaleche.core.modules.annotations.AModule;
 import fr.lacaleche.core.modules.interfaces.*;
 
 public class Module implements IModule {
@@ -74,6 +75,16 @@ public class Module implements IModule {
     @Override
     public void setFeatureManager(IFeatureManager featureManager) {
         this.featureManager = featureManager;
+    }
+
+    /**
+     * {@inheritDoc}
+     * */
+    @Override
+    public boolean locked() {
+        AModule annotation = this.getClass().getAnnotation(AModule.class);
+        if (annotation != null) return annotation.locked();
+        return false;
     }
 
     /**

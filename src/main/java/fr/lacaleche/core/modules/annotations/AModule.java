@@ -13,4 +13,6 @@ public @interface AModule {
 
     ModuleTarget target() default ModuleTarget.ALL;
 
+    boolean locked() default false;
+
 }
