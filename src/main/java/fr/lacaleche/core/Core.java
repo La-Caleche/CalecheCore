@@ -145,11 +145,6 @@ public interface Core {
     /**
      * TODO
      * */
-    <T> T getModule(Class<T> module);
-
-    /**
-     * TODO
-     * */
     AppType getAppType();
 
     /**
@@ -169,6 +164,10 @@ public interface Core {
 
     static Core get() {
         return CoreImpl.getCore();
+    }
+
+    static <T> T getModule(Class<T> module) {
+        return CoreImpl.getCore().getCentralModuleManager().getModule(module);
     }
 
     /**

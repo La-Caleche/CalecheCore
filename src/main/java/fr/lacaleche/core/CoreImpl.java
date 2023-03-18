@@ -166,11 +166,6 @@ public class CoreImpl implements Core {
     }
 
     @Override
-    public <T> T getModule(Class<T> module) {
-        return this.getCentralModuleManager().getModule(module);
-    }
-
-    @Override
     public void registerChild(Object child) {
         this.childs.add(child);
     }
