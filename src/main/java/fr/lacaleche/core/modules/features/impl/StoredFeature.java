@@ -1,5 +1,6 @@
 package fr.lacaleche.core.modules.features.impl;
 
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
 import fr.lacaleche.core.databases.mysql.models.annotations.HasOne;
@@ -17,8 +18,12 @@ public class StoredFeature<T> extends SqlModel implements IStoredFeature<T> {
     @HasOne(clazz = StoredFeatureValue.class, field = "feature_id")
     private StoredFeatureValue<T> value;
 
-    public StoredFeature(String name, T defaultValue, Class<?> type) {
+    @Property
+    private final String host;
+
+    public StoredFeature(String name, T defaultValue, Class<?> type, boolean global) {
         this.name = name;
+        this.host = global ? null : Core.get().getHost();
 
         this.save();
         this.insert();
@@ -49,6 +54,6 @@ public class StoredFeature<T> extends SqlModel implements IStoredFeature<T> {
 
     @Override
     public String toString() {
-        return "StoredFeature { id='%d', name='%s', value='%s' }".formatted(this.getId(), this.name, this.value);
+        return "StoredFeature { id='%d', name='%s', value='%s', host='%s', global='%b' }".formatted(this.getId(), this.name, this.value, this.host, this.host == null);
     }
 }

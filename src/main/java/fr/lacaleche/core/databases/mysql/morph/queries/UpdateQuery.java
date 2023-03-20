@@ -52,6 +52,8 @@ public class UpdateQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
             this.getBuilder().set(new Update(column.replaceAll("([A-Z][a-z])", "_$1").toLowerCase(Locale.ROOT), this.getMapper().getReferenceId(reflect.get(ref.getName()))));
         });
 
+        this.getBuilder().set(new Update("updated_at", System.currentTimeMillis()));
+
         this.getBuilder().where(new Where("id", sqlModel.getId()));
     }
 

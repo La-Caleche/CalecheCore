@@ -15,4 +15,6 @@ public @interface AModule {
 
     boolean locked() default false;
 
+    boolean featuresLocked() default false;
+
 }

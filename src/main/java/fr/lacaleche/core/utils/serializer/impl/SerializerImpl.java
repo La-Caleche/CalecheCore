@@ -52,21 +52,28 @@ public class SerializerImpl implements ISerializer {
     public JsonNode processObject(Object object) {
         final ObjectMapper mapper = new ObjectMapper();
 
-        if (object.getClass().isAnnotationPresent(Serializer.class)) {
-            ObjectNode objectNode = mapper.createObjectNode();
-            List<String> vars          = Arrays.asList(object.getClass().getAnnotation(Serializer.class).variables());
-            String       formattedJson = "";
-        
-            vars.forEach(var -> {
-                String[] subVarsSplitted = var.split("\\.");
-                String currentVar = subVarsSplitted[0];
-                Object   result   = this.getObjectParser().parse(subVarsSplitted, object, 0);
+        Serializer serializer = this.getSerializerAnnotation(object.getClass());
+        if (serializer == null) return null;
 
-                this.getJsonParser().parse(result, currentVar, objectNode);
-            });
+        ObjectNode objectNode      = mapper.createObjectNode();
+        List<String> vars          = Arrays.asList(serializer.variables());
+        String       formattedJson = "";
 
-            return objectNode;
-        }
-        return null;
+        vars.forEach(var -> {
+            String[] subVarsSplitted = var.split("\\.");
+            String currentVar = subVarsSplitted[0];
+            Object   result   = this.getObjectParser().parse(subVarsSplitted, object, 0);
+
+            this.getJsonParser().parse(result, currentVar, objectNode);
+        });
+
+        return objectNode;
     }
+
+    private Serializer getSerializerAnnotation(Class<?> clazz) {
+        Serializer serializer = clazz.getAnnotation(Serializer.class);
+        if (serializer == null && clazz.getSuperclass() != null) return this.getSerializerAnnotation(clazz.getSuperclass());
+        return serializer;
+    }
+
 }

@@ -41,6 +41,11 @@ public interface IModule {
     void onReload();
 
     /**
+     * TODO
+     * */
+    void registerFeatures();
+
+    /**
      * Function called to register all commands used by the module
      *
      * @since 1.0.0
@@ -76,6 +81,21 @@ public interface IModule {
      * TODO
      * */
     boolean locked();
+
+    /**
+     * TODO
+     * */
+    boolean featuresLocked();
+
+    /**
+     * TODO
+     * */
+    boolean isEnabled();
+
+    /**
+     * TODO
+     * */
+    void setEnabled(boolean enabled);
 
     /**
      * TODO

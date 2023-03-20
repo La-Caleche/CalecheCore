@@ -1,4 +1,4 @@
-package fr.lacaleche.core.utils.pair;
+package fr.lacaleche.core.utils.commons.pairs;
 
 public class Pair<L, R> implements IPair<L, R> {
 

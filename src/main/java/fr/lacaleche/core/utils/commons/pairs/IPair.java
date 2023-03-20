@@ -1,4 +1,4 @@
-package fr.lacaleche.core.utils.pair;
+package fr.lacaleche.core.utils.commons.pairs;
 
 public interface IPair<L, R> {
 

@@ -32,6 +32,8 @@ public class ModuleHandler implements IModuleHandler {
 
     @Override
     public void enableModule(IModule module) {
+        if (module.isEnabled()) return;
+
         String name = module.getClass().getSimpleName().replace("Module", "");
 
         if (Core.get().getCentralModuleManager().moduleEnabled(module.getClass()) || modules.containsKey(module.getClass())) {
@@ -49,18 +51,25 @@ public class ModuleHandler implements IModuleHandler {
         module.onEnable();
         module.registerSql();
         module.registerPackets();
+        module.registerFeatures();
         module.registerListeners();
         module.registerCommands();
         module.registerRecipes();
+
+        module.setEnabled(true);
     }
 
     @Override
     public void disableModule(IModule module) {
+        if (!module.isEnabled()) return;
+
         String name = module.getClass().getSimpleName().replace("Module", "");
         modules.remove(module.getClass());
 
         Logger.customDebug("Disabling module : " + name);
         module.onDisable();
+
+        module.setEnabled(false);
     }
 
     @Override

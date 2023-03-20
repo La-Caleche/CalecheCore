@@ -1,5 +1,6 @@
 package fr.lacaleche.core.modules;
 
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.generic.ModelFilter;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.modules.features.impl.StoredFeature;
@@ -129,11 +130,14 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
      * {@inheritDoc}
      * */
     @Override
-    public <T> IFeature<T> searchFeature(String featureName, Object defaultValue, Class<?> type) {
+    public <T> IFeature<T> searchFeature(String featureName, Object defaultValue, Class<?> type, boolean global) {
         IFeature<T> feature = new ModelFilter<StoredFeature>().findOrDefault(StoredFeature.class,
                 (sf) -> sf.name().equals(featureName),
-                (queryBuilder) -> queryBuilder.where(new Where("name", featureName)),
-                () -> new StoredFeature<>(featureName, defaultValue, type)
+                (queryBuilder) -> {
+                    queryBuilder.where(new Where("name", featureName));
+                    if (!global) queryBuilder.where(new Where("host", Core.get().getHost()));
+                },
+                () -> new StoredFeature<>(featureName, defaultValue, type, global)
         );
         feature.setType(type);
         return feature;

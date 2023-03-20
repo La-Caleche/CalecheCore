@@ -8,8 +8,12 @@ public class Module implements IModule {
     private final IModuleHandler handler;
     private IFeatureManager featureManager;
 
+    private boolean enabled;
+
     public Module(IModuleHandler handler) {
         this.handler = handler;
+
+        this.enabled = false;
     }
 
     /**
@@ -38,6 +42,12 @@ public class Module implements IModule {
         this.onDisable();
         this.onEnable();
     }
+
+    /**
+     * {@inheritDoc}
+     * */
+    @Override
+    public void registerFeatures() {}
 
     /**
      * {@inheritDoc}
@@ -85,6 +95,32 @@ public class Module implements IModule {
         AModule annotation = this.getClass().getAnnotation(AModule.class);
         if (annotation != null) return annotation.locked();
         return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     * */
+    @Override
+    public boolean featuresLocked() {
+        AModule annotation = this.getClass().getAnnotation(AModule.class);
+        if (annotation != null) return annotation.featuresLocked();
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     * */
+    @Override
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    /**
+     * {@inheritDoc}
+     * */
+    @Override
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
 
     /**
