@@ -37,6 +37,7 @@ public class ModelSavedPacket extends PacketImpl {
     }
 
     public SqlModel buildResource() {
+        if (!this.resourceAvailable()) return null;
         return new ModelFilter<SqlModel>().find(this.getResourceClassAsClass(), (model) -> model.getId() == this.getResourceId());
     }
 
@@ -47,6 +48,15 @@ public class ModelSavedPacket extends PacketImpl {
             SentryAPIImpl.getInstance().captureException(exception);
         }
         return null;
+    }
+
+    private boolean resourceAvailable() {
+        try {
+            Class<SqlModel> clazz = (Class<SqlModel>) Class.forName(this.resourceClass);
+            return true;
+        } catch (ClassNotFoundException exception) {
+            return false;
+        }
     }
 
     @Override

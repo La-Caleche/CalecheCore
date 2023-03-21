@@ -13,10 +13,11 @@ public class TestSerializer {
     public static void main(String[] args) {
         TestClass testClass = new TestClass("Hello World", 42, 3.14, true);
 
-        System.out.println(CoreSerializer.get().serialize(testClass).get());
+        String serialized = CoreSerializer.get().serialize(testClass).get();
+
     }
 
-    @Serializer(variables = {"text", "i", "d", "b", "classB"})
+    @Serializer(variables = {"text", "i", "d", "b", "classB", "classC.text"})
     private static class TestClass {
 
         private String text;
@@ -25,6 +26,7 @@ public class TestSerializer {
         private boolean b;
 
         private ClassB classB;
+        private ClassC classC;
 
         public TestClass(String text, int i, double d, boolean b) {
             this.text = text;
@@ -33,6 +35,7 @@ public class TestSerializer {
             this.b = b;
 
             this.classB = new ClassB(this.text + " " + this.i + " " + this.d + " " + this.b);
+            this.classC = new ClassC("This is a test");
         }
 
     }
@@ -46,6 +49,17 @@ public class TestSerializer {
         public ClassB(String text) {
             this.text = text;
             this.subText = this.text.chars().map(c -> c == ' ' ? ' ' : '*').collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString();
+        }
+
+    }
+
+    private static class ClassC {
+
+
+        private String text;
+
+        public ClassC(String text) {
+            this.text = text;
         }
 
     }
