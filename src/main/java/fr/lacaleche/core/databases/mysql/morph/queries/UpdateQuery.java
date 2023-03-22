@@ -1,14 +1,18 @@
 package fr.lacaleche.core.databases.mysql.morph.queries;
 
+import fr.lacaleche.core.databases.generic.interfaces.Model;
+import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.Property;
 import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
-import fr.lacaleche.core.databases.mysql.morph.ObjectMapper;
+import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.UpdateQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Update;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.IUpdateQuery;
+import fr.lacaleche.core.databases.mysql.morph.parser.parsers.BelongsToParser;
+import fr.lacaleche.core.databases.mysql.morph.parser.parsers.PropertiesParser;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import org.joor.Reflect;
 
@@ -19,13 +23,13 @@ import java.util.Locale;
 
 public class UpdateQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
 
-    private final ObjectMapper<T> mapper;
+    private final SqlParser<T> parser;
     private final T object;
     private final UpdateQueryBuilder<T> builder;
 
     public UpdateQuery(Datastore datastore, T object) {
         super(datastore, (Class<T>) object.getClass());
-        this.mapper = new ObjectMapper<>(this);
+        this.parser = new SqlParser<>(this);
         this.object = object;
         this.builder = new UpdateQueryBuilder<>(this);
 
@@ -37,28 +41,17 @@ public class UpdateQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
         ISqlModel sqlModel = (ISqlModel) this.object;
         Reflect reflect = Reflect.on(this.object);
 
-        this.getBuilder().update(this.getMapper().getTable());
-        this.getMapper().getProperties().forEach(p -> {
-            Property property = p.getAnnotation(Property.class);
-            String column = property.column().isBlank() || property.column().equalsIgnoreCase(".") ? p.getName() : property.column();
-
-            this.getBuilder().set(new Update(column.replaceAll("([A-Z][a-z])", "_$1").toLowerCase(Locale.ROOT), reflect.get(p.getName())));
-        });
-
-        this.getMapper().getBelongs().forEach(ref -> {
-            BelongsTo belongs = ref.getAnnotation(BelongsTo.class);
-            String column = belongs.column().isBlank() || belongs.column().equalsIgnoreCase(".") ? ref.getName() : belongs.column();
-
-            this.getBuilder().set(new Update(column.replaceAll("([A-Z][a-z])", "_$1").toLowerCase(Locale.ROOT), this.getMapper().getReferenceId(reflect.get(ref.getName()))));
-        });
+        this.getBuilder().update(this.getParser().getTable());
+        this.getParser().<PropertiesParser<T>>getParser(PropertiesParser.class).updateQuery(reflect, this.getBuilder());
+        this.getParser().<BelongsToParser<T>>getParser(BelongsToParser.class).updateQuery(reflect, this.getBuilder());
 
         this.getBuilder().set(new Update("updated_at", System.currentTimeMillis()));
 
         this.getBuilder().where(new Where("id", sqlModel.getId()));
     }
 
-    private ObjectMapper<T> getMapper() {
-        return this.mapper;
+    private SqlParser<T> getParser() {
+        return this.parser;
     }
 
     @Override

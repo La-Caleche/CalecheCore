@@ -118,6 +118,7 @@ public class CoreImpl implements Core {
 
     @Override
     public PacketManager getPacketManager() {
+        if (this.getJedisFactory() == null) return null;
         return this.getJedisFactory().getPacketManager();
     }
 

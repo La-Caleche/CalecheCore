@@ -19,14 +19,17 @@ public class SqlModel implements ISqlModel {
 
     @Override
     public void save() {
-        Core.get().<SqlDatabase>getDatabase().getDatastore().save(this);
-        Core.get().getPacketManager().publish(new ModelSavedPacket(this));
+        Core core = Core.get();
+        core.<SqlDatabase>getDatabase().getDatastore().save(this);
+
+        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelSavedPacket(this));
     }
 
     @Override
     public void insert() {
-        Core.get().getModelManager().insert(this);
-        Core.get().getPacketManager().publish(new ModelCreatedPacket(this));
+        Core core = Core.get();
+        core.getModelManager().insert(this);
+        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelCreatedPacket(this));
     }
 
     @Override

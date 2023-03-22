@@ -1,30 +1,28 @@
 package fr.lacaleche.core.databases.mysql.morph.queries;
 
+import fr.lacaleche.core.databases.generic.interfaces.Model;
+import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
-import fr.lacaleche.core.databases.mysql.morph.ObjectMapper;
+import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.DeleteQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.builders.UpdateQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.Update;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.IUpdateQuery;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
-import org.joor.Reflect;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Locale;
 
 public class DeleteQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
 
-    private final ObjectMapper<T> mapper;
+    private final SqlParser<T> parser;
     private final T object;
     private final DeleteQueryBuilder<T> builder;
 
     public DeleteQuery(Datastore datastore, T object) {
         super(datastore, (Class<T>) object.getClass());
-        this.mapper = new ObjectMapper<T>(this);
+        this.parser = new SqlParser<>(this);
         this.object = object;
         this.builder = new DeleteQueryBuilder<T>(this);
 
@@ -35,12 +33,12 @@ public class DeleteQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
     private void buildQuery() {
         ISqlModel sqlModel = (ISqlModel) this.object;
 
-        this.getBuilder().delete(this.getMapper().getTable());
+        this.getBuilder().delete(this.getParser().getTable());
         this.getBuilder().where(new Where("id", sqlModel.getId()));
     }
 
-    private ObjectMapper<T> getMapper() {
-        return this.mapper;
+    private SqlParser<T> getParser() {
+        return this.parser;
     }
 
     @Override

@@ -1,17 +1,22 @@
 package fr.lacaleche.core.databases.mysql;
 
 import fr.lacaleche.core.Core;
+import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.morph.DatastoreImpl;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
+import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
+import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.Parser;
+import fr.lacaleche.core.databases.mysql.morph.parser.parsers.*;
 import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.commons.pairs.IPair;
+import fr.lacaleche.core.utils.commons.pairs.Pair;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.util.Timer;
-import java.util.TimerTask;
+import java.util.*;
 
 public class SqlDatabaseImpl implements SqlDatabase {
 
@@ -21,8 +26,18 @@ public class SqlDatabaseImpl implements SqlDatabase {
     private Timer timerConnection;
     private final Datastore datastore;
 
+    private List<IPair<Integer, Class<? extends AbstractParser>>> parsers;
+
     public SqlDatabaseImpl() {
         this.datastore = new DatastoreImpl(this);
+
+        this.parsers = new ArrayList<>();
+
+        this.addParser(SetIdParser.class, 0);
+        this.addParser(PropertiesParser.class, 1);
+        this.addParser(BelongsToParser.class, 2);
+        this.addParser(HasOneParser.class, 3);
+        this.addParser(HashManyParser.class, 3);
     }
 
     @Override
@@ -79,6 +94,16 @@ public class SqlDatabaseImpl implements SqlDatabase {
     @Override
     public Datastore getDatastore() {
         return this.datastore;
+    }
+
+    @Override
+    public List<IPair<Integer, Class<? extends AbstractParser>>> getParsers() {
+        return parsers;
+    }
+
+    @Override
+    public void addParser(Class<? extends AbstractParser> parser, int priority) {
+        this.parsers.add(new Pair<>(priority, parser));
     }
 
     private void refreshConnection() {

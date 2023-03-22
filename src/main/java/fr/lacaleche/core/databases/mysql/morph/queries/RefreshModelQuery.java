@@ -1,6 +1,8 @@
 package fr.lacaleche.core.databases.mysql.morph.queries;
 
-import fr.lacaleche.core.databases.mysql.morph.ObjectMapper;
+import fr.lacaleche.core.databases.generic.interfaces.Model;
+import fr.lacaleche.core.databases.mysql.models.SqlModel;
+import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
@@ -17,7 +19,7 @@ import java.util.stream.Stream;
 
 public class RefreshModelQuery<T> extends QueryImpl<T> implements ISelectQuery<T> {
 
-    private final ObjectMapper<T> mapper;
+    private final SqlParser<T> parser;
     private Set<T> set;
     private Stream<T> stream;
     private final SqlPredicate<T> predicate;
@@ -35,7 +37,7 @@ public class RefreshModelQuery<T> extends QueryImpl<T> implements ISelectQuery<T
 
     public RefreshModelQuery(T t, Datastore datastore, Object parent, SqlPredicate<T> sqlPredicate) {
         super(datastore, (Class<T>) t.getClass());
-        this.mapper = new ObjectMapper<T>(this, parent);
+        this.parser = new SqlParser<>(this, parent);
         this.set = new HashSet<>();
         this.predicate = sqlPredicate;
         this.builder = new SelectQueryBuilder<>(this);
@@ -47,7 +49,7 @@ public class RefreshModelQuery<T> extends QueryImpl<T> implements ISelectQuery<T
     }
 
     private void buildQuery() {
-        this.getBuilder().select("*").from(this.getMapper().getTable());
+        this.getBuilder().select("*").from(this.getParser().getTable());
         if (this.getPredicate() != null) {
             this.getPredicate().resolve(this.getBuilder());
         }
@@ -63,8 +65,8 @@ public class RefreshModelQuery<T> extends QueryImpl<T> implements ISelectQuery<T
         return predicate;
     }
 
-    private ObjectMapper<T> getMapper() {
-        return this.mapper;
+    private SqlParser<T> getParser() {
+        return this.parser;
     }
 
     @Override
@@ -89,7 +91,8 @@ public class RefreshModelQuery<T> extends QueryImpl<T> implements ISelectQuery<T
             ResultSet set = this.getBuilder().execute();
 
             while (set.next()) {
-                this.set.add(this.getMapper().map(set, this.t));
+                this.getParser().apply(set, this.t);
+                this.set.add(this.getParser().get());
             }
 
             set.close();

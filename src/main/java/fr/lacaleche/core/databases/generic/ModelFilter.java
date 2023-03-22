@@ -8,6 +8,7 @@ import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ICountQuery;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
+import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.promises.Default;
 
 import java.util.Collection;
@@ -58,6 +59,7 @@ public class ModelFilter<T extends Model> implements IModelFilter<T> {
 
         if (core.getDatabase() instanceof SqlDatabase && (!persist || objects.isEmpty())) {
             ISelectQuery<T> query = core.<SqlDatabase>getDatabase().getDatastore().find(clazz, parent, sqlPredicate);
+            Logger.info("Query for Class : " + clazz.getSimpleName());
             if (predicate != null) objects = query.stream().filter(predicate).collect(Collectors.toList());
             else objects = query.stream().collect(Collectors.toList());
 
