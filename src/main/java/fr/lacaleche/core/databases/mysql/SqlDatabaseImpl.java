@@ -35,9 +35,9 @@ public class SqlDatabaseImpl implements SqlDatabase {
 
         this.addParser(SetIdParser.class, 0);
         this.addParser(PropertiesParser.class, 1);
-        this.addParser(BelongsToParser.class, 2);
-        this.addParser(HasOneParser.class, 3);
+        this.addParser(HasOneParser.class, 2);
         this.addParser(HashManyParser.class, 3);
+        this.addParser(BelongsToParser.class, 4);
     }
 
     @Override

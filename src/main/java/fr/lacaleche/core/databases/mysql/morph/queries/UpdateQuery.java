@@ -19,6 +19,7 @@ import org.joor.Reflect;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.Locale;
 
 public class UpdateQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
@@ -42,10 +43,9 @@ public class UpdateQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
         Reflect reflect = Reflect.on(this.object);
 
         this.getBuilder().update(this.getParser().getTable());
-        this.getParser().<PropertiesParser<T>>getParser(PropertiesParser.class).updateQuery(reflect, this.getBuilder());
-        this.getParser().<BelongsToParser<T>>getParser(BelongsToParser.class).updateQuery(reflect, this.getBuilder());
+        this.getParser().updateQuery(reflect, this.getBuilder());
 
-        this.getBuilder().set(new Update("updated_at", System.currentTimeMillis()));
+        this.getBuilder().set(new Update("updated_at", new Timestamp(System.currentTimeMillis())));
 
         this.getBuilder().where(new Where("id", sqlModel.getId()));
     }

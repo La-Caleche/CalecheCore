@@ -41,4 +41,6 @@ public interface Parser<T> {
 
     String getTable();
 
+    String getTable(Class<?> clazz);
+
 }

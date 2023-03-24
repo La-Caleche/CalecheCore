@@ -8,4 +8,6 @@ public interface ISqlModel extends Model {
 
     void loaded();
 
+    void delete();
+
 }

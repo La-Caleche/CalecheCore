@@ -86,13 +86,18 @@ public abstract class AbstractParser<T> implements Parser<T> {
 
     @Override
     public String getTable() {
-        if (!this.isEntity(this.getClazz())) {
-            throw new RuntimeException("Class %s is not annotated with @Entity".formatted(this.getClazz().getName()));
+        return this.getTable(this.getClazz());
+    }
+
+    @Override
+    public String getTable(Class<?> clazz) {
+        if (!this.isEntity(clazz)) {
+            throw new RuntimeException("Class %s is not annotated with @Entity".formatted(clazz.getName()));
         }
 
-        Entity entity = this.getEntity(this.getClazz());
+        Entity entity = this.getEntity(clazz);
         if (entity.value().isBlank() || entity.value().isEmpty()) {
-            return this.getClazz().getSimpleName();
+            return clazz.getSimpleName();
         }
 
         return entity.value();

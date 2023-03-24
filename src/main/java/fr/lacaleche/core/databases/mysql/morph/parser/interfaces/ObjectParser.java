@@ -7,6 +7,7 @@ import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
 import java.lang.reflect.InvocationTargetException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 
 public interface ObjectParser<T> extends Parser<T> {
 
@@ -15,5 +16,7 @@ public interface ObjectParser<T> extends Parser<T> {
     T get();
 
     <U extends Parser<T>> U getParser(Class<? extends AbstractParser> clazz);
+
+    List<? extends AbstractParser> getOrderedParsers();
 
 }

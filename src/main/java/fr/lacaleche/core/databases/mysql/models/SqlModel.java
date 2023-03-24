@@ -4,7 +4,8 @@ import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.annotations.Id;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
-import fr.lacaleche.core.databases.mysql.models.packets.ModelCreatedPacket;
+import fr.lacaleche.core.databases.mysql.models.packets.ModelDestroyedPacket;
+import fr.lacaleche.core.databases.mysql.models.packets.ModelInsertedPacket;
 import fr.lacaleche.core.databases.mysql.models.packets.ModelSavedPacket;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.queries.RefreshModelQuery;
@@ -21,7 +22,6 @@ public class SqlModel implements ISqlModel {
     public void save() {
         Core core = Core.get();
         core.<SqlDatabase>getDatabase().getDatastore().save(this);
-
         if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelSavedPacket(this));
     }
 
@@ -29,7 +29,15 @@ public class SqlModel implements ISqlModel {
     public void insert() {
         Core core = Core.get();
         core.getModelManager().insert(this);
-        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelCreatedPacket(this));
+        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelInsertedPacket(this));
+    }
+
+    @Override
+    public void delete() {
+        Core core = Core.get();
+        core.<SqlDatabase>getDatabase().getDatastore().delete(this);
+        core.getModelManager().delete(this);
+        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelDestroyedPacket(this));
     }
 
     @Override

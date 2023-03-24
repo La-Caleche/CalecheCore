@@ -5,6 +5,7 @@ import fr.lacaleche.core.databases.generic.ModelFilter;
 import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
+import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
 import fr.lacaleche.core.databases.mysql.models.annotations.HasMany;
 import fr.lacaleche.core.databases.mysql.models.annotations.Id;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
@@ -72,10 +73,23 @@ public class HashManyParser<T> extends AbstractParser<T> {
                 continue;
             }
 
+            this.checkBelongs(hasMany, ids);
+
             Stream<SqlModel> models = new ModelFilter<SqlModel>().list((Class<SqlModel>) hasMany.clazz(), null, (queryBuilder) -> queryBuilder.whereIn(new WhereIn(finalIdColumnName, ids)), t);
             List<SqlModel> refs = models.toList();
 
             reflect.set(f.getName(), refs);
+        }
+    }
+
+    private void checkBelongs(HasMany hasMany, List<Integer> ids) {
+        Class<SqlModel> hasManyClazz = (Class<SqlModel>) hasMany.clazz();
+        if (!this.getAnnotatedFields(hasManyClazz, BelongsTo.class).isEmpty()) {
+            Logger.info("BelongsTo not empty for " + hasManyClazz.getName());
+            for (Field bField : this.getAnnotatedFields(hasManyClazz, BelongsTo.class)) {
+                BelongsTo belongsTo = bField.getAnnotation(BelongsTo.class);
+                new ModelFilter<SqlModel>().list((Class<SqlModel>) bField.getType(), null, (queryBuilder) -> queryBuilder.whereIn(new WhereIn(belongsTo.column(), ids)));
+            }
         }
     }
 

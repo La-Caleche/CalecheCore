@@ -5,10 +5,7 @@ import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.*;
-import fr.lacaleche.core.databases.mysql.morph.queries.CountQuery;
-import fr.lacaleche.core.databases.mysql.morph.queries.InsertQuery;
-import fr.lacaleche.core.databases.mysql.morph.queries.SelectQuery;
-import fr.lacaleche.core.databases.mysql.morph.queries.UpdateQuery;
+import fr.lacaleche.core.databases.mysql.morph.queries.*;
 import fr.lacaleche.core.utils.Logger;
 
 import java.util.Arrays;
@@ -56,6 +53,11 @@ public class DatastoreImpl implements Datastore {
         }
         new UpdateQuery<>(this, entity);
         return entity;
+    }
+
+    @Override
+    public <T extends Model> void delete(T entity) {
+        new DeleteQuery<>(this, entity);
     }
 
     @Override

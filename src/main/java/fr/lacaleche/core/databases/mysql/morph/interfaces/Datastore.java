@@ -22,6 +22,8 @@ public interface Datastore {
 
     <T extends Model> T save(T entity);
 
+    <T extends Model> void delete(T entity);
+
     <T extends Model> ICountQuery<T> count(Class<T> clazz);
 
     <T extends Model> ICountQuery<T> count(Class<T> clazz, SqlPredicate<T> sqlPredicate);

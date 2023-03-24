@@ -5,6 +5,8 @@ import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.*;
+import fr.lacaleche.core.databases.mysql.morph.builder.builders.InsertQueryBuilder;
+import fr.lacaleche.core.databases.mysql.morph.builder.builders.UpdateQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.ObjectParser;
 import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.Parser;
@@ -20,6 +22,7 @@ import java.lang.reflect.Method;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -35,7 +38,7 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
 
         SqlDatabase database = Core.get().getDatabase();
         List<IPair<Integer, Class<? extends AbstractParser>>> prioritizedParsers = new ArrayList<>(database.getParsers());
-        prioritizedParsers.sort((integerParserIPair, t1) -> t1.getLeft() - integerParserIPair.getLeft());
+        prioritizedParsers.sort(Comparator.comparingInt(IPair::getLeft));
 
         this.orderedParsers = prioritizedParsers.stream().map(IPair::getRight).map((clazz) -> {
             try {
@@ -72,6 +75,20 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
         this.loaded(t);
     }
 
+    @Override
+    public void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder) {
+        this.orderedParsers.forEach((parser) -> parser.insertQuery(reflect, builder));
+    }
+
+    @Override
+    public void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) {
+        this.orderedParsers.forEach((parser) -> parser.updateQuery(reflect, builder));
+    }
+
+    @Override
+    public List<? extends AbstractParser> getOrderedParsers() {
+        return orderedParsers;
+    }
 
     @Override
     public T get() {

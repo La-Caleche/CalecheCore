@@ -11,6 +11,7 @@ import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.IInsertQuery;
 import fr.lacaleche.core.databases.mysql.morph.parser.parsers.BelongsToParser;
 import fr.lacaleche.core.databases.mysql.morph.parser.parsers.PropertiesParser;
+import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import org.joor.Reflect;
 
@@ -44,8 +45,7 @@ public class InsertQuery<T> extends QueryImpl<T> implements IInsertQuery<T> {
         Reflect reflect = Reflect.on(this.object);
 
         this.getBuilder().into(this.getParser().getTable());
-        this.getParser().<PropertiesParser<T>>getParser(PropertiesParser.class).insertQuery(reflect, this.getBuilder());
-        this.getParser().<BelongsToParser<T>>getParser(BelongsToParser.class).insertQuery(reflect, this.getBuilder());
+        this.getParser().insertQuery(reflect, this.getBuilder());
     }
 
     private SqlParser<T> getParser() {
