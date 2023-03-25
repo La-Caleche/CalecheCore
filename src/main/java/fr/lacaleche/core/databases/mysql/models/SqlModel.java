@@ -22,14 +22,14 @@ public class SqlModel implements ISqlModel {
     public void save() {
         Core core = Core.get();
         core.<SqlDatabase>getDatabase().getDatastore().save(this);
-        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelSavedPacket(this));
+        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelSavedPacket(this), core.getMainRedisChannel());
     }
 
     @Override
     public void insert() {
         Core core = Core.get();
         core.getModelManager().insert(this);
-        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelInsertedPacket(this));
+        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelInsertedPacket(this), core.getMainRedisChannel());
     }
 
     @Override
@@ -37,7 +37,7 @@ public class SqlModel implements ISqlModel {
         Core core = Core.get();
         core.<SqlDatabase>getDatabase().getDatastore().delete(this);
         core.getModelManager().delete(this);
-        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelDestroyedPacket(this));
+        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelDestroyedPacket(this), core.getMainRedisChannel());
     }
 
     @Override

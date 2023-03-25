@@ -116,7 +116,7 @@ public class Logger {
     public static void err(String source, String message) {
         Core.get().getLogger(AsciiColors.RED, source).error(message);
     }
-    
+
     /**
      * Use to log an fatal message.
      *
@@ -127,7 +127,7 @@ public class Logger {
     public static void fatal(String message) {
         Core.get().getLogger(AsciiColors.RED).fatal(message);
     }
-    
+
     /**
      * Use to log an fatal message.
      *
@@ -138,6 +138,31 @@ public class Logger {
      */
     public static void fatal(String source, String message) {
         Core.get().getLogger(AsciiColors.RED, source).fatal(message);
+    }
+
+    /**
+     * Use to catch and log an error.
+     *
+     * @since 1.0.0
+     *
+     * @param message   message to log as fatal.
+     * @param exception error to log.
+     */
+    public static void catchThrowable(String message, Throwable exception) {
+        Core.get().getLogger(AsciiColors.RED).fatal(message, exception);
+    }
+
+    /**
+     * Use to catch and log an error.
+     *
+     * @since 1.0.0
+     *
+     * @param source source of log.
+     * @param message message to log as fatal.
+     * @param exception error to log.
+     */
+    public static void catchThrowable(String source, String message, Throwable exception) {
+        Core.get().getLogger(AsciiColors.RED, source).fatal(message, exception);
     }
 
     /**

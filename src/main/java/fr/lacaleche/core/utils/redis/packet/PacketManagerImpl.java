@@ -11,23 +11,21 @@ import java.util.List;
 
 public class PacketManagerImpl implements PacketManager {
 
-    private Publisher publisher;
     private ProtocolManager manager;
+    private Publisher publisher;
     private Subscriber subscriber;
-    private List<String> subscribers;
 
     public PacketManagerImpl(JedisFactory factory) {
         Config apiConfig = Core.get().getConfig();
 
-        this.publisher = new Publisher(apiConfig.getString("redis.publisher", "la-caleche"), factory);
+        this.publisher = new Publisher(factory);
         this.subscriber = new Subscriber();
         this.manager = new ProtocolManager();
-        this.subscribers = apiConfig.getStringList("redis.subscribers");
     }
 
     @Override
-    public void publish(PacketImpl packet) {
-        this.publisher.publish(packet);
+    public void publish(PacketImpl packet, String channel) {
+        this.publisher.publish(packet, channel);
     }
 
     @Override
@@ -48,11 +46,6 @@ public class PacketManagerImpl implements PacketManager {
     @Override
     public ProtocolManager getProtocolManager() {
         return this.manager;
-    }
-
-    @Override
-    public List<String> getSubscribers() {
-        return subscribers;
     }
 
     @Override

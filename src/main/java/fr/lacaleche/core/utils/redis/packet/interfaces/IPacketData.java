@@ -8,6 +8,8 @@ public interface IPacketData {
 
     UUID UUID();
 
+    String from();
+
     <T> T next();
 
     boolean hasNext();

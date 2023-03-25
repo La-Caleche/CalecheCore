@@ -1,6 +1,7 @@
 package fr.lacaleche.core.utils.redis;
 
 import fr.lacaleche.core.Core;
+import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.packet.PacketManager;
 import fr.lacaleche.core.utils.redis.packet.PacketManagerImpl;
@@ -8,21 +9,21 @@ import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
 import redis.clients.jedis.JedisPoolConfig;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class JedisFactory {
 
     private static JedisFactory instance;
 
     private JedisPool jedisPool;
     private PacketManager packetManager;
-    
 
     public JedisFactory() {
         instance = this;
         Config apiConfig = Core.get().getConfig();
         JedisPoolConfig config = new JedisPoolConfig();
         config.setTestOnBorrow(true);
-
-
 
         this.connect(config,
                 apiConfig.getString("redis.ip", "192.168.1.42"),
@@ -31,7 +32,8 @@ public class JedisFactory {
                 apiConfig.getString("redis.pass", ""));
 
         this.packetManager = new PacketManagerImpl(this);
-        this.subscribeChannels();
+
+        this.subscribe(Core.get().getMainRedisChannel());
     }
 
     public JedisPool getPool() {
@@ -46,12 +48,12 @@ public class JedisFactory {
         return packetManager;
     }
 
-    private void subscribeChannels() {
+    public void subscribe(String channel) {
         final JedisFactory factory = this;
         final Subscriber subscriber = this.getPacketManager().getSubscriber();
         new Thread(() -> {
             try (Jedis jedis = factory.getPool().getResource()) {
-                jedis.subscribe(subscriber, factory.getPacketManager().getSubscribers().toArray(new String[]{}));
+                jedis.subscribe(subscriber, channel);
             }
         }).start();
     }

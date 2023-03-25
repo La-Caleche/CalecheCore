@@ -14,11 +14,9 @@ public interface PacketManager {
 
     ProtocolManager getProtocolManager();
 
-    List<String> getSubscribers();
-
     boolean registerPacket(Class<? extends PacketImpl> packet);
 
-    void publish(PacketImpl packet);
+    void publish(PacketImpl packet, String channel);
 
     void publish(String packet, String channel);
 

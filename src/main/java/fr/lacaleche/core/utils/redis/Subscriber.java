@@ -16,20 +16,17 @@ public class Subscriber extends JedisPubSub {
 
     @Override
     public void onMessage(String channel, String message) {
-        List<String> subscribedChannels = Core.get().getPacketManager().getSubscribers();
-        if (subscribedChannels.contains(channel)) {
-            PacketData data = new PacketData(message);
-            try {
-                Class<? extends PacketImpl> packet = Core.get().getPacketManager().getProtocolManager().getPacketFor(data.id());
-                PacketImpl p = packet.getDeclaredConstructor().newInstance();
-                p.read(data);
-                p.handle();
-                new PacketReadEvent(p).call();
-            } catch (BadPacketException exception) {
-                if (Core.get().debugEnabled()) Logger.warn("Packet not registered : %s".formatted(exception.getMessage()));
-            } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException exception) {
-                SentryAPIImpl.getInstance().captureException(exception);
-            }
+        PacketData data = new PacketData(message);
+        try {
+            Class<? extends PacketImpl> packet = Core.get().getPacketManager().getProtocolManager().getPacketFor(data.id());
+            PacketImpl p = packet.getDeclaredConstructor().newInstance();
+            p.read(data);
+            p.handle();
+            new PacketReadEvent(p, data).call();
+        } catch (BadPacketException exception) {
+            if (Core.get().debugEnabled()) Logger.warn("Packet not registered : %s".formatted(exception.getMessage()));
+        } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException exception) {
+            SentryAPIImpl.getInstance().captureException(exception);
         }
     }
 }

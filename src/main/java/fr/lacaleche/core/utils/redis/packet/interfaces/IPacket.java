@@ -10,6 +10,8 @@ public interface IPacket {
     
     void read(IPacketData data);
 
+    void setFrom(String from);
+
     String write();
 
     Object handle();

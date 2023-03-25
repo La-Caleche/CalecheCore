@@ -19,7 +19,7 @@ public class PacketData implements IPacketData {
     public PacketData(String rawData) {
         this.rawData = rawData;
         this.data = Arrays.stream(rawData.split(DELIMITER)).toList();
-        this.index = 2;
+        this.index = 3;
     }
 
     @Override
@@ -30,6 +30,11 @@ public class PacketData implements IPacketData {
     @Override
     public UUID UUID() {
         return UUID.fromString(this.data.get(1));
+    }
+
+    @Override
+    public String from() {
+        return this.data.get(2);
     }
 
     @Override

@@ -60,6 +60,11 @@ public interface Core {
     /**
      * TODO
      * */
+    String getMainRedisChannel();
+
+    /**
+     * TODO
+     * */
     ModelManager getModelManager();
 
     /**

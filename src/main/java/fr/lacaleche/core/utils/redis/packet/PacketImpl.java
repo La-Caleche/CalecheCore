@@ -1,5 +1,6 @@
 package fr.lacaleche.core.utils.redis.packet;
 
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.redis.packet.annotations.Packet;
 import fr.lacaleche.core.utils.redis.packet.interfaces.IPacket;
 import fr.lacaleche.core.utils.redis.packet.interfaces.IPacketBuilder;
@@ -11,6 +12,7 @@ public abstract class PacketImpl implements IPacket {
 
     private IPacketBuilder builder;
     private UUID uuid;
+    private String from;
 
     @Override
     public IPacketBuilder getBuilder() {
@@ -32,8 +34,13 @@ public abstract class PacketImpl implements IPacket {
     }
 
     @Override
+    public void setFrom(String from) {
+        this.from = from;
+    }
+
+    @Override
     public IPacketBuilder buildDefault() {
-        return getBuilder().build(id()).build(UUID());
+        return getBuilder().build(id()).build(UUID()).build(this.from == null || this.from.isEmpty() ? Core.get().getHost() : this.from);
     }
 
     @Override

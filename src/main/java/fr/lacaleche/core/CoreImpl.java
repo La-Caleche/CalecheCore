@@ -72,6 +72,11 @@ public class CoreImpl implements Core {
     }
 
     @Override
+    public String getMainRedisChannel() {
+        return getConfig().getString("redis.main-channel", "nymbis");
+    }
+
+    @Override
     public boolean inDev() {
         return getConfig().getBoolean("dev", false);
     }
