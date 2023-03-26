@@ -3,6 +3,7 @@ package fr.lacaleche.core;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.serializer.annotations.Serializer;
 import fr.lacaleche.core.utils.serializer.interfaces.CoreSerializer;
 
@@ -15,6 +16,18 @@ public class TestSerializer {
 
         String serialized = CoreSerializer.get().serialize(testClass).get();
 
+        TestClass deserialized = CoreSerializer.get().deserialize(serialized, TestClass.class);
+
+        Logger.info("Serialized: " + serialized);
+        Logger.info("====================================");
+        Logger.info("Deserialized: " + deserialized);
+        Logger.info("text : " + deserialized.text);
+        Logger.info("i : " + deserialized.i);
+        Logger.info("d : " + deserialized.d);
+        Logger.info("b : " + deserialized.b);
+        Logger.info("classB.text : " + deserialized.classB.text);
+        Logger.info("classB.subText : " + deserialized.classB.subText);
+        Logger.info("classC.text : " + deserialized.classC.text);
     }
 
     @Serializer(variables = {"text", "i", "d", "b", "classB", "classC.text"})

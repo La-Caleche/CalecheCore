@@ -43,6 +43,9 @@ public class CoreImpl implements Core {
     private AppType appType;
     private String prefixFormat;
 
+    private String appArtifact;
+    private String version;
+
     private final List<Object> childs;
 
     public CoreImpl() {
@@ -89,6 +92,26 @@ public class CoreImpl implements Core {
     @Override
     public void setDebugEnabled(boolean debugEnabled) {
         this.debugEnabled = debugEnabled;
+    }
+
+    @Override
+    public String getVersion() {
+        return this.version;
+    }
+
+    @Override
+    public String getAppArtifact() {
+        return this.appArtifact;
+    }
+
+    @Override
+    public void setAppArtifact(String appArtifact) {
+        this.appArtifact = appArtifact;
+    }
+
+    @Override
+    public void setVersion(String version) {
+        this.version = version;
     }
 
     @Override

@@ -134,7 +134,7 @@ public class MemorySection implements ConfigurationSection {
 			throw new IllegalStateException("Cannot add default without root");
 		}
 		if (root == this) {
-			throw new UnsupportedOperationException("Unsupported addDefault(String, Object) implementation");
+			throw new UnsupportedOperationException("Unsupported addDefault(String, Object) compileOnly");
 		}
 		root.addDefault(createPath(this, path), value);
 	}

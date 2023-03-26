@@ -1,4 +1,4 @@
-package fr.lacaleche.core.utils.serializer.parser;
+package fr.lacaleche.core.utils.serializer.parser.serializer;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -11,12 +11,10 @@ import org.joor.ReflectException;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Map;
-import java.util.function.Predicate;
 
-public class JsonParser extends DefaultParser {
+public class JsonSerializerParser extends AbstractSerializerParser {
 
-    public JsonParser(ISerializer serializer) {
+    public JsonSerializerParser(ISerializer serializer) {
         super(serializer);
     }
     

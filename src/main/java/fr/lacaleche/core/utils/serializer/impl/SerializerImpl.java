@@ -2,16 +2,13 @@ package fr.lacaleche.core.utils.serializer.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import fr.lacaleche.core.utils.Logger;
-import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import fr.lacaleche.core.utils.serializer.annotations.Serializer;
-import fr.lacaleche.core.utils.serializer.interfaces.IParser;
-import fr.lacaleche.core.utils.serializer.interfaces.IResult;
+import fr.lacaleche.core.utils.serializer.interfaces.SerializerParser;
+import fr.lacaleche.core.utils.serializer.interfaces.SerializerResult;
 import fr.lacaleche.core.utils.serializer.interfaces.ISerializer;
-import fr.lacaleche.core.utils.serializer.parser.JsonParser;
-import fr.lacaleche.core.utils.serializer.parser.ObjectParser;
+import fr.lacaleche.core.utils.serializer.parser.serializer.JsonSerializerParser;
+import fr.lacaleche.core.utils.serializer.parser.serializer.ObjectSerializerParser;
 
 import java.util.Arrays;
 import java.util.List;
@@ -19,17 +16,17 @@ import java.util.List;
 public class SerializerImpl implements ISerializer {
     
     private final Object  objectToSerialize;
-    private final IParser jsonParser;
-    private final IParser objectParser;
+    private final SerializerParser jsonParser;
+    private final SerializerParser objectParser;
     
     public SerializerImpl(Object objectToSerialize) {
         this.objectToSerialize = objectToSerialize;
-        this.jsonParser = new JsonParser(this);
-        this.objectParser = new ObjectParser(this);
+        this.jsonParser = new JsonSerializerParser(this);
+        this.objectParser = new ObjectSerializerParser(this);
     }
     
     @Override
-    public IResult serialize() {
+    public SerializerResult serialize() {
         return new ResultImpl(this.processObject(this.getObject()));
     }
     
@@ -39,12 +36,12 @@ public class SerializerImpl implements ISerializer {
     }
     
     @Override
-    public IParser getJsonParser() {
+    public SerializerParser getJsonParser() {
         return this.jsonParser;
     }
     
     @Override
-    public IParser getObjectParser() {
+    public SerializerParser getObjectParser() {
         return this.objectParser;
     }
     

@@ -13,7 +13,7 @@ import java.nio.charset.Charset;
 
 
 /**
- * This is a base class for all File based implementations of {@link
+ * This is a base class for all File based compileOnlys of {@link
  * Configuration}
  */
 public abstract class FileConfiguration extends MemoryConfiguration {

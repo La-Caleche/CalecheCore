@@ -154,8 +154,8 @@ public interface ConfigurationSection {
      * If value is null, the entry will be removed. Any existing entry will be
      * replaced, regardless of what the new value is.
      * <p>
-     * Some implementations may have limitations on what you may store. See
-     * their individual javadocs for details. No implementations should allow
+     * Some compileOnlys may have limitations on what you may store. See
+     * their individual javadocs for details. No compileOnlys should allow
      * you to store {@link Configuration}s or {@link ConfigurationSection}s,
      * please use {@link #createSection(String)} for that.
      *

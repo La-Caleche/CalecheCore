@@ -4,15 +4,14 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
-import fr.lacaleche.core.utils.serializer.interfaces.IResult;
+import fr.lacaleche.core.utils.serializer.interfaces.SerializerResult;
 
 import java.util.Arrays;
 import java.util.stream.Collectors;
 
-public class ResultImpl implements IResult {
+public class ResultImpl implements SerializerResult {
     
     private final JsonNode jsonNode;
     private final ObjectMapper objectMapper;

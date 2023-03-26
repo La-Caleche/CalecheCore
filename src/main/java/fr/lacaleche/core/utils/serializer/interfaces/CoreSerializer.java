@@ -8,6 +8,8 @@ public interface CoreSerializer {
         return SerializerAPI.getInstance();
     }
     
-    IResult serialize(Object object);
+    SerializerResult serialize(Object object);
+
+    <T> T deserialize(String json, Class<T> clazz);
     
 }

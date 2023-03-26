@@ -1,16 +1,14 @@
-package fr.lacaleche.core.utils.serializer.parser;
+package fr.lacaleche.core.utils.serializer.parser.serializer;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import fr.lacaleche.core.utils.serializer.interfaces.IParser;
+import fr.lacaleche.core.utils.serializer.interfaces.SerializerParser;
 import fr.lacaleche.core.utils.serializer.interfaces.ISerializer;
 
-public class DefaultParser implements IParser {
+public abstract class AbstractSerializerParser implements SerializerParser {
     
     private final ISerializer serializer;
     
-    public DefaultParser(ISerializer serializer) {
+    public AbstractSerializerParser(ISerializer serializer) {
         this.serializer = serializer;
     }
     
@@ -28,4 +26,5 @@ public class DefaultParser implements IParser {
     public Object parse(String[] vars, Object object, int index) {
         return null;
     }
+
 }

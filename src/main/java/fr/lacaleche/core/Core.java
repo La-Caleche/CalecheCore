@@ -65,6 +65,26 @@ public interface Core {
     /**
      * TODO
      * */
+    String getVersion();
+
+    /**
+     * TODO
+     * */
+    String getAppArtifact();
+
+    /**
+     * TODO
+     * */
+    void setAppArtifact(String appArtifact);
+
+    /**
+     * TODO
+     * */
+    void setVersion(String version);
+
+    /**
+     * TODO
+     * */
     ModelManager getModelManager();
 
     /**
@@ -182,7 +202,9 @@ public interface Core {
 
         BUKKIT,
         BUNGEE,
-        OTHER
+        OTHER,
+        ARCANE_CLIENT,
+        ARCANE_SERVER
 
     }
 

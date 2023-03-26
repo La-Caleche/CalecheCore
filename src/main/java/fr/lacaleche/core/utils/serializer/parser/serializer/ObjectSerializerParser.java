@@ -1,15 +1,14 @@
-package fr.lacaleche.core.utils.serializer.parser;
+package fr.lacaleche.core.utils.serializer.parser.serializer;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import fr.lacaleche.core.utils.serializer.interfaces.ISerializer;
 import org.joor.Reflect;
 import org.joor.ReflectException;
 
-public class ObjectParser extends DefaultParser {
+public class ObjectSerializerParser extends AbstractSerializerParser {
     
-    public ObjectParser(ISerializer serializer) {
+    public ObjectSerializerParser(ISerializer serializer) {
         super(serializer);
     }
     

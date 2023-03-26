@@ -14,8 +14,8 @@ import java.io.*;
 import java.util.Map;
 
 /**
- * An implementation of {@link Configuration} which saves all files in Yaml.
- * Note that this implementation is not synchronized.
+ * An compileOnly of {@link Configuration} which saves all files in Yaml.
+ * Note that this compileOnly is not synchronized.
  */
 public class YamlConfiguration extends FileConfiguration {
     protected static final String COMMENT_PREFIX = "# ";

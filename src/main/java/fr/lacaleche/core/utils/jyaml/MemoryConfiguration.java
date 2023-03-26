@@ -5,7 +5,7 @@ import org.apache.commons.lang3.Validate;
 import java.util.Map;
 
 /**
- * This is a {@link Configuration} implementation that does not save or load
+ * This is a {@link Configuration} compileOnly that does not save or load
  * from any source, and stores all values in memory only.
  * This is useful for temporary Configurations for providing defaults.
  */

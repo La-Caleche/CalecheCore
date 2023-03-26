@@ -16,6 +16,8 @@ public class Subscriber extends JedisPubSub {
 
     @Override
     public void onMessage(String channel, String message) {
+        if (Core.get().debugEnabled())
+            Logger.info("Received message on channel %s : %s".formatted(channel, message));
         PacketData data = new PacketData(message);
         try {
             Class<? extends PacketImpl> packet = Core.get().getPacketManager().getProtocolManager().getPacketFor(data.id());
