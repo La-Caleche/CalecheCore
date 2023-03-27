@@ -43,7 +43,8 @@ public abstract class KeyValue implements KeyValueQuery {
                 value instanceof Number ||
                 value instanceof List<?> ||
                 value instanceof Stream<?> ||
-                value instanceof Set<?>
+                value instanceof Set<?> ||
+                value == null
         ) return value;
         return value.toString();
     }
