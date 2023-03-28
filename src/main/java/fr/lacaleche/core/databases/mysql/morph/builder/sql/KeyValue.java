@@ -25,6 +25,8 @@ public abstract class KeyValue implements KeyValueQuery {
 
     @Override
     public Object getValue() {
+        if (value == null) return null;
+
         if (value instanceof String ||
                 value instanceof LocalDate ||
                 value instanceof LocalTime ||
@@ -43,8 +45,7 @@ public abstract class KeyValue implements KeyValueQuery {
                 value instanceof Number ||
                 value instanceof List<?> ||
                 value instanceof Stream<?> ||
-                value instanceof Set<?> ||
-                value == null
+                value instanceof Set<?>
         ) return value;
         return value.toString();
     }

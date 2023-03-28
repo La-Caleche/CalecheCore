@@ -51,7 +51,7 @@ public class HashManyParser<T> extends AbstractParser<T> {
                 Stream<SqlModel> models = new ModelFilter<SqlModel>().list((Class<SqlModel>) hasMany.clazz(), null, (queryBuilder) -> queryBuilder.where(new Where(hasMany.field(), tId)), t);
                 List<SqlModel> refs = models.toList();
 
-                reflect.set(f.getName(), refs);
+                this.setValue(reflect, f.getName(), refs);
                 continue;
             }
 
@@ -69,7 +69,7 @@ public class HashManyParser<T> extends AbstractParser<T> {
             List<Integer> ids = this.getHasManyIds(hasMany, tId);
 
             if (ids.isEmpty()) {
-                reflect.set(f.getName(), new ArrayList<>());
+                this.setValue(reflect, f.getName(), new ArrayList<>());
                 continue;
             }
 
@@ -78,7 +78,7 @@ public class HashManyParser<T> extends AbstractParser<T> {
             Stream<SqlModel> models = new ModelFilter<SqlModel>().list((Class<SqlModel>) hasMany.clazz(), null, (queryBuilder) -> queryBuilder.whereIn(new WhereIn(finalIdColumnName, ids)), t);
             List<SqlModel> refs = models.toList();
 
-            reflect.set(f.getName(), refs);
+            this.setValue(reflect, f.getName(), refs);
         }
     }
 

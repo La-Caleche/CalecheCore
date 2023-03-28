@@ -1,26 +1,59 @@
 package fr.lacaleche.core.databases.mysql.models;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.annotations.Id;
+import fr.lacaleche.core.databases.mysql.models.annotations.Property;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
 import fr.lacaleche.core.databases.mysql.models.packets.ModelDestroyedPacket;
 import fr.lacaleche.core.databases.mysql.models.packets.ModelInsertedPacket;
 import fr.lacaleche.core.databases.mysql.models.packets.ModelSavedPacket;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.queries.RefreshModelQuery;
+import fr.lacaleche.core.logs.LogsImpl;
+import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.Token;
+import fr.lacaleche.core.utils.commons.pairs.IPair;
+import fr.lacaleche.core.utils.commons.pairs.Pair;
+import org.joor.Reflect;
+
+import java.lang.reflect.Field;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 public class SqlModel implements ISqlModel {
 
     private Token cacheExpirationToken;
 
+    private Map<String, Object> cachedValues;
+
     @Id
     private int id;
+
+    @Property
+    private Timestamp createdAt;
+
+    @Property
+    private Timestamp updatedAt;
+
+    public SqlModel() {
+        this.cachedValues = new HashMap<>();
+    }
 
     @Override
     public void save() {
         Core core = Core.get();
+
+        if (this.getUpdatedValues().isEmpty()) {
+            Logger.customDebugWCheck("Nothing to update for " + this.getClass().getSimpleName() + " #" + this.getId());
+            return;
+        }
+
         core.<SqlDatabase>getDatabase().getDatastore().save(this);
         if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelSavedPacket(this), core.getMainRedisChannel());
     }
@@ -38,6 +71,22 @@ public class SqlModel implements ISqlModel {
         core.<SqlDatabase>getDatabase().getDatastore().delete(this);
         core.getModelManager().delete(this);
         if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelDestroyedPacket(this), core.getMainRedisChannel());
+    }
+
+    @Override
+    public void saved() {
+        new LogsImpl("Update %s".formatted(this.getClass().getSimpleName()), this.buildUpdatedValues(this.getUpdatedValues()).toString());
+        this.refreshCachedValues();
+    }
+
+    @Override
+    public void inserted() {
+        new LogsImpl("Insert %s".formatted(this.getClass().getSimpleName()), this.buildInsertDestroy().toString());
+    }
+
+    @Override
+    public void deleted() {
+        new LogsImpl("Delete %s".formatted(this.getClass().getSimpleName()), this.buildInsertDestroy().toString());
     }
 
     @Override
@@ -77,4 +126,45 @@ public class SqlModel implements ISqlModel {
     public void refresh() {
         new RefreshModelQuery<>(this, Core.get().<SqlDatabase>getDatabase().getDatastore(), this, (sqlBuilder) -> sqlBuilder.where(new Where("id", this.getId())));
     }
+
+    private Map<String, IPair<Object, Object>> getUpdatedValues() {
+        Map<String, IPair<Object, Object>> updatedValues = new HashMap<>();
+
+        Reflect reflect = Reflect.on(this);
+        Map<String, Object> cachedValues = this.cachedValues;
+
+        cachedValues.forEach((s, o) -> {
+            if (reflect.get(s) != o) {
+                updatedValues.put(s, new Pair<>(o, reflect.get(s)));
+            }
+        });
+
+        return updatedValues;
+    }
+
+    private JsonNode buildUpdatedValues(Map<String, IPair<Object, Object>> updatedValues) {
+        ObjectNode node = new ObjectMapper().createObjectNode();
+
+        node.put("id", this.getId());
+        updatedValues.forEach((s, pair) -> {
+            ObjectNode pairNode = new ObjectMapper().createObjectNode();
+            pairNode.put("before", pair.getLeft().toString());
+            pairNode.put("after", pair.getRight().toString());
+            node.set(s, pairNode);
+        });
+
+        return node;
+    }
+
+    private JsonNode buildInsertDestroy() {
+        ObjectNode node = new ObjectMapper().createObjectNode();
+        node.put("id", this.getId());
+        return node;
+    }
+
+    private void refreshCachedValues() {
+        Map<String, IPair<Object, Object>> updatedValues = this.getUpdatedValues();
+        updatedValues.forEach((s, pair) -> this.cachedValues.put(s, pair.getRight()));
+    }
+
 }

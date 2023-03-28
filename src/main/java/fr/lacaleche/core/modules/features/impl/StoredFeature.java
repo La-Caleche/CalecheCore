@@ -22,6 +22,8 @@ public class StoredFeature<T> extends SqlModel implements IStoredFeature<T> {
     private final String host;
 
     public StoredFeature(String name, T defaultValue, Class<?> type, boolean global) {
+        super();
+
         this.name = name;
         this.host = global ? null : Core.get().getHost();
 

@@ -8,6 +8,8 @@ public interface Model {
 
     void insert();
 
+    void delete();
+
     Token cacheExpirationToken();
 
     void setCacheExpirationToken(Token token);
@@ -19,5 +21,11 @@ public interface Model {
     void expireNow();
 
     void refresh();
+
+    void saved();
+
+    void inserted();
+
+    void deleted();
 
 }

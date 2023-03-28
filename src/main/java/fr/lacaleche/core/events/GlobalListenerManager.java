@@ -75,8 +75,7 @@ public class GlobalListenerManager implements IListenerManager {
 
     @Override
     public void callEvent(CoreEvent event) {
-        if (Core.get().debugEnabled())
-            Logger.info("Event called %s (%s)".formatted(event.getClass().getSimpleName(), CalecheDebug.getFrom()));
+        Logger.customDebugWCheck("Event called %s (%s)".formatted(event.getClass().getSimpleName(), CalecheDebug.getFrom()));
 
         Map<Method, CoreListener> methods = loadMethods(event);
         boolean packet = event instanceof PacketReadEvent;

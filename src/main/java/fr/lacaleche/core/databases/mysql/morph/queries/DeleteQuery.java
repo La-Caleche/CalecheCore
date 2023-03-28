@@ -9,6 +9,7 @@ import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.IUpdateQuery;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
+import org.joor.Reflect;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -28,6 +29,8 @@ public class DeleteQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
 
         this.buildQuery();
         this.execute();
+
+        Reflect.on(this.object).call("deleted");
     }
 
     private void buildQuery() {

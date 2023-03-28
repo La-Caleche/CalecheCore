@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.*;
+import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import fr.lacaleche.core.utils.serializer.interfaces.ISerializer;
 import org.joor.Reflect;
@@ -59,20 +60,16 @@ public class JsonSerializerParser extends AbstractSerializerParser {
             } else if (result instanceof HashMap<?, ?> map) {
                 Reflect r = Reflect.on(result);
 
-                ObjectNode obj = new ObjectMapper().createObjectNode();
+                ObjectNode valuesNode = new ObjectMapper().createObjectNode();
                 map.forEach((o, o2) -> {
-                    JsonNode valueRes = this.getSerializer().processObject(o2);
-                    Reflect reflect  = Reflect.on(o);
-                    String     key      = "";
-                    
-                    try {
-                        key = reflect.get("name");
-                    } catch (ReflectException ignored) {
-                        key = "no_name_%s".formatted(o.getClass().getSimpleName());
-                    }
-    
-                    this.parse(valueRes == null ? o2 : valueRes, key, obj);
+                    valuesNode.put(o.toString(), o2.toString());
                 });
+
+                ObjectNode obj = new ObjectMapper().createObjectNode();
+
+                obj.put("keyType", map.keySet().iterator().next().getClass().getName());
+                obj.put("valueType", map.values().iterator().next().getClass().getName());
+                obj.set("values", valuesNode);
                 objectNode.set(field, obj);
             } else if(result instanceof TextNode text)
                 objectNode.put(field, text.asText());

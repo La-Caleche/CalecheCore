@@ -21,10 +21,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
@@ -58,6 +55,10 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
     public void apply(ResultSet rs) throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException {
         Objenesis objenesis = new ObjenesisStd();
         this.result = objenesis.newInstance(this.getClazz());
+
+        Reflect reflect = Reflect.on(this.result);
+        Map<String, String> cachedvalues = new HashMap<>();
+        reflect.set("cachedValues", cachedvalues);
 
         this.apply(rs, this.result);
     }

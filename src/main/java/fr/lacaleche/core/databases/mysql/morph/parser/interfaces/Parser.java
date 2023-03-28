@@ -43,4 +43,6 @@ public interface Parser<T> {
 
     String getTable(Class<?> clazz);
 
+    void setValue(Reflect reflect, String name, Object value);
+
 }

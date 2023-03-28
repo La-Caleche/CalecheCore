@@ -5,6 +5,7 @@ import fr.lacaleche.core.databases.mysql.morph.builder.sql.Insert;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Update;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
+import fr.lacaleche.core.utils.Logger;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -61,6 +62,9 @@ public class UpdateQueryBuilder<T> extends SqlQueryBuilder<T> {
         StringBuilder builder = new StringBuilder("UPDATE ");
 
         if (updates.size() < 1 || this.getTable() == null || this.getTable().isBlank()) {
+            Logger.info("Update: " + updates.size());
+            Logger.info("Table: " + this.getTable());
+
             throw new IllegalArgumentException("Update, Table, and Where are required");
         }
 

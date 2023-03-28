@@ -31,7 +31,7 @@ public class SetIdParser<T> extends AbstractParser<T> {
         if (columnName.isBlank() || columnName.equals("."))
             columnName = idField.getName();
 
-        reflect.set(idField.getName(), rs.getInt(columnName));
+        this.setValue(reflect, idField.getName(), rs.getInt(columnName));
     }
 
 }

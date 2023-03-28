@@ -34,7 +34,7 @@ public class PropertiesParser<T> extends AbstractParser<T> {
             if (columnName.isBlank() || columnName.equals("."))
                 columnName = f.getName();
 
-            reflect.set(f.getName(), rs.getObject(this.toSnakeCase(columnName)));
+            this.setValue(reflect, f.getName(), rs.getObject(this.toSnakeCase(columnName)));
         }
     }
 

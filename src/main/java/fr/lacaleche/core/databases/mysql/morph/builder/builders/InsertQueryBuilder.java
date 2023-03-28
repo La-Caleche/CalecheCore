@@ -29,7 +29,7 @@ public class InsertQueryBuilder<T> extends SqlQueryBuilder<T> {
     }
 
     public InsertQueryBuilder<T> insert(Insert... insert) {
-        this.inserts.addAll(Arrays.stream(insert).toList());
+        this.inserts.addAll(Arrays.stream(insert).filter(i -> i.getValue() != null).toList());
         return this;
     }
 
@@ -67,6 +67,8 @@ public class InsertQueryBuilder<T> extends SqlQueryBuilder<T> {
 
         if (inserts != null && inserts.size() > 0) {
             for (int i = 0; i < inserts.size(); i++) {
+                if (inserts.get(i).getValue() == null) continue;
+
                 this.setValue(i + 1, inserts.get(i).getValue());
             }
         }

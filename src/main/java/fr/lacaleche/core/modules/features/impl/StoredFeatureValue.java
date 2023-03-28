@@ -19,6 +19,8 @@ public class StoredFeatureValue<T> extends SqlModel implements IStoredFeatureVal
     private Class<?> type;
 
     public StoredFeatureValue(StoredFeature<T> feature, T value, Class<?> type) {
+        super();
+
         this.feature = feature;
 
         this.type = type;

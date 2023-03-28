@@ -34,6 +34,8 @@ public class InsertQuery<T> extends QueryImpl<T> implements IInsertQuery<T> {
 
         this.buildQuery();
         this.execute();
+
+        Reflect.on(this.object).call("inserted");
     }
 
     @Override

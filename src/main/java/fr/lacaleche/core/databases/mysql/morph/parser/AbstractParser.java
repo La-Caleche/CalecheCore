@@ -8,6 +8,7 @@ import fr.lacaleche.core.databases.mysql.morph.builder.builders.InsertQueryBuild
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.UpdateQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.Parser;
+import fr.lacaleche.core.utils.Logger;
 import org.joor.Reflect;
 
 import java.lang.annotation.Annotation;
@@ -15,6 +16,7 @@ import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public abstract class AbstractParser<T> implements Parser<T> {
@@ -118,6 +120,17 @@ public abstract class AbstractParser<T> implements Parser<T> {
 
     @Override
     public void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder) {}
+
+    @Override
+    public void setValue(Reflect reflect, String name, Object value) {
+        Map<String, Object> cachedValues = reflect.get("cachedValues");
+
+        if (cachedValues != null) {
+            cachedValues.put(name, value);
+        }
+
+        reflect.set(name, value);
+    }
 
     private Entity getEntity(Class<?> clazz) {
         Entity entity = clazz.isAnnotationPresent(Entity.class) ? clazz.getAnnotation(Entity.class) : null;

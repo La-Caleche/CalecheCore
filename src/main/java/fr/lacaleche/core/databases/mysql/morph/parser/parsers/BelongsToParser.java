@@ -53,9 +53,9 @@ public class BelongsToParser<T> extends AbstractParser<T> {
             if (this.getParent() != null) {
                 if(f.getType() == this.getParent().getClass()) {
                     if (f.getType().isAssignableFrom(SqlModel.class) && this.getParent() instanceof SqlModel parentModel) {
-                        if (parentModel.getId() == id) reflect.set(f.getName(), this.getParent());
+                        if (parentModel.getId() == id) this.setValue(reflect, f.getName(), this.getParent());
                     } else {
-                        reflect.set(f.getName(), this.getParent());
+                        this.setValue(reflect, f.getName(), this.getParent());
                     }
                     continue;
                 }
@@ -65,7 +65,7 @@ public class BelongsToParser<T> extends AbstractParser<T> {
             SqlModel ref = new ModelFilter<SqlModel>().find((Class<SqlModel>) f.getType(), c -> c.getId() == id, (queryBuilder) -> queryBuilder.where(new Where(finalIdColumnName, id)), t);
             if (ref == null) continue;
 
-            reflect.set(f.getName(), ref);
+            this.setValue(reflect, f.getName(), ref);
         }
     }
 
