@@ -65,7 +65,7 @@ public class ModelFilter<T extends Model> implements IModelFilter<T> {
             if (persist) {
                 objects.forEach(t -> {
                     SqlModel model = (SqlModel) t;
-                    if (!this.checkCache(clazz, (tmp) -> ((SqlModel) tmp).getId() == model.getId())) model.insert();
+                    if (!this.checkCache(clazz, (tmp) -> ((SqlModel) tmp).getId() == model.getId())) model.cache();
                 });
             }
 
@@ -87,7 +87,7 @@ public class ModelFilter<T extends Model> implements IModelFilter<T> {
             object = objects.findFirst().orElse(null);
 
             if (object != null && persist) {
-                object.insert();
+                object.cache();
             }
         }
 

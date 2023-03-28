@@ -28,8 +28,8 @@ public class StoredFeatureValue<T> extends SqlModel implements IStoredFeatureVal
             throw new IllegalArgumentException("Incompatible value type for feature " + feature.name() + " : " + value.getClass().getSimpleName() + " != " + type.getSimpleName());
         this.value = value;
 
-        this.save();
-        this.insert();
+        this.insertOrSave();
+        this.cache();
     }
 
 

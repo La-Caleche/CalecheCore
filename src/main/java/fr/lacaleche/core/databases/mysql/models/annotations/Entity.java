@@ -14,4 +14,11 @@ public @interface Entity {
      * @see Class#getSimpleName()
      */
     String value() default ".";
+
+    boolean deleteLocked() default false;
+
+    boolean updateLocked() default false;
+
+    boolean logLocked() default false;
+
 }

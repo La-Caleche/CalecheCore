@@ -2,6 +2,7 @@ package fr.lacaleche.core.logs;
 
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.Property;
+import fr.lacaleche.core.utils.Logger;
 
 public class LogsImpl extends SqlModel implements ILogs {
 
@@ -15,8 +16,11 @@ public class LogsImpl extends SqlModel implements ILogs {
 
         this.source = source;
         this.data = data;
-        this.save();
-        this.insert();
+
+        Logger.info("LogsImpl", "New log created");
+
+        this.insertOrSave();
+        this.cache();
     }
 
     @Override

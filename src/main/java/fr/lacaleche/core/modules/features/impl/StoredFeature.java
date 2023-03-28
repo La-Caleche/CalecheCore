@@ -27,8 +27,8 @@ public class StoredFeature<T> extends SqlModel implements IStoredFeature<T> {
         this.name = name;
         this.host = global ? null : Core.get().getHost();
 
-        this.save();
-        this.insert();
+        this.insertOrSave();
+        this.cache();
 
         this.value = new StoredFeatureValue<>(this, defaultValue, type);
     }

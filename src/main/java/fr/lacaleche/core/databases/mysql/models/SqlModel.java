@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
+import fr.lacaleche.core.databases.mysql.models.annotations.Entity;
 import fr.lacaleche.core.databases.mysql.models.annotations.Id;
 import fr.lacaleche.core.databases.mysql.models.annotations.Property;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
@@ -24,6 +25,7 @@ import java.lang.reflect.Field;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class SqlModel implements ISqlModel {
@@ -46,7 +48,15 @@ public class SqlModel implements ISqlModel {
     }
 
     @Override
+    public void cache() {
+        Core core = Core.get();
+        core.getModelManager().insert(this);
+    }
+
+    @Override
     public void save() {
+        if (this.getEntity().updateLocked()) return ;
+
         Core core = Core.get();
 
         if (this.getUpdatedValues().isEmpty()) {
@@ -61,12 +71,23 @@ public class SqlModel implements ISqlModel {
     @Override
     public void insert() {
         Core core = Core.get();
-        core.getModelManager().insert(this);
+        core.<SqlDatabase>getDatabase().getDatastore().insert(List.of(this));
         if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelInsertedPacket(this), core.getMainRedisChannel());
     }
 
     @Override
+    public void insertOrSave() {
+        if (this.getId() == 0) {
+            this.insert();
+        } else {
+            this.save();
+        }
+    }
+
+    @Override
     public void delete() {
+        if (this.getEntity().deleteLocked()) return ;
+
         Core core = Core.get();
         core.<SqlDatabase>getDatabase().getDatastore().delete(this);
         core.getModelManager().delete(this);
@@ -75,18 +96,22 @@ public class SqlModel implements ISqlModel {
 
     @Override
     public void saved() {
-        new LogsImpl("Update %s".formatted(this.getClass().getSimpleName()), this.buildUpdatedValues(this.getUpdatedValues()).toString());
+        if (!this.getEntity().logLocked())
+            new LogsImpl("Update %s".formatted(this.getClass().getSimpleName()), this.buildUpdatedValues(this.getUpdatedValues()).toString());
+
         this.refreshCachedValues();
     }
 
     @Override
     public void inserted() {
-        new LogsImpl("Insert %s".formatted(this.getClass().getSimpleName()), this.buildInsertDestroy().toString());
+        if (!this.getEntity().logLocked())
+            new LogsImpl("Insert %s".formatted(this.getClass().getSimpleName()), this.buildInsertDestroy().toString());
     }
 
     @Override
     public void deleted() {
-        new LogsImpl("Delete %s".formatted(this.getClass().getSimpleName()), this.buildInsertDestroy().toString());
+        if (!this.getEntity().logLocked())
+            new LogsImpl("Delete %s".formatted(this.getClass().getSimpleName()), this.buildInsertDestroy().toString());
     }
 
     @Override
@@ -125,6 +150,37 @@ public class SqlModel implements ISqlModel {
     @Override
     public void refresh() {
         new RefreshModelQuery<>(this, Core.get().<SqlDatabase>getDatabase().getDatastore(), this, (sqlBuilder) -> sqlBuilder.where(new Where("id", this.getId())));
+    }
+
+    @Override
+    public Timestamp getCreatedAt() {
+        return createdAt;
+    }
+
+    @Override
+    public Timestamp getUpdatedAt() {
+        return updatedAt;
+    }
+
+    private Entity getEntity() {
+        return this.getEntity(this.getClass());
+    }
+
+    private Entity getEntity(Class<?> clazz) {
+        Entity entity = clazz.isAnnotationPresent(Entity.class) ? clazz.getAnnotation(Entity.class) : null;
+
+        if (entity == null && clazz.getSuperclass() != null) {
+            entity = this.getEntity(clazz.getSuperclass());
+        }
+
+        if (entity == null) {
+            for (Class<?> i : clazz.getInterfaces()) {
+                entity = this.getEntity(i);
+                if (entity != null) break;
+            }
+        }
+
+        return entity;
     }
 
     private Map<String, IPair<Object, Object>> getUpdatedValues() {
