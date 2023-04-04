@@ -12,6 +12,7 @@ import fr.lacaleche.core.databases.mysql.morph.builder.sql.Update;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
+import fr.lacaleche.core.utils.logger.Logger;
 import org.joor.Reflect;
 
 import java.lang.reflect.Field;

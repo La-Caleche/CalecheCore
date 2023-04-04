@@ -185,6 +185,16 @@ public interface Core {
     /**
      * TODO
      * */
+    boolean isDisabling();
+
+    /**
+     * TODO
+     * */
+    void setDisabling(boolean disabling);
+
+    /**
+     * TODO
+     * */
     void setPrefixFormat(String prefixFormat);
 
     static Core get() {

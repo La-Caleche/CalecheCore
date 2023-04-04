@@ -1,7 +1,6 @@
 
 package fr.lacaleche.core.events;
 
-import fr.lacaleche.core.Core;
 import fr.lacaleche.core.events.annotations.CoreEventHandler;
 import fr.lacaleche.core.events.interfaces.CoreListener;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
@@ -13,7 +12,7 @@ import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 import fr.lacaleche.core.utils.redis.packet.annotations.Packet;
 import fr.lacaleche.core.utils.redis.packet.events.PacketReadEvent;
 import fr.lacaleche.core.utils.redis.reader.PacketReader;
-import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.logger.Logger;
 
 import java.lang.reflect.Method;
 import java.util.*;
@@ -75,7 +74,7 @@ public class GlobalListenerManager implements IListenerManager {
 
     @Override
     public void callEvent(CoreEvent event) {
-        Logger.customDebugWCheck("Event called %s (%s)".formatted(event.getClass().getSimpleName(), CalecheDebug.getFrom()));
+        Logger.customDebugWCheck("Event called %s (%s)", event.getClass().getSimpleName(), CalecheDebug.getFrom());
 
         Map<Method, CoreListener> methods = loadMethods(event);
         boolean packet = event instanceof PacketReadEvent;

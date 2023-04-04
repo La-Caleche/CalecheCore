@@ -1,6 +1,7 @@
 package fr.lacaleche.core.modules.interfaces;
 
 import fr.lacaleche.core.utils.CalecheDebug;
+import fr.lacaleche.core.utils.commons.pairs.IPair;
 
 import java.util.List;
 import java.util.Map;
@@ -87,6 +88,15 @@ public interface IModuleHandler {
      * @return an map of all enabled modules linked to their module name
      * */
     Map<Class<? extends IModule>, IModule> getModules();
+
+    /**
+     * Return all modules stored and enabled with their index
+     *
+     * @since 1.0.0
+     *
+     * @return an map of all enabled modules linked to their module name
+     * */
+    Map<Integer, IPair<Class<? extends IModule>, IModule>> getModulesWithIndex();
 
     /**
      * Return specific module search by class

@@ -1,11 +1,10 @@
 package fr.lacaleche.core.databases.mysql.morph.builder.builders;
 
 import fr.lacaleche.core.databases.mysql.morph.builder.SqlQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.Insert;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Update;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
-import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.logger.Logger;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;

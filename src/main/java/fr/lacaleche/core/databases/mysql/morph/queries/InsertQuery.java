@@ -1,24 +1,15 @@
 package fr.lacaleche.core.databases.mysql.morph.queries;
 
-import fr.lacaleche.core.databases.generic.interfaces.Model;
-import fr.lacaleche.core.databases.mysql.models.SqlModel;
-import fr.lacaleche.core.databases.mysql.models.annotations.Property;
-import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
 import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.InsertQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.Insert;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.IInsertQuery;
-import fr.lacaleche.core.databases.mysql.morph.parser.parsers.BelongsToParser;
-import fr.lacaleche.core.databases.mysql.morph.parser.parsers.PropertiesParser;
-import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import org.joor.Reflect;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Locale;
 
 public class InsertQuery<T> extends QueryImpl<T> implements IInsertQuery<T> {
 

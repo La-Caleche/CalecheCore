@@ -1,11 +1,8 @@
 package fr.lacaleche.core.utils.redis;
 
-import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.redis.packet.PacketImpl;
-import fr.lacaleche.core.utils.redis.packet.events.PacketWriteEvent;
 import redis.clients.jedis.Jedis;
-
-import java.util.logging.Level;
 
 public class Publisher {
 

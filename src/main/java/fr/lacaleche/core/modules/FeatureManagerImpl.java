@@ -8,7 +8,6 @@ import fr.lacaleche.core.modules.interfaces.IFeatureManager;
 import fr.lacaleche.core.modules.interfaces.FeaturePredicate;
 import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.modules.features.interfaces.IFeature;
-import fr.lacaleche.core.utils.Logger;
 
 import java.util.ArrayList;
 import java.util.List;

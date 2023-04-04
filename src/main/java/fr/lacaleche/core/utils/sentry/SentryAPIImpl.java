@@ -1,7 +1,7 @@
 package fr.lacaleche.core.utils.sentry;
 
 import fr.lacaleche.core.Core;
-import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.logger.Logger;
 import io.sentry.Sentry;
 import io.sentry.SentryLevel;
 

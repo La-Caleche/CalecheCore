@@ -1,13 +1,11 @@
 package fr.lacaleche.core.databases.mysql;
 
 import fr.lacaleche.core.Core;
-import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.morph.DatastoreImpl;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
-import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.Parser;
 import fr.lacaleche.core.databases.mysql.morph.parser.parsers.*;
-import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.commons.pairs.IPair;
 import fr.lacaleche.core.utils.commons.pairs.Pair;
 import fr.lacaleche.core.utils.jyaml.Config;

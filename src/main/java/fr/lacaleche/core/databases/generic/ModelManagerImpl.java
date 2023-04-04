@@ -2,13 +2,9 @@ package fr.lacaleche.core.databases.generic;
 
 import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
-import fr.lacaleche.core.databases.mysql.models.SqlModel;
-import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.Token;
 
-import javax.xml.datatype.Duration;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 
 public class ModelManagerImpl implements ModelManager {
 

@@ -1,6 +1,9 @@
 package fr.lacaleche.core.utils;
 
+import fr.lacaleche.core.utils.logger.Logger;
+
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Date;
 
 public class CalecheDebug {
@@ -16,13 +19,18 @@ public class CalecheDebug {
     }
 
     public static void printStack() {
+        Logger.customDebug("Stack called at %s", new SimpleDateFormat().format(new Date()));
+        Arrays.stream(CalecheDebug.getStack()).forEach(System.out::println);
+    }
+
+    public static String[] getStack() {
         StackTraceElement[] elems = Thread.currentThread().getStackTrace();
-        System.out.printf("Stack called at %s%n", new SimpleDateFormat().format(new Date()));
+        String[] stack = new String[elems.length - 2];
         for (int i = 2; i < elems.length - 1; i++) {
             StackTraceElement elem = elems[i];
-            System.out.printf("\t\t%s:%s:%d%n", shortPackage((elem.getClassName())), elem.getMethodName(), elem.getLineNumber());
+            stack[i - 2] = "%s:%s:%d".formatted(shortPackage((elem.getClassName())), elem.getMethodName(), elem.getLineNumber());
         }
-
+        return stack;
     }
 
     public static String shortPackage(String value) {

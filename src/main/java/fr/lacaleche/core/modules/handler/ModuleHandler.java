@@ -4,7 +4,10 @@ import fr.lacaleche.core.Core;
 import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.modules.interfaces.IModuleHandler;
 import fr.lacaleche.core.utils.CalecheDebug;
-import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.commons.pairs.IPair;
+import fr.lacaleche.core.utils.commons.pairs.Pair;
+import fr.lacaleche.core.utils.logger.Logger;
+import fr.lacaleche.core.utils.logger.Source;
 
 import java.util.*;
 import java.util.stream.Stream;
@@ -19,7 +22,9 @@ import java.util.stream.Stream;
  * */
 public class ModuleHandler implements IModuleHandler {
 
-    private Map<Class<? extends IModule>, IModule> modules = new HashMap<>();
+    private Map<Integer, IPair<Class<? extends IModule>, IModule>> modules = new HashMap<>();
+    private int index = 0;
+
 
     public ModuleHandler() {
         Core.get().getCentralModuleManager().getHandlersList().add(this);
@@ -36,18 +41,18 @@ public class ModuleHandler implements IModuleHandler {
 
         String name = module.getClass().getSimpleName().replace("Module", "");
 
-        if (Core.get().getCentralModuleManager().moduleEnabled(module.getClass()) || modules.containsKey(module.getClass())) {
-            Logger.warn("Module %s is already enabled".formatted(name));
+        if (Core.get().getCentralModuleManager().moduleEnabled(module.getClass()) || modules.values().stream().anyMatch(m -> m.getLeft() == module.getClass())) {
+            Logger.warn("Module %s is already enabled", name);
             return;
         }
 
-        modules.put(module.getClass(), module);
+        modules.put(index, new Pair<>(module.getClass(), module));
     
         StackTraceElement[] elems = Thread.currentThread().getStackTrace();
         String source = elems[4].getClassName();
         source = source.startsWith("fr.lacaleche.core") ? elems[5].getClassName().split("\\.")[2] : source.split("\\.")[2];
         
-        Logger.customDebug(source, "Enabling module : " + name);
+        Logger.customDebug(Source.at(source), "Enabling module : " + name);
         module.onEnable();
         module.registerSql();
         module.registerPackets();
@@ -55,21 +60,24 @@ public class ModuleHandler implements IModuleHandler {
         module.registerListeners();
         module.registerCommands();
         module.registerRecipes();
+        module.registerPlaceholders();
 
         module.setEnabled(true);
+        index++;
     }
 
     @Override
     public void disableModule(IModule module) {
-        if (!module.isEnabled()) return;
+        if (!module.isEnabled() || module.disableLocked()) return;
 
         String name = module.getClass().getSimpleName().replace("Module", "");
-        modules.remove(module.getClass());
+        modules.values().removeIf(m -> m.getLeft() == module.getClass());
 
         Logger.customDebug("Disabling module : " + name);
         module.onDisable();
 
         module.setEnabled(false);
+        index--;
     }
 
     @Override
@@ -96,13 +104,18 @@ public class ModuleHandler implements IModuleHandler {
     
     @Override
     public void disableAllModules() {
-        List<IModule> modulesToDisable = new ArrayList<>(modules.values());
+        List<IModule> modulesToDisable = new ArrayList<>(this.modules.entrySet().stream().sorted(Map.Entry.comparingByKey(Comparator.reverseOrder())).map(Map.Entry::getValue).map(IPair::getRight).toList());
         modulesToDisable.forEach(this::disableModule);
     }
 
     @Override
-    public Map<Class<? extends IModule>, IModule> getModules() {
+    public Map<Integer, IPair<Class<? extends IModule>, IModule>> getModulesWithIndex() {
         return modules;
+    }
+
+    @Override
+    public Map<Class<? extends IModule>, IModule> getModules() {
+        return modules.values().stream().collect(HashMap::new, (m, v) -> m.put(v.getLeft(), v.getRight()), HashMap::putAll);
     }
 
     @Override

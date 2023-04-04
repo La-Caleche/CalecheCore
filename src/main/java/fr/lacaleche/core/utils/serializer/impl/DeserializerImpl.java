@@ -2,8 +2,7 @@ package fr.lacaleche.core.utils.serializer.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeType;
-import fr.lacaleche.core.utils.Logger;
-import fr.lacaleche.core.utils.serializer.interfaces.DeserializerParser;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.serializer.interfaces.IDeserializer;
 import fr.lacaleche.core.utils.serializer.parser.deserializer.JsonDeserializerParser;
 import fr.lacaleche.core.utils.serializer.parser.deserializer.ObjectDeserializerParser;
@@ -11,10 +10,8 @@ import org.joor.Reflect;
 import org.joor.ReflectException;
 import org.objenesis.Objenesis;
 import org.objenesis.ObjenesisStd;
-import org.objenesis.instantiator.ObjectInstantiator;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.InaccessibleObjectException;
 import java.util.Map;
 
 public class DeserializerImpl<T> implements IDeserializer<T> {
@@ -40,7 +37,7 @@ public class DeserializerImpl<T> implements IDeserializer<T> {
 
     @Override
     public T deserialize() {
-        Logger.info("Deserialize: " + this.clazz.getName());
+        Logger.info("Deserialize: %s", this.clazz.getName());
         Objenesis objenesis = new ObjenesisStd();
         Class<T> clazz = (Class<T>) this.objectDeserializerParser.getClazzFrom(this.clazz);
         T t = objenesis.newInstance(clazz);

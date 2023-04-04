@@ -73,6 +73,13 @@ public interface IModule {
     void registerRecipes();
 
     /**
+     * Function called to register all adventure placeholders used by the module
+     *
+     * @since 1.0.0
+     * */
+    void registerPlaceholders();
+
+    /**
      * TODO
      * */
     void setFeatureManager(IFeatureManager featureManager);
@@ -86,6 +93,11 @@ public interface IModule {
      * TODO
      * */
     boolean featuresLocked();
+
+    /**
+     * TODO
+     * */
+    boolean disableLocked();
 
     /**
      * TODO

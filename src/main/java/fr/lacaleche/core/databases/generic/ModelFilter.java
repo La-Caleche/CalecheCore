@@ -8,7 +8,6 @@ import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ICountQuery;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
-import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.promises.Default;
 
 import java.util.Collection;

@@ -1,11 +1,8 @@
 package fr.lacaleche.core.databases.mysql.morph.parser.parsers;
 
-import fr.lacaleche.core.databases.generic.interfaces.Model;
-import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.Id;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
-import fr.lacaleche.core.utils.Logger;
 import org.joor.Reflect;
 
 import java.lang.reflect.Field;

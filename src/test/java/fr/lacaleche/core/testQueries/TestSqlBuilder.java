@@ -6,13 +6,12 @@ import fr.lacaleche.core.databases.mysql.SqlDatabaseImpl;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.*;
 import fr.lacaleche.core.databases.mysql.morph.queries.SimpleQuery;
-import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.logger.Logger;
 
 import java.io.IOException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
-import java.util.UUID;
 
 public class TestSqlBuilder {
 

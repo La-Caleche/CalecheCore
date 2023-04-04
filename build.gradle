@@ -1,53 +1,28 @@
-def jedisVersion = '3.2.0'
-def sentryVersion = '3.2.0'
-def sqlVersion = '8.0.30'
-
-def commonLangVersion = '3.12.0'
-def commonCollectionVersion = '4.4'
-def commonTextVersion = '1.9'
-
-def objenesisVersion = '3.2'
-
-def log4jVersion = '2.17.2'
-
-def guavaVersion = '31.1-jre'
-
-def snakeyamlVersion = '1.33'
-def joorVersion = '0.9.14'
-
-def reflectionsVersion = '0.10.2'
-
-def jacksonVersion = '2.13.3'
-
 dependencies {
-    implementation group: 'redis.clients', name: 'jedis', version: jedisVersion
-    implementation group: 'io.sentry', name: 'sentry', version: sentryVersion
+    implementation rootProject.lcDependencies.redisClient
+    implementation rootProject.lcDependencies.sentry
 
-    implementation group: 'mysql', name: 'mysql-connector-java', version: sqlVersion
-    implementation group: 'com.github.vertical-blank', name: 'sql-formatter', version: '2.0.3'
+    implementation rootProject.lcDependencies.sql
+    implementation rootProject.lcDependencies.sqlFormatter
 
-    implementation group: 'org.objenesis', name: 'objenesis', version: objenesisVersion
+    implementation rootProject.lcDependencies.objenesis
 
-    implementation group: 'org.apache.commons', name: 'commons-lang3', version: commonLangVersion
-    implementation group: 'org.apache.commons', name: 'commons-text', version: commonTextVersion
-    implementation group: 'org.apache.commons', name: 'commons-collections4', version: commonCollectionVersion
+    implementation rootProject.lcDependencies.commonLang
+    implementation rootProject.lcDependencies.commonText
+    implementation rootProject.lcDependencies.commonCollection
 
-    implementation group: 'org.apache.logging.log4j', name: 'log4j-core', version: log4jVersion
+    implementation rootProject.lcDependencies.log4jCore
 
-    implementation group: 'com.google.guava', name: 'guava', version: guavaVersion
+    implementation rootProject.lcDependencies.guava
 
-    implementation group: 'org.yaml', name: 'snakeyaml', version: snakeyamlVersion
-    implementation group: 'org.jooq', name: 'joor', version: joorVersion
+    implementation rootProject.lcDependencies.snakeyaml
+    implementation rootProject.lcDependencies.joor
 
-    implementation group: 'org.reflections', name: 'reflections', version: reflectionsVersion
+    implementation rootProject.lcDependencies.reflections
 
-    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: jacksonVersion
-    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-core', version: jacksonVersion
+    implementation rootProject.lcDependencies.jacksonDatabind
+    implementation rootProject.lcDependencies.jacksonCore
 
-    testImplementation group: 'org.jooq', name: 'joor', version: joorVersion
-    testImplementation group: 'org.reflections', name: 'reflections', version: reflectionsVersion
+    testImplementation rootProject.lcDependencies.joor
+    testImplementation rootProject.lcDependencies.reflections
 }
-
-compileJava.options.encoding = 'UTF-8'
-compileTestJava.options.encoding = 'UTF-8'
-javadoc.options.encoding = 'UTF-8'

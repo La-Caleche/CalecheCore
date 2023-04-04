@@ -15,15 +15,13 @@ import fr.lacaleche.core.databases.mysql.models.packets.ModelSavedPacket;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.queries.RefreshModelQuery;
 import fr.lacaleche.core.logs.LogsImpl;
-import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.commons.pairs.IPair;
 import fr.lacaleche.core.utils.commons.pairs.Pair;
 import org.joor.Reflect;
 
-import java.lang.reflect.Field;
 import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

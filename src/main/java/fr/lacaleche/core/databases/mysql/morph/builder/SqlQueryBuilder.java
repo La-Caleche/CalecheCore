@@ -4,8 +4,9 @@ import com.github.vertical_blank.sqlformatter.SqlFormatter;
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.QueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
-import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.colors.AsciiColors;
+import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import org.apache.commons.text.WordUtils;
 
@@ -108,7 +109,7 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
         if (Core.get().inDev()) {
             String from = WordUtils.capitalizeFully(this.getTable().replace("_", " ")).replace(" ", "");
             String query = this.debugBuilder.toString();
-            Arrays.stream(query.split("\n")).forEach(line -> Logger.customDebug(from, "%s%s%s".formatted(AsciiColors.CYAN, line, AsciiColors.RESET)));
+            Arrays.stream(query.split("\n")).forEach(line -> Logger.customDebug(Source.at(from), "%s%s%s", AsciiColors.CYAN, line, AsciiColors.RESET));
         }
 
         return null;

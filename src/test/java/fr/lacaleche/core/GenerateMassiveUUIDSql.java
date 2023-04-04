@@ -2,7 +2,7 @@ package fr.lacaleche.core;
 
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.SqlDatabaseImpl;
-import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.logger.Logger;
 
 import java.io.IOException;
 import java.sql.PreparedStatement;
@@ -36,7 +36,7 @@ public class GenerateMassiveUUIDSql {
 
             try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
                 if (generatedKeys.next()) {
-                    Logger.info("Inserted id: %d with uuid %s".formatted(generatedKeys.getInt(1), uuid.toString()));
+                    Logger.info("Inserted id: %d with uuid %s", generatedKeys.getInt(1), uuid.toString());
                 } else {
                     throw new SQLException("Insert failed, no ID obtained.");
                 }

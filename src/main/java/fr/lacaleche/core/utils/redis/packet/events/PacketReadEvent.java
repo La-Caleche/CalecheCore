@@ -1,7 +1,6 @@
 package fr.lacaleche.core.utils.redis.packet.events;
 
 import fr.lacaleche.core.events.CoreEvent;
-import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 import fr.lacaleche.core.utils.redis.packet.interfaces.IPacketData;
 

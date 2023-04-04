@@ -34,6 +34,7 @@ public class CoreImpl implements Core {
     private final SentryAPI sentryAPI;
     private Database database;
     private boolean debugEnabled = false;
+    private boolean disabling = false;
 
     private IListenerManager listenerManager;
     private ITransactionManager transactionManager;
@@ -222,6 +223,16 @@ public class CoreImpl implements Core {
     @Override
     public void setPrefixFormat(String prefixFormat) {
         this.prefixFormat = prefixFormat;
+    }
+
+    @Override
+    public boolean isDisabling() {
+        return disabling;
+    }
+
+    @Override
+    public void setDisabling(boolean disabling) {
+        this.disabling = disabling;
     }
 
     public static Core getCore() {

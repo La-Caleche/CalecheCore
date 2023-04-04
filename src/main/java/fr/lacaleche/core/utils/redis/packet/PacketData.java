@@ -1,6 +1,5 @@
 package fr.lacaleche.core.utils.redis.packet;
 
-import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.redis.packet.interfaces.IPacketData;
 
 import java.util.Arrays;

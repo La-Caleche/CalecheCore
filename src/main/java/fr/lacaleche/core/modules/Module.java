@@ -83,6 +83,12 @@ public class Module implements IModule {
      * {@inheritDoc}
      * */
     @Override
+    public void registerPlaceholders() {}
+
+    /**
+     * {@inheritDoc}
+     * */
+    @Override
     public void setFeatureManager(IFeatureManager featureManager) {
         this.featureManager = featureManager;
     }
@@ -104,6 +110,16 @@ public class Module implements IModule {
     public boolean featuresLocked() {
         AModule annotation = this.getClass().getAnnotation(AModule.class);
         if (annotation != null) return annotation.featuresLocked();
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     * */
+    @Override
+    public boolean disableLocked() {
+        AModule annotation = this.getClass().getAnnotation(AModule.class);
+        if (annotation != null) return annotation.disableLocked();
         return false;
     }
 

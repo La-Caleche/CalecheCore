@@ -2,13 +2,10 @@ package fr.lacaleche.core.modules.features.impl;
 
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
-import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
 import fr.lacaleche.core.databases.mysql.models.annotations.HasOne;
 import fr.lacaleche.core.databases.mysql.models.annotations.Property;
 import fr.lacaleche.core.modules.features.interfaces.IFeatureValue;
 import fr.lacaleche.core.modules.features.interfaces.IStoredFeature;
-import fr.lacaleche.core.modules.features.interfaces.IStoredFeatureValue;
-import fr.lacaleche.core.utils.Logger;
 
 public class StoredFeature<T> extends SqlModel implements IStoredFeature<T> {
 

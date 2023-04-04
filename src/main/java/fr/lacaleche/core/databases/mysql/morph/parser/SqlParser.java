@@ -1,28 +1,23 @@
 package fr.lacaleche.core.databases.mysql.morph.parser;
 
 import fr.lacaleche.core.Core;
-import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
-import fr.lacaleche.core.databases.mysql.models.SqlModel;
-import fr.lacaleche.core.databases.mysql.models.annotations.*;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.InsertQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.UpdateQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.ObjectParser;
 import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.Parser;
-import fr.lacaleche.core.utils.Logger;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.commons.pairs.IPair;
 import org.joor.Reflect;
 import org.objenesis.Objenesis;
 import org.objenesis.ObjenesisStd;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
 
@@ -41,7 +36,7 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
             try {
                 return clazz.getConstructor(Query.class, Object.class).newInstance(this.getQuery(), this.getParent());
             } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
-                Logger.warn("Unable to instantiate parser %s".formatted(clazz.getName()));
+                Logger.warn("Unable to instantiate parser %s", clazz.getName());
                 return null;
             }
         }).toList();
@@ -69,7 +64,7 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
             try {
                 parser.apply(rs, t);
             } catch (SQLException | InvocationTargetException | NoSuchMethodException | IllegalAccessException e) {
-                Logger.warn("Unable to apply parser %s".formatted(parser.getClass().getName()));
+                Logger.warn("Unable to apply parser %s", parser.getClass().getName());
             }
         });
 

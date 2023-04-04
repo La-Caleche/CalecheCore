@@ -1,16 +1,12 @@
 package fr.lacaleche.core.utils.redis;
 
 import fr.lacaleche.core.Core;
-import fr.lacaleche.core.utils.Logger;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.packet.PacketManager;
 import fr.lacaleche.core.utils.redis.packet.PacketManagerImpl;
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
 import redis.clients.jedis.JedisPoolConfig;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class JedisFactory {
 
