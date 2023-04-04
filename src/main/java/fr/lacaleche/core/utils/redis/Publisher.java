@@ -13,16 +13,8 @@ public class Publisher {
     }
 
     public void publish(String packet, String channel) {
-        try {
-            Jedis jedis = null;
-            try {
-                jedis = jedisFactory.getPool().getResource();
-                jedis.publish(channel, packet);
-            } finally {
-                if (jedis != null) {
-                    jedis.close();
-                }
-            }
+        try (Jedis jedis = jedisFactory.getPool().getResource()) {
+            jedis.publish(channel, packet);
         } catch (Exception e) {
             Logger.catchThrowable("Failed to publish ", e);
         }

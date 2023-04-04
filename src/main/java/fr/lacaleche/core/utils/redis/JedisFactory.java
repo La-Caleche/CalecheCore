@@ -61,9 +61,9 @@ public class JedisFactory {
             this.jedisPool = new JedisPool(config, host, port, timeout, password);
         }
     }
-    
+
     public void close() {
-        this.getPacketManager().getSubscriber().unsubscribe();
         this.getPool().getResource().close();
+        this.getPool().close();
     }
 }

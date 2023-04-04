@@ -15,6 +15,8 @@ public class Subscriber extends JedisPubSub {
 
     @Override
     public void onMessage(String channel, String message) {
+        if (Core.get().isDisabling()) return;
+
         Logger.customDebugWCheck("Received message on channel %s : %s", channel, message);
         PacketData data = new PacketData(message);
         try {
