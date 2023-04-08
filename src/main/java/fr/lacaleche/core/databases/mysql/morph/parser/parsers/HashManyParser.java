@@ -47,7 +47,7 @@ public class HashManyParser<T> extends AbstractParser<T> {
             }
 
             if (hasMany.table().isEmpty()) {
-                Stream<SqlModel> models = new ModelFilter<SqlModel>().list((Class<SqlModel>) hasMany.clazz(), null, (queryBuilder) -> queryBuilder.where(new Where(hasMany.field(), tId)), t);
+                Stream<SqlModel> models = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasMany.clazz()).parent(t).sql(sql -> sql.where(new Where(hasMany.field(), tId))).getAll();
                 List<SqlModel> refs = models.toList();
 
                 this.setValue(reflect, f.getName(), refs);
@@ -74,7 +74,7 @@ public class HashManyParser<T> extends AbstractParser<T> {
 
             this.checkBelongs(hasMany, ids);
 
-            Stream<SqlModel> models = new ModelFilter<SqlModel>().list((Class<SqlModel>) hasMany.clazz(), null, (queryBuilder) -> queryBuilder.whereIn(new WhereIn(finalIdColumnName, ids)), t);
+            Stream<SqlModel> models = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasMany.clazz()).parent(t).sql(sql -> sql.whereIn(new WhereIn(finalIdColumnName, ids))).getAll();
             List<SqlModel> refs = models.toList();
 
             this.setValue(reflect, f.getName(), refs);
@@ -87,7 +87,7 @@ public class HashManyParser<T> extends AbstractParser<T> {
             Logger.info("BelongsTo not empty for " + hasManyClazz.getName());
             for (Field bField : this.getAnnotatedFields(hasManyClazz, BelongsTo.class)) {
                 BelongsTo belongsTo = bField.getAnnotation(BelongsTo.class);
-                new ModelFilter<SqlModel>().list((Class<SqlModel>) bField.getType(), null, (queryBuilder) -> queryBuilder.whereIn(new WhereIn(belongsTo.column(), ids)));
+                new ModelFilter<SqlModel>().model((Class<SqlModel>) bField.getType()).sql(sql -> sql.whereIn(new WhereIn(belongsTo.column(), ids))).getAll();
             }
         }
     }

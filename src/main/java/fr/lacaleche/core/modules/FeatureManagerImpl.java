@@ -24,7 +24,7 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
 
     /**
      * {@inheritDoc}
-     * */
+     */
     @Override
     public <T> void registerFeature(IFeature<T> feature) {
         if (feature == null || registered(feature.name())) return;
@@ -34,7 +34,7 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
 
     /**
      * {@inheritDoc}
-     * */
+     */
     @Override
     public <T> void unregisterFeature(IFeature<T> feature) {
         if (feature == null || !registered(feature.name())) return;
@@ -44,7 +44,7 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
 
     /**
      * {@inheritDoc}
-     * */
+     */
     @Override
     public void unregisterFeature(String featureName) {
         this.unregisterFeature(this.getFeatureByName(featureName));
@@ -52,7 +52,7 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
 
     /**
      * {@inheritDoc}
-     * */
+     */
     @Override
     public <T> IFeature<T> getFeatureByName(String name) {
         return (IFeature<T>) features.stream()
@@ -63,7 +63,7 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
 
     /**
      * {@inheritDoc}
-     * */
+     */
     @Override
     public boolean registered(String featureName) {
         return this.features.stream().filter(feature -> feature.toString().equalsIgnoreCase(featureName)).findFirst().orElse(null) != null;
@@ -71,7 +71,7 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
 
     /**
      * {@inheritDoc}
-     * */
+     */
     @Override
     public List<IFeature<?>> getFeatures() {
         return this.features;
@@ -79,7 +79,7 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
 
     /**
      * {@inheritDoc}
-     * */
+     */
     @Override
     public <T> void cancelConditionnaly(Object event, IFeature<T> feature, String message, FeaturePredicate<T> predicate) {
         if (predicate.test(feature, feature.value().getValue())) {
@@ -89,7 +89,7 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
 
     /**
      * {@inheritDoc}
-     * */
+     */
     @Override
     public <T> void cancelConditionnaly(Object event, IFeature<T> feature, FeaturePredicate<T> predicate) {
         this.cancelConditionnaly(event, feature, "{{feature}} is {{state}}", predicate);
@@ -97,7 +97,7 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
 
     /**
      * {@inheritDoc}
-     * */
+     */
     @Override
     public <T> void cancelConditionnaly(Object event, String feature, String message, FeaturePredicate<T> predicate) {
         this.cancelConditionnaly(event, this.getFeatureByName(feature), message, predicate);
@@ -105,7 +105,7 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
 
     /**
      * {@inheritDoc}
-     * */
+     */
     @Override
     public <T> void cancelConditionnaly(Object event, String feature, FeaturePredicate<T> predicate) {
         this.cancelConditionnaly(event, this.getFeatureByName(feature), "{{feature}} is {{state}}", predicate);
@@ -113,7 +113,7 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
 
     /**
      * {@inheritDoc}
-     * */
+     */
     @Override
     public <T> void cancelEvent(Object event, String feature, String message) {
         this.cancelEvent(event, this.getFeatureByName(feature), message);
@@ -121,23 +121,22 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
 
     /**
      * {@inheritDoc}
-     * */
+     */
     @Override
     public abstract <T> void cancelEvent(Object event, IFeature<T> feature, String message);
 
     /**
      * {@inheritDoc}
-     * */
+     */
     @Override
     public <T> IFeature<T> searchFeature(String featureName, Object defaultValue, Class<?> type, boolean global) {
-        IFeature<T> feature = new ModelFilter<StoredFeature>().findOrDefault(StoredFeature.class,
-                (sf) -> sf.name().equals(featureName),
-                (queryBuilder) -> {
-                    queryBuilder.where(new Where("name", featureName));
-                    if (!global) queryBuilder.where(new Where("host", Core.get().getHost()));
-                },
-                () -> new StoredFeature<>(featureName, defaultValue, type, global)
-        );
+        IFeature<T> feature = new ModelFilter<StoredFeature>().model(StoredFeature.class)
+                .cache(storedFeature -> storedFeature.name().equals(featureName))
+                .sql(sql -> {
+                    sql.where(new Where("name", featureName));
+                    if (!global) sql.where(new Where("host", Core.get().getHost()));
+                })
+                .def(() -> new StoredFeature<>(featureName, defaultValue, type, global)).getOne();
         feature.setType(type);
         return feature;
     }

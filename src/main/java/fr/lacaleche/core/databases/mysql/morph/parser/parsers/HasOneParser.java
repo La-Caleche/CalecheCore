@@ -38,8 +38,7 @@ public class HasOneParser<T> extends AbstractParser<T> {
             Class<?> clazz = f.getType();
 
             if (hasOne.table().isEmpty()) {
-                Stream<SqlModel> models = new ModelFilter<SqlModel>().list((Class<SqlModel>) hasOne.clazz(), null, (queryBuilder) -> queryBuilder.where(new Where(hasOne.field(), tId)), t);
-                SqlModel ref = models.findFirst().orElse(null);
+                SqlModel ref = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasOne.clazz()).parent(t).sql((sql) -> sql.where(new Where(hasOne.field(), tId))).getOne();
 
                 this.setValue(reflect, f.getName(), ref);
                 continue;
@@ -60,8 +59,7 @@ public class HasOneParser<T> extends AbstractParser<T> {
 
             if (id == -1) continue;
 
-            Stream<SqlModel> models = new ModelFilter<SqlModel>().list((Class<SqlModel>) hasOne.clazz(), null, (queryBuilder) -> queryBuilder.whereIn(new WhereIn(finalIdColumnName, id)), t);
-            SqlModel ref = models.findFirst().orElse(null);
+            SqlModel ref = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasOne.clazz()).parent(t).sql((sql) -> sql.where(new Where(finalIdColumnName, id))).getOne();
 
             this.setValue(reflect, f.getName(), ref);
         }

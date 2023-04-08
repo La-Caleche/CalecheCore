@@ -63,7 +63,7 @@ public class BelongsToParser<T> extends AbstractParser<T> {
             }
 
             String finalIdColumnName = idColumnName;
-            SqlModel ref = new ModelFilter<SqlModel>().find((Class<SqlModel>) f.getType(), c -> c.getId() == id, (queryBuilder) -> queryBuilder.where(new Where(finalIdColumnName, id)), t);
+            SqlModel ref = new ModelFilter<SqlModel>().model((Class<SqlModel>) f.getType()).cache(model -> model.getId() == id).sql(sql -> sql.where(new Where(finalIdColumnName, id))).parent(t).getOne();
             if (ref == null) continue;
 
             this.setValue(reflect, f.getName(), ref);

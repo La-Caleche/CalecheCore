@@ -1,244 +1,98 @@
 package fr.lacaleche.core.databases.generic;
 
 import fr.lacaleche.core.Core;
-import fr.lacaleche.core.databases.generic.interfaces.IModelFilter;
+import fr.lacaleche.core.databases.generic.interfaces.IModelFilterBuilder;
 import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
-import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
-import fr.lacaleche.core.databases.mysql.morph.interfaces.ICountQuery;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.promises.Default;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class ModelFilter<T extends Model> implements IModelFilter<T> {
+public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
 
-    // Cache
+    private Class<T> model;
+    private Predicate<T> cache;
+    private SqlPredicate<T> sql;
+    private Default<T> def;
+    private Object parent;
 
     @Override
-    public Stream<T> getFromCache(Class<T> clazz, Predicate<T> predicate) {
-        Collection<T> cachedModel = Core.get().getModelManager().get(clazz);
-        Stream<T> objects = cachedModel.stream();
-        if (predicate != null) objects = objects.filter(predicate);
-        return objects;
+    public IModelFilterBuilder<T> model(Class<T> clazz) {
+        this.model = clazz;
+        return this;
     }
 
     @Override
-    public boolean checkCache(Class<T> clazz, Predicate<T> predicate) {
-        return this.getFromCache(clazz, predicate).findAny().isPresent();
+    public IModelFilterBuilder<T> cache(Predicate<T> predicate) {
+        this.cache = predicate;
+        return this;
     }
 
     @Override
-    public Stream<T> refreshOrGetCache(Class<T> clazz) {
+    public IModelFilterBuilder<T> sql(SqlPredicate<T> sqlPredicate) {
+        this.sql = sqlPredicate;
+        return this;
+    }
+
+    @Override
+    public IModelFilterBuilder<T> def(Default<T> tDefault) {
+        this.def = tDefault;
+        return this;
+    }
+
+    @Override
+    public IModelFilterBuilder<T> parent(Object parent) {
+        this.parent = parent;
+        return this;
+    }
+
+    @Override
+    public Stream<T> getAll() {
         Core core = Core.get();
-        ICountQuery<T> query = core.<SqlDatabase>getDatabase().getDatastore().count(clazz);
-        Stream<T> objects = this.getFromCache(clazz, null);
 
-        if (query.count() > objects.count()) {
-            return Stream.empty();
-        }
-
-        objects.close();
-
-        return this.getFromCache(clazz, null);
-    }
-
-    // Sql
-
-    @Override
-    public Stream<T> list(Class<T> clazz, Predicate<T> predicate, SqlPredicate<T> sqlPredicate, boolean persist, Object parent) {
-        Core core = Core.get();
-        List<T> objects = persist ? this.refreshOrGetCache(clazz).collect(Collectors.toList()) : Collections.emptyList();
-
-        if (core.getDatabase() instanceof SqlDatabase && (!persist || objects.isEmpty())) {
-            ISelectQuery<T> query = core.<SqlDatabase>getDatabase().getDatastore().find(clazz, parent, sqlPredicate);
-            if (predicate != null) objects = query.stream().filter(predicate).collect(Collectors.toList());
-            else objects = query.stream().collect(Collectors.toList());
-
-            if (persist) {
-                objects.forEach(t -> {
-                    SqlModel model = (SqlModel) t;
-                    if (!this.checkCache(clazz, (tmp) -> ((SqlModel) tmp).getId() == model.getId())) model.cache();
-                });
-            }
-
-            query.close();
-        }
-
-        return objects.stream();
-    }
-
-    @Override
-    public T find(Class<T> clazz, Predicate<T> predicate, SqlPredicate<T> sqlPredicate, boolean persist, Object parent) {
-        Stream<T> objects = this.getFromCache(clazz, predicate);
-        T object;
-        if (predicate != null) object = objects.filter(predicate).findFirst().orElse(null);
-        else object = objects.findFirst().orElse(null);
-
-        if (object == null) {
-            objects = this.list(clazz, predicate, sqlPredicate, false, parent);
-            object = objects.findFirst().orElse(null);
-
-            if (object != null && persist) {
-                object.cache();
+        if (cache != null) {
+            Set<T> cached = Core.get().getModelManager().get(model).stream().filter(cache).collect(Collectors.toUnmodifiableSet());
+            if (cached.size() > 0) {
+                return cached.stream();
             }
         }
 
-        if (object != null) object.cancelExpiration();
+        ISelectQuery<T> query = core.<SqlDatabase>getDatabase().getDatastore().find(model, parent, sql);
+        Stream<T> streamResult = query.stream();
+        Set<T> result = cache != null ?
+                streamResult.filter(cache).collect(Collectors.toUnmodifiableSet()) :
+                streamResult.collect(Collectors.toUnmodifiableSet());
 
-        return object;
-    }
-
-    @Override
-    public T findOrDefault(Class<T> clazz, Predicate<T> predicate, SqlPredicate<T> sqlPredicate, Default<T> def, boolean persist, Object parent) {
-        T object = this.find(clazz, predicate, sqlPredicate, persist, parent);
-
-        if (object == null) {
-            object = def.resolve();
+        if (result.size() > 0) {
+            result.forEach(Model::cache);
+            return result.stream();
         }
 
-        return object;
-    }
-
-    // Aliases
-
-    /**
-     * Find
-     * */
-
-    @Override
-    public T find(Class<T> clazz, Predicate<T> predicate) {
-        return this.find(clazz, predicate, null, true, null);
+        return Stream.empty();
     }
 
     @Override
-    public T find(Class<T> clazz, Predicate<T> predicate, Object parent) {
-        return this.find(clazz, predicate, null, true, parent);
+    public T getOne() {
+        Core core = Core.get();
+
+        Set<T> all = this.getAll().collect(Collectors.toUnmodifiableSet());
+        if (all.size() > 0) {
+            return all.iterator().next();
+        }
+
+        if (def != null) return def.resolve();
+        return null;
     }
 
     @Override
-    public T find(Class<T> clazz, Predicate<T> predicate, boolean persist) {
-        return this.find(clazz, predicate, null, persist, null);
+    public Stream<T> getN(int n) {
+        return this.getAll().limit(n);
     }
-
-    @Override
-    public T find(Class<T> clazz, Predicate<T> predicate, boolean persist, Object parent) {
-        return this.find(clazz, predicate, null, persist, parent);
-    }
-
-    @Override
-    public T find(Class<T> clazz, Predicate<T> predicate, SqlPredicate<T> sqlPredicate) {
-        return this.find(clazz, predicate, sqlPredicate, true, null);
-    }
-
-    @Override
-    public T find(Class<T> clazz, Predicate<T> predicate, SqlPredicate<T> sqlPredicate, Object parent) {
-        return this.find(clazz, predicate, sqlPredicate, true, parent);
-    }
-
-    @Override
-    public T find(Class<T> clazz, Predicate<T> predicate, SqlPredicate<T> sqlPredicate, boolean persist) {
-        return this.find(clazz, predicate, sqlPredicate, persist, null);
-    }
-
-    /**
-     * Find or default
-     * */
-
-    @Override
-    public T findOrDefault(Class<T> clazz, Predicate<T> predicate, Default<T> def) {
-        return this.findOrDefault(clazz, predicate, null, def, true, null);
-    }
-
-    @Override
-    public T findOrDefault(Class<T> clazz, Predicate<T> predicate, Default<T> def, Object parent) {
-        return this.findOrDefault(clazz, predicate, null, def, true, parent);
-    }
-
-    @Override
-    public T findOrDefault(Class<T> clazz, Predicate<T> predicate, Default<T> def, boolean persist) {
-        return this.findOrDefault(clazz, predicate, null, def, persist, null);
-    }
-
-    @Override
-    public T findOrDefault(Class<T> clazz, Predicate<T> predicate, Default<T> def, boolean persist, Object parent) {
-        return this.findOrDefault(clazz, predicate, null, def, persist, parent);
-    }
-
-    @Override
-    public T findOrDefault(Class<T> clazz, Predicate<T> predicate, SqlPredicate<T> sqlPredicate, Default<T> def) {
-        return this.findOrDefault(clazz, predicate, sqlPredicate, def, true, null);
-    }
-
-    @Override
-    public T findOrDefault(Class<T> clazz, Predicate<T> predicate, SqlPredicate<T> sqlPredicate, Default<T> def, Object parent) {
-        return this.findOrDefault(clazz, predicate, sqlPredicate, def, true, parent);
-    }
-
-    @Override
-    public T findOrDefault(Class<T> clazz, Predicate<T> predicate, SqlPredicate<T> sqlPredicate, Default<T> def, boolean persist) {
-        return this.findOrDefault(clazz, predicate, sqlPredicate, def, persist, null);
-    }
-
-    /**
-     * List
-     * */
-
-    @Override
-    public Stream<T> list(Class<T> clazz) {
-        return this.list(clazz, null, null, false, null);
-    }
-
-    @Override
-    public Stream<T> list(Class<T> clazz, boolean persist) {
-        return this.list(clazz, null, null, persist, null);
-    }
-
-    @Override
-    public Stream<T> list(Class<T> clazz, Object parent) {
-        return this.list(clazz, null, null, false, parent);
-    }
-
-    @Override
-    public Stream<T> list(Class<T> clazz, Predicate<T> predicate) {
-        return this.list(clazz, predicate, null, false, null);
-    }
-
-    @Override
-    public Stream<T> list(Class<T> clazz, Predicate<T> predicate, Object parent) {
-        return this.list(clazz, predicate, null, false, parent);
-    }
-
-    @Override
-    public Stream<T> list(Class<T> clazz, Predicate<T> predicate, boolean persist) {
-        return this.list(clazz, predicate, null, persist, null);
-    }
-
-    @Override
-    public Stream<T> list(Class<T> clazz, Predicate<T> predicate, boolean persist, Object parent) {
-        return this.list(clazz, predicate, null, persist, parent);
-    }
-
-    @Override
-    public Stream<T> list(Class<T> clazz, Predicate<T> predicate, SqlPredicate<T> sqlPredicate) {
-        return this.list(clazz, predicate, sqlPredicate, false, null);
-    }
-
-    @Override
-    public Stream<T> list(Class<T> clazz, Predicate<T> predicate, SqlPredicate<T> sqlPredicate, Object parent) {
-        return this.list(clazz, predicate, sqlPredicate, false, parent);
-    }
-
-    @Override
-    public Stream<T> list(Class<T> clazz, Predicate<T> predicate, SqlPredicate<T> sqlPredicate, boolean persist) {
-        return this.list(clazz, predicate, sqlPredicate, persist, null);
-    }
-
 
 }
