@@ -43,7 +43,7 @@ public class DeleteQueryBuilder<T> extends SqlQueryBuilder<T> {
 
     @Override
     public String build() {
-        StringBuilder builder = new StringBuilder("INSERT INTO ");
+        StringBuilder builder = new StringBuilder("DELETE FROM ");
 
         if (this.getTable() == null || this.getTable().isBlank()) {
             throw new IllegalArgumentException("Table and Where are required");
