@@ -65,6 +65,7 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
                 parser.apply(rs, t);
             } catch (SQLException | InvocationTargetException | NoSuchMethodException | IllegalAccessException e) {
                 Logger.warn("Unable to apply parser %s", parser.getClass().getName());
+                Logger.warn("└ Error : %s", e.getMessage());
             }
         });
 
