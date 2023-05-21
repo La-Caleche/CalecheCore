@@ -10,6 +10,7 @@ import fr.lacaleche.core.utils.CalecheDebug;
 import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.colors.AsciiColors;
 import fr.lacaleche.core.utils.jyaml.Config;
+import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.redis.packet.PacketManager;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
@@ -21,10 +22,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.function.Supplier;
-import java.util.stream.Stream;
 
 public class CoreImpl implements Core {
 
@@ -153,16 +151,13 @@ public class CoreImpl implements Core {
 
     @Override
     public Logger getLogger(String color) {
-        StackTraceElement[] elems = Thread.currentThread().getStackTrace();
-        Supplier<Stream<StackTraceElement>> filter = () -> Arrays.stream(elems).filter(e -> e.getClassName().startsWith("fr.lacaleche"));
-        String className = filter.get().filter(e -> !e.getClassName().contains("core") && !e.getClassName().contains("pipe")).findFirst().orElse(filter.get().findFirst().get()).getClassName();
-
+        String source = Source.searchClass().get();
         if (this.getConfig().getBoolean("logPackage", false)) {
-            return this.getLogger(color, className.length() >= 40 ? CalecheDebug.shortPackage(className) : className);
+            source = Source.searchFullPackage().get();
+            return this.getLogger(color, source.length() >= 40 ? CalecheDebug.shortPackage(source) : source);
         }
 
-        String[] splitted = className.split("\\.");
-        return this.getLogger(color, splitted.length >= 3 ? splitted[2] : splitted[0]);
+        return this.getLogger(color, source);
     }
 
     @Override

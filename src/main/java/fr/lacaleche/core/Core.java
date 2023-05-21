@@ -214,7 +214,9 @@ public interface Core {
         BUNGEE,
         OTHER,
         ARCANE_CLIENT,
-        ARCANE_SERVER
+        ARCANE_SERVER,
+        CREATIVE_SERVER,
+        CREATIVE_CLIENT
 
     }
 

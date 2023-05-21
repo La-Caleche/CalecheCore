@@ -42,35 +42,31 @@ public class ModuleHandler implements IModuleHandler {
         String name = module.getClass().getSimpleName().replace("Module", "");
 
         if (Core.get().getCentralModuleManager().moduleEnabled(module.getClass()) || modules.values().stream().anyMatch(m -> m.getLeft() == module.getClass())) {
-            Logger.warn("Module %s is already enabled", name);
+            Logger.warn(Source.searchClass(), "Module %s is already enabled", name);
             return;
         }
 
         modules.put(index, new Pair<>(module.getClass(), module));
 
-        StackTraceElement[] elems = Thread.currentThread().getStackTrace();
-        String source = elems[4].getClassName();
-        source = source.startsWith("fr.lacaleche.core") ? elems[5].getClassName().split("\\.")[2] : source.split("\\.")[2];
-
-        Logger.customDebug(Source.at(source), "┌ Enabling %s", name);
-        Logger.customDebug(Source.at(source), "│ \uD83D\uDF84 %s#onEnable()", name);
+        Logger.customDebug(Source.searchClass(), "┌ Enabling %s", name);
+        Logger.customDebug(Source.searchClass(), "│ \uD83D\uDF84 %s#onEnable()", name);
         module.onEnable();
-        Logger.customDebug(Source.at(source), "│ \uD83D\uDF84 %s#registerSql()", name);
+        Logger.customDebug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerSql()", name);
         module.registerSql();
-        Logger.customDebug(Source.at(source), "│ \uD83D\uDF84 %s#registerPackets()", name);
+        Logger.customDebug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerPackets()", name);
         module.registerPackets();
-        Logger.customDebug(Source.at(source), "│ \uD83D\uDF84 %s#registerFeatures()", name);
+        Logger.customDebug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerFeatures()", name);
         module.registerFeatures();
-        Logger.customDebug(Source.at(source), "│ \uD83D\uDF84 %s#registerListeners()", name);
+        Logger.customDebug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerListeners()", name);
         module.registerListeners();
-        Logger.customDebug(Source.at(source), "│ \uD83D\uDF84 %s#registerCommands()", name);
+        Logger.customDebug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerCommands()", name);
         module.registerCommands();
-        Logger.customDebug(Source.at(source), "│ \uD83D\uDF84 %s#registerRecipes()", name);
+        Logger.customDebug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerRecipes()", name);
         module.registerRecipes();
-        Logger.customDebug(Source.at(source), "│ \uD83D\uDF84 %s#registerPlaceholders()", name);
+        Logger.customDebug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerPlaceholders()", name);
         module.registerPlaceholders();
 
-        Logger.customDebug(Source.at(source), "└ %s enabled", name);
+        Logger.customDebug(Source.searchClass(), "└ %s enabled", name);
         module.setEnabled(true);
         index++;
     }
@@ -79,18 +75,14 @@ public class ModuleHandler implements IModuleHandler {
     public void disableModule(IModule module) {
         if (!module.isEnabled() || module.disableLocked()) return;
 
-        StackTraceElement[] elems = Thread.currentThread().getStackTrace();
-        String source = elems[4].getClassName();
-        source = source.startsWith("fr.lacaleche.core") ? elems[5].getClassName().split("\\.")[2] : source.split("\\.")[2];
-
         String name = module.getClass().getSimpleName().replace("Module", "");
         modules.values().removeIf(m -> m.getLeft() == module.getClass());
 
-        Logger.customDebug(Source.at(source), "┌ Disabling %s", name);
-        Logger.customDebug(Source.at(source), "│ \uD83D\uDF84 %s#onDisable()", name);
+        Logger.customDebug(Source.searchClass(), "┌ Disabling %s", name);
+        Logger.customDebug(Source.searchClass(), "│ \uD83D\uDF84 %s#onDisable()", name);
         module.onDisable();
 
-        Logger.customDebug(Source.at(source), "└ %s disabled", name);
+        Logger.customDebug(Source.searchClass(), "└ %s disabled", name);
         module.setEnabled(false);
         index--;
     }
@@ -114,22 +106,22 @@ public class ModuleHandler implements IModuleHandler {
 
     @Override
     public void enableSuccess() {
-        StackTraceElement[] elems = Thread.currentThread().getStackTrace();
-        String source = elems[4].getClassName();
-        final String finalSource = source.startsWith("fr.lacaleche.core") ? elems[5].getClassName().split("\\.")[2] : source.split("\\.")[2];
-
         List<IModule> sortedValues = this.getModulesWithIndex().entrySet()
                 .stream()
                 .sorted((entry1, entry2) -> Integer.compare(entry2.getKey(), entry1.getKey()))
                 .map(entry -> entry.getValue().getRight()).toList();
 
+        Logger.customDebug(Source.searchClass(), "┌ Enable success. Calling onEnableFinish()");
+
         sortedValues.forEach(m -> {
             if (m.isEnabled()) {
                 String moduleName = m.getClass().getSimpleName().replace("Module", "");
-                Logger.customDebug(Source.at(finalSource), "\uD83D\uDF84 %s#onEnableFinish()", moduleName);
+                Logger.customDebug(Source.searchClass(), "│ \uD83D\uDF84 %s#onEnableFinish()", moduleName);
                 m.onEnableFinish();
             }
         });
+
+        Logger.customDebug(Source.searchClass(), "└ Enable finished");
     }
 
     @Override

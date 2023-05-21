@@ -188,7 +188,8 @@ public class SqlModel implements ISqlModel {
         Map<String, Object> cachedValues = this.cachedValues;
 
         cachedValues.forEach((s, o) -> {
-            if (reflect.get(s) != o) {
+            if (s.equals("id")) return ;
+            if (!reflect.get(s).equals(o)) {
                 updatedValues.put(s, new Pair<>(o, reflect.get(s)));
             }
         });
