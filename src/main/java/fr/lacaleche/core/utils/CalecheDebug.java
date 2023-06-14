@@ -5,8 +5,12 @@ import fr.lacaleche.core.utils.logger.Logger;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 public class CalecheDebug {
+
+    private static Map<String, Long> millis = new HashMap<>();
 
     public static String here() {
         StackTraceElement[] elems = Thread.currentThread().getStackTrace();
@@ -35,6 +39,14 @@ public class CalecheDebug {
 
     public static String shortPackage(String value) {
         return value.replaceAll("\\B\\w+(\\.[a-z])","$1");
+    }
+
+    public static void startMillis(String name) {
+        millis.put(name, System.currentTimeMillis());
+    }
+
+    public static void endMillis(String name) {
+        Logger.customDebug("Time for %s: %dms", name, System.currentTimeMillis() - millis.get(name));
     }
 
 }

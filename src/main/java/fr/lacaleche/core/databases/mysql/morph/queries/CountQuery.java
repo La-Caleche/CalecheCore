@@ -64,14 +64,11 @@ public class CountQuery<T> extends QueryImpl<T> implements ICountQuery<T> {
 
     @Override
     public void execute() {
-        try {
-            PreparedStatement statement = this.getBuilder().prepare();
-            ResultSet set = this.getBuilder().execute();
-
+        try (
+                PreparedStatement statement = this.getBuilder().prepare();
+                ResultSet set = this.getBuilder().execute();
+        ) {
             if (set.next()) this.count = set.getInt(1);
-
-            set.close();
-            statement.close();
         } catch (SQLException e) {
             SentryAPIImpl.getInstance().captureException(e);
         }

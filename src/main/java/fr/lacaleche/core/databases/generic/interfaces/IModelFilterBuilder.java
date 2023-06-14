@@ -18,6 +18,8 @@ public interface IModelFilterBuilder<T extends Model> {
 
     IModelFilterBuilder<T> parent(Object parent);
 
+    IModelFilterBuilder<T> disableSql();
+
     T getOne();
 
     Stream<T> getN(int n);

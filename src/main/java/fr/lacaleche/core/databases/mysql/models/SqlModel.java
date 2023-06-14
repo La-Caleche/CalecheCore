@@ -15,6 +15,7 @@ import fr.lacaleche.core.databases.mysql.models.packets.ModelSavedPacket;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.queries.RefreshModelQuery;
 import fr.lacaleche.core.logs.LogsImpl;
+import fr.lacaleche.core.utils.CalecheDebug;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.commons.pairs.IPair;
@@ -54,6 +55,7 @@ public class SqlModel implements ISqlModel {
     @Override
     public void save() {
         if (this.getEntity().updateLocked()) return ;
+        if (Core.get().isMainThread()) Logger.warn("You are trying to save a model in the main thread, this is not recommended");
 
         Core core = Core.get();
 
@@ -68,6 +70,8 @@ public class SqlModel implements ISqlModel {
 
     @Override
     public void insert() {
+        if (Core.get().isMainThread()) Logger.warn("You are trying to insert a model in the main thread, this is not recommended");
+
         Core core = Core.get();
         core.<SqlDatabase>getDatabase().getDatastore().insert(List.of(this));
         if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelInsertedPacket(this), core.getMainRedisChannel());
@@ -85,6 +89,7 @@ public class SqlModel implements ISqlModel {
     @Override
     public void delete() {
         if (this.getEntity().deleteLocked()) return ;
+        if (Core.get().isMainThread()) Logger.warn("You are trying to delete a model in the main thread, this is not recommended");
 
         Core core = Core.get();
         core.<SqlDatabase>getDatabase().getDatastore().delete(this);

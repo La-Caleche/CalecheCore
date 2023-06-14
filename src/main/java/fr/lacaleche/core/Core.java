@@ -11,6 +11,7 @@ import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.File;
 import java.util.List;
 
 public interface Core {
@@ -196,6 +197,31 @@ public interface Core {
      * TODO
      * */
     void setPrefixFormat(String prefixFormat);
+
+    /**
+     * TODO
+     * */
+    File getDirectory(String path);
+
+    /**
+     * TODO
+     * */
+    File getFile(File directory, String path);
+
+    /**
+     * TODO
+     * */
+    File overwriteDirectory(String path);
+
+    /**
+     * TODO
+     * */
+    File overwriteDirectory(File directory, String path);
+
+    /**
+     * TODO
+     * */
+    boolean isMainThread();
 
     static Core get() {
         return CoreImpl.getCore();

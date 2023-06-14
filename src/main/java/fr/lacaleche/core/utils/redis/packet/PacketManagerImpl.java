@@ -2,6 +2,7 @@ package fr.lacaleche.core.utils.redis.packet;
 
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.jyaml.Config;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.redis.ProtocolManager;
 import fr.lacaleche.core.utils.redis.Publisher;

@@ -6,6 +6,7 @@ import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
+import fr.lacaleche.core.utils.CalecheDebug;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.promises.Default;
 
@@ -21,6 +22,7 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
     private SqlPredicate<T> sql;
     private Default<T> def;
     private Object parent;
+    private boolean disableSql = false;
 
     @Override
     public IModelFilterBuilder<T> model(Class<T> clazz) {
@@ -53,6 +55,12 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
     }
 
     @Override
+    public IModelFilterBuilder<T> disableSql() {
+        this.disableSql = true;
+        return this;
+    }
+
+    @Override
     public Stream<T> getAll() {
         Core core = Core.get();
 
@@ -63,15 +71,19 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
             }
         }
 
-        ISelectQuery<T> query = core.<SqlDatabase>getDatabase().getDatastore().find(model, parent, sql);
-        Stream<T> streamResult = query.stream();
-        Set<T> result = cache != null ?
-                streamResult.filter(cache).collect(Collectors.toUnmodifiableSet()) :
-                streamResult.collect(Collectors.toUnmodifiableSet());
+        if (disableSql && sql != null) Logger.warn("You are trying to disable sql but you have a sql predicate");
 
-        if (result.size() > 0) {
-            result.forEach(Model::cache);
-            return result.stream();
+        if (!disableSql) {
+            ISelectQuery<T> query = core.<SqlDatabase>getDatabase().getDatastore().find(model, parent, sql);
+            Stream<T> streamResult = query.stream();
+            Set<T> result = cache != null ?
+                    streamResult.filter(cache).collect(Collectors.toUnmodifiableSet()) :
+                    streamResult.collect(Collectors.toUnmodifiableSet());
+
+            if (result.size() > 0) {
+                result.forEach(Model::cache);
+                return result.stream();
+            }
         }
 
         return Stream.empty();

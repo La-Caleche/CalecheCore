@@ -21,12 +21,15 @@ import java.util.*;
 
 public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
 
+    private final Objenesis objenesis;
     private T result;
 
     private List<? extends AbstractParser> orderedParsers;
 
     public SqlParser(Query<T> query, Object parent) {
         super(query, parent);
+
+        this.objenesis = new ObjenesisStd();
 
         SqlDatabase database = Core.get().getDatabase();
         List<IPair<Integer, Class<? extends AbstractParser>>> prioritizedParsers = new ArrayList<>(database.getParsers());
@@ -48,8 +51,7 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
 
     @Override
     public void apply(ResultSet rs) throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException {
-        Objenesis objenesis = new ObjenesisStd();
-        this.result = objenesis.newInstance(this.getClazz());
+        this.result = this.objenesis.newInstance(this.getClazz());
 
         Reflect reflect = Reflect.on(this.result);
         Map<String, String> cachedvalues = new HashMap<>();
@@ -99,9 +101,7 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
 
     private void loaded(T t) throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         Method method = t.getClass().getMethod("loaded");
-        if (method != null) {
-            method.invoke(t);
-        }
+        method.invoke(t);
     }
 
 }

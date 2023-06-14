@@ -55,13 +55,10 @@ public class DeleteQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
 
     @Override
     public void execute() {
-        try {
-            PreparedStatement preparedStatement = this.getBuilder().prepare();
-            ResultSet set = this.getBuilder().execute();
-
-            if (set != null) set.close();
-            preparedStatement.close();
-        } catch (SQLException e) {
+        try (
+                PreparedStatement preparedStatement = this.getBuilder().prepare();
+                ResultSet set = this.getBuilder().execute();
+        ) {} catch (SQLException e) {
             SentryAPIImpl.getInstance().captureException(e);
         }
     }

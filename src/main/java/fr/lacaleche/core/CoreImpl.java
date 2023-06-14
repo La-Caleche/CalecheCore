@@ -16,6 +16,7 @@ import fr.lacaleche.core.utils.redis.packet.PacketManager;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -45,6 +46,8 @@ public class CoreImpl implements Core {
     private String appArtifact;
     private String version;
 
+    private final Thread mainThread;
+
     private final List<Object> childs;
 
     public CoreImpl() {
@@ -56,6 +59,8 @@ public class CoreImpl implements Core {
         this.centralModuleManager = new CentralModuleManager();
         this.childs = new ArrayList<>();
         this.prefixFormat = "{{from}} ➤";
+
+        this.mainThread = Thread.currentThread();
     }
 
     @Override
@@ -228,6 +233,42 @@ public class CoreImpl implements Core {
     @Override
     public void setDisabling(boolean disabling) {
         this.disabling = disabling;
+    }
+
+    @Override
+    public File getDirectory(String path) {
+        File directory = new File(path);
+        if (!directory.exists()) directory.mkdirs();
+        return directory;
+    }
+
+    @Override
+    public File getFile(File directory, String path) {
+        File tmp = new File(directory.getAbsolutePath(), path);
+        File parentFolder = this.getDirectory(tmp.getParent());
+        return new File(parentFolder, tmp.getName());
+    }
+
+    @Override
+    public File overwriteDirectory(String path) {
+        File directory = new File(path);
+        try {
+            if (directory.exists()) FileUtils.deleteDirectory(directory);
+            directory.mkdirs();
+        } catch (Exception exception) {
+            SentryAPIImpl.getInstance().captureException(exception);
+        }
+        return directory;
+    }
+
+    @Override
+    public File overwriteDirectory(File directory, String path) {
+        return this.overwriteDirectory(new File(directory, path).getAbsolutePath());
+    }
+
+    @Override
+    public boolean isMainThread() {
+        return Thread.currentThread().equals(this.mainThread);
     }
 
     public static Core getCore() {

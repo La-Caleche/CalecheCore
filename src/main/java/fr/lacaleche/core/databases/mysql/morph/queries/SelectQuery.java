@@ -82,17 +82,14 @@ public class SelectQuery<T> extends QueryImpl<T> implements ISelectQuery<T> {
 
     @Override
     public void execute() {
-        try {
-            PreparedStatement statement = this.getBuilder().prepare();
-            ResultSet set = this.getBuilder().execute();
-
+        try (
+                PreparedStatement statement = this.getBuilder().prepare();
+                ResultSet set = this.getBuilder().execute();
+        ) {
             while (set.next()) {
                 this.getParser().apply(set);
                 this.set.add(this.getParser().get());
             }
-
-            set.close();
-            statement.close();
         } catch (SQLException | InvocationTargetException | NoSuchMethodException | IllegalAccessException exception) {
             SentryAPIImpl.getInstance().captureException(exception);
         }

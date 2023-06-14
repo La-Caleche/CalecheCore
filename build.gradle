@@ -10,6 +10,7 @@ dependencies {
     implementation rootProject.lcDependencies.commonLang
     implementation rootProject.lcDependencies.commonText
     implementation rootProject.lcDependencies.commonCollection
+    implementation rootProject.lcDependencies.commonIo
 
     implementation rootProject.lcDependencies.log4jCore
 
@@ -25,4 +26,5 @@ dependencies {
 
     testImplementation rootProject.lcDependencies.joor
     testImplementation rootProject.lcDependencies.reflections
+    testImplementation rootProject.lcDependencies.okHttp
 }

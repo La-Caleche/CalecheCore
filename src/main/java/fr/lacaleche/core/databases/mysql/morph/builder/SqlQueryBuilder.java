@@ -90,7 +90,9 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
         if (query.split("\n").length > 1) {
             query = SqlFormatter.format(query);
         }
-        this.debugBuilder.append(AsciiColors.CYAN).append(this.reduceQuery(query)).append(AsciiColors.RESET).append(" (");
+
+        if (Core.get().inDev())
+            this.debugBuilder.append(AsciiColors.CYAN).append(this.reduceQuery(query)).append(AsciiColors.RESET).append(" (");
 
         this.statement = this.query.getConnection().prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
 
@@ -99,14 +101,14 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
 
     @Override
     public ResultSet execute() throws SQLException, IllegalArgumentException {
-        if (statement != null) {
-            if (this.debugBuilder.toString().endsWith(", ")) {
-                this.debugBuilder.delete(this.debugBuilder.lastIndexOf(", "), this.debugBuilder.length());
-                this.debugBuilder.append(AsciiColors.RESET).append(")");
-            } else this.debugBuilder.delete(this.debugBuilder.lastIndexOf("("), this.debugBuilder.length());
-        }
-
         if (Core.get().inDev()) {
+            if (statement != null) {
+                if (this.debugBuilder.toString().endsWith(", ")) {
+                    this.debugBuilder.delete(this.debugBuilder.lastIndexOf(", "), this.debugBuilder.length());
+                    this.debugBuilder.append(AsciiColors.RESET).append(")");
+                } else this.debugBuilder.delete(this.debugBuilder.lastIndexOf("("), this.debugBuilder.length());
+            }
+
             String from = WordUtils.capitalizeFully(this.getTable().replace("_", " ")).replace(" ", "");
             String query = this.debugBuilder.toString();
             Arrays.stream(query.split("\n")).forEach(line -> Logger.customDebug(Source.at(from), "%s%s%s", AsciiColors.CYAN, line, AsciiColors.RESET));
