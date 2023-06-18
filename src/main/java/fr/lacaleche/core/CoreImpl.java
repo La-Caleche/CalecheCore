@@ -23,7 +23,9 @@ import org.apache.logging.log4j.Logger;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CoreImpl implements Core {
 
@@ -50,6 +52,8 @@ public class CoreImpl implements Core {
 
     private final List<Object> childs;
 
+    private final Map<String, String> confValues;
+
     public CoreImpl() {
         core = this;
 
@@ -59,6 +63,13 @@ public class CoreImpl implements Core {
         this.centralModuleManager = new CentralModuleManager();
         this.childs = new ArrayList<>();
         this.prefixFormat = "{{from}} ➤";
+
+        this.confValues = new HashMap<>();
+        this.confValues.put("app_name", getConfig().getString("app_name", "42"));
+        this.confValues.put("host", getConfig().getString("host", new Token(8).getToken()));
+        this.confValues.put("main_redis_channel", getConfig().getString("redis.main-channel", "nymbis"));
+        this.confValues.put("dev", getConfig().getString("dev", "false"));
+        this.confValues.put("logPackage", getConfig().getString("logPackage", "false"));
 
         this.mainThread = Thread.currentThread();
     }
@@ -70,22 +81,22 @@ public class CoreImpl implements Core {
 
     @Override
     public String getAppName() {
-        return getConfig().getString("app_name", "42");
+        return this.confValues.get("app_name");
     }
 
     @Override
     public String getHost() {
-        return getConfig().getString("host", new Token(8).getToken());
+        return this.confValues.get("host");
     }
 
     @Override
     public String getMainRedisChannel() {
-        return getConfig().getString("redis.main-channel", "nymbis");
+        return this.confValues.get("main_redis_channel");
     }
 
     @Override
     public boolean inDev() {
-        return getConfig().getBoolean("dev", false);
+        return Boolean.parseBoolean(this.confValues.get("dev"));
     }
 
     @Override
@@ -157,7 +168,7 @@ public class CoreImpl implements Core {
     @Override
     public Logger getLogger(String color) {
         String source = Source.searchClass().get();
-        if (this.getConfig().getBoolean("logPackage", false)) {
+        if (Boolean.parseBoolean(this.confValues.get("logPackage"))) {
             source = Source.searchFullPackage().get();
             return this.getLogger(color, source.length() >= 40 ? CalecheDebug.shortPackage(source) : source);
         }

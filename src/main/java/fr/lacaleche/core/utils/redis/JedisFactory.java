@@ -20,6 +20,8 @@ public class JedisFactory {
         Config apiConfig = Core.get().getConfig();
         JedisPoolConfig config = new JedisPoolConfig();
         config.setTestOnBorrow(true);
+        config.setMaxWaitMillis(1000);
+        config.setMaxTotal(12);
 
         this.connect(config,
                 apiConfig.getString("redis.ip", "192.168.1.42"),
