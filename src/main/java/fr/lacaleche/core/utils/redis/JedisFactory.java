@@ -8,12 +8,17 @@ import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
 import redis.clients.jedis.JedisPoolConfig;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
 public class JedisFactory {
 
     private static JedisFactory instance;
 
     private JedisPool jedisPool;
     private PacketManager packetManager;
+    private ExecutorService executorService;
 
     public JedisFactory() {
         instance = this;
@@ -29,8 +34,8 @@ public class JedisFactory {
                 apiConfig.getInt("redis.timeout", 300),
                 apiConfig.getString("redis.pass", ""));
 
+        this.executorService = Executors.newFixedThreadPool(1); // We only need 1 thread for subscription
         this.packetManager = new PacketManagerImpl(this);
-
         this.subscribe(Core.get().getMainRedisChannel());
     }
 
@@ -47,13 +52,14 @@ public class JedisFactory {
     }
 
     public void subscribe(String channel) {
-        final JedisFactory factory = this;
         final Subscriber subscriber = this.getPacketManager().getSubscriber();
-        new Thread(() -> {
-            try (Jedis jedis = factory.getPool().getResource()) {
+        executorService.submit(() -> {
+            try (Jedis jedis = this.getPool().getResource()) {
+                jedis.clientSetname(Core.get().getAppName() + "-" + Core.get().getHost() + "-subscriber");
+                subscriber.setJedis(jedis);
                 jedis.subscribe(subscriber, channel);
             }
-        }).start();
+        });
     }
 
     private void connect(JedisPoolConfig config, String host, int port, int timeout, String password) {
@@ -65,7 +71,19 @@ public class JedisFactory {
     }
 
     public void close() {
-        this.getPool().getResource().close();
-        this.getPool().close();
+        Subscriber subscriber = getPacketManager().getSubscriber();
+        subscriber.unsubscribe();
+        subscriber.close();
+
+        getPool().close();
+
+        executorService.shutdown();
+        try {
+            if (!executorService.awaitTermination(5, TimeUnit.SECONDS)) {
+                executorService.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            executorService.shutdownNow();
+        }
     }
 }
