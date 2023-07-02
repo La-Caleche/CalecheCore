@@ -56,6 +56,7 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
         Reflect reflect = Reflect.on(this.result);
         Map<String, String> cachedvalues = new HashMap<>();
         reflect.set("cachedValues", cachedvalues);
+        reflect.call("cache");
 
         this.apply(rs, this.result);
     }

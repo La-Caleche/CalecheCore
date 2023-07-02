@@ -2,6 +2,7 @@ package fr.lacaleche.core.utils.redis;
 
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.jyaml.Config;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.redis.packet.PacketManager;
 import fr.lacaleche.core.utils.redis.packet.PacketManagerImpl;
 import redis.clients.jedis.Jedis;
@@ -34,7 +35,7 @@ public class JedisFactory {
                 apiConfig.getInt("redis.timeout", 300),
                 apiConfig.getString("redis.pass", ""));
 
-        this.executorService = Executors.newFixedThreadPool(1); // We only need 1 thread for subscription
+        this.executorService = Executors.newFixedThreadPool(10);
         this.packetManager = new PacketManagerImpl(this);
         this.subscribe(Core.get().getMainRedisChannel());
     }

@@ -4,6 +4,8 @@ import fr.lacaleche.core.utils.Token;
 
 public interface Model {
 
+    String getEntityName();
+
     void save();
 
     void insert();

@@ -10,6 +10,8 @@ public interface ModelManager {
 
     void cancelCacheExpiration(Model model);
 
+    <T> Collection<T> get(String entityName);
+
     <T> Collection<T> get(Class<T> modelClass);
 
     void expireIn(Model model, long time);

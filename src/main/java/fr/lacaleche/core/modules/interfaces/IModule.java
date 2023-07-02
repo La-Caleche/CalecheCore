@@ -20,11 +20,11 @@ public interface IModule {
     
     /**
      * Function called when modules are fully enabled.
-     * This method is called after all module is enabled.
+     * This method is called after all module and plus are enabled.
      *
      * @since 1.0.0
      * */
-    void onEnableFinish();
+    void ready();
 
     /**
      * Function called at the disable of a module

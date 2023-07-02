@@ -49,6 +49,7 @@ public class SqlModel implements ISqlModel {
     @Override
     public void cache() {
         Core core = Core.get();
+        if (core.getModelManager().get(this.getEntityName()).contains(this)) return;
         core.getModelManager().insert(this);
     }
 
@@ -163,6 +164,11 @@ public class SqlModel implements ISqlModel {
     @Override
     public Timestamp getUpdatedAt() {
         return updatedAt;
+    }
+
+    @Override
+    public String getEntityName() {
+        return this.getEntity().value();
     }
 
     private Entity getEntity() {

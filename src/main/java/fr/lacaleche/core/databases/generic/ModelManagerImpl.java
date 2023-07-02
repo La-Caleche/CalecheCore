@@ -2,7 +2,9 @@ package fr.lacaleche.core.databases.generic;
 
 import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
+import fr.lacaleche.core.databases.mysql.models.annotations.Entity;
 import fr.lacaleche.core.utils.Token;
+import fr.lacaleche.core.utils.logger.Logger;
 
 import java.util.*;
 
@@ -10,7 +12,7 @@ public class ModelManagerImpl implements ModelManager {
 
     private static ModelManager instance;
 
-    private final Map<Class<? extends Model>, List<Model>> models;
+    private final Map<String, List<Model>> models;
     private final Map<Token, Timer> expirationTimers;
 
     public ModelManagerImpl() {
@@ -30,25 +32,28 @@ public class ModelManagerImpl implements ModelManager {
     public boolean insert(Model model) {
         if (model == null) return false;
 
-        Class<? extends Model> modelClass = model.getClass();
-        List<Model> modelList = this.models.getOrDefault(modelClass, new ArrayList<>());
+        List<Model> modelList = this.models.getOrDefault(model.getEntityName(), new ArrayList<>());
         modelList.add(model);
-        return this.models.put(modelClass, modelList) != null;
+        return this.models.put(model.getEntityName(), modelList) != null;
     }
 
     @Override
     public boolean delete(Model model) {
         if (model == null) return false;
 
-        Class<? extends Model> modelClass = model.getClass();
-        List<Model> modelList = this.models.getOrDefault(modelClass, new ArrayList<>());
+        List<Model> modelList = this.models.getOrDefault(model.getEntityName(), new ArrayList<>());
         modelList.remove(model);
-        return this.models.put(modelClass, modelList) != null;
+        return this.models.put(model.getEntityName(), modelList) != null;
     }
 
     @Override
     public <T> Collection<T> get(Class<T> modelClass) {
-        return (Collection<T>) this.models.getOrDefault(modelClass, new ArrayList<>());
+        return this.get(this.getEntity(modelClass).value());
+    }
+
+    @Override
+    public <T> Collection<T> get(String entityName) {
+        return (Collection<T>) this.models.getOrDefault(entityName, new ArrayList<>());
     }
 
     @Override
@@ -85,6 +90,23 @@ public class ModelManagerImpl implements ModelManager {
     @Override
     public void expireNow(Model model) {
         this.delete(model);
+    }
+
+    private Entity getEntity(Class<?> clazz) {
+        Entity entity = clazz.isAnnotationPresent(Entity.class) ? clazz.getAnnotation(Entity.class) : null;
+
+        if (entity == null && clazz.getSuperclass() != null) {
+            entity = this.getEntity(clazz.getSuperclass());
+        }
+
+        if (entity == null) {
+            for (Class<?> i : clazz.getInterfaces()) {
+                entity = this.getEntity(i);
+                if (entity != null) break;
+            }
+        }
+
+        return entity;
     }
 
 }

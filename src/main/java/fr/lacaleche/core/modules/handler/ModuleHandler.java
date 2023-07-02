@@ -105,23 +105,24 @@ public class ModuleHandler implements IModuleHandler {
     }
 
     @Override
-    public void enableSuccess() {
+    public void ready() {
+        Source cachedFrom = Source.searchClass();
         List<IModule> sortedValues = this.getModulesWithIndex().entrySet()
                 .stream()
                 .sorted((entry1, entry2) -> Integer.compare(entry2.getKey(), entry1.getKey()))
                 .map(entry -> entry.getValue().getRight()).toList();
 
-        Logger.customDebug(Source.searchClass(), "┌ Enable success. Calling onEnableFinish()");
+        Logger.customDebug(cachedFrom, "┌ Calling ready() for %s modules", cachedFrom.get());
 
         sortedValues.forEach(m -> {
             if (m.isEnabled()) {
                 String moduleName = m.getClass().getSimpleName().replace("Module", "");
-                Logger.customDebug(Source.searchClass(), "│ \uD83D\uDF84 %s#onEnableFinish()", moduleName);
-                m.onEnableFinish();
+                Logger.customDebug(cachedFrom, "│ \uD83D\uDF84 %s#ready()", moduleName);
+                m.ready();
             }
         });
 
-        Logger.customDebug(Source.searchClass(), "└ Enable finished");
+        Logger.customDebug(cachedFrom, "└ %s ready !", cachedFrom.get());
     }
 
     @Override

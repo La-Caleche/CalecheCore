@@ -26,7 +26,7 @@ public class Module implements IModule {
      * {@inheritDoc}
      * */
     @Override
-    public void onEnableFinish() {}
+    public void ready() {}
 
     /**
      * {@inheritDoc}

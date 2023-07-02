@@ -67,11 +67,11 @@ public interface IModuleHandler {
     void reloadModulesExcept(IModule... excepts);
     
     /**
-     * Call enableFinish for each modules
+     * Call ready for each modules
      *
      * @since 1.0.0
      */
-    void enableSuccess();
+    void ready();
     
     /**
      * Disable all module previously stored and enabled
