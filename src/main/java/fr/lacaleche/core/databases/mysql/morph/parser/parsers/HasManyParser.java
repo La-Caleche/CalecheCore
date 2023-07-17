@@ -5,6 +5,7 @@ import fr.lacaleche.core.databases.generic.ModelFilter;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
+import fr.lacaleche.core.databases.mysql.models.annotations.Entity;
 import fr.lacaleche.core.databases.mysql.models.annotations.HasMany;
 import fr.lacaleche.core.databases.mysql.models.annotations.Id;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
@@ -23,11 +24,12 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class HashManyParser<T> extends AbstractParser<T> {
+public class HasManyParser<T> extends AbstractParser<T> {
 
-    public HashManyParser(Query<T> query, Object parent) {
+    public HasManyParser(Query<T> query, Object parent) {
         super(query, parent);
     }
 
@@ -46,14 +48,6 @@ public class HashManyParser<T> extends AbstractParser<T> {
                 continue;
             }
 
-            if (hasMany.table().isEmpty()) {
-                Stream<SqlModel> models = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasMany.clazz()).parent(t).sql(sql -> sql.where(new Where(hasMany.field(), tId))).getAll();
-                List<SqlModel> refs = models.toList();
-
-                this.setValue(reflect, f.getName(), refs);
-                continue;
-            }
-
             Field hasManyIdField = this.getIdField(hasMany.clazz());
             Id idAnnotation = hasManyIdField.getAnnotation(Id.class);
 
@@ -63,7 +57,19 @@ public class HashManyParser<T> extends AbstractParser<T> {
             String idColumnName = idAnnotation.column();
             if (idColumnName.isBlank() || idColumnName.equals("."))
                 idColumnName = hasManyIdField.getName();
-            String finalIdColumnName = idColumnName;
+            final String finalIdColumnName = idColumnName;
+
+            if (hasMany.table().isEmpty()) {
+                List<Integer> ids = this.getHasManyIds(this.getTable(hasMany.clazz()), hasMany.field(), hasMany.targetField(), tId);
+
+                if (!ids.isEmpty()) {
+                    Stream<SqlModel> models = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasMany.clazz()).parent(t).cache(model -> ids.contains(model.getId())).sql(sql -> sql.whereIn(new WhereIn(finalIdColumnName, ids))).getAll();
+                    List<SqlModel> refs = models.collect(Collectors.toList());
+
+                    this.setValue(reflect, f.getName(), refs);
+                } else this.setValue(reflect, f.getName(), new ArrayList<>());
+                continue;
+            }
 
             List<Integer> ids = this.getHasManyIds(hasMany, tId);
 
@@ -74,8 +80,8 @@ public class HashManyParser<T> extends AbstractParser<T> {
 
             this.checkBelongs(hasMany, ids);
 
-            Stream<SqlModel> models = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasMany.clazz()).parent(t).sql(sql -> sql.whereIn(new WhereIn(finalIdColumnName, ids))).getAll();
-            List<SqlModel> refs = models.toList();
+            Stream<SqlModel> models = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasMany.clazz()).parent(t).cache(model -> ids.contains(model.getId())).sql(sql -> sql.whereIn(new WhereIn(finalIdColumnName, ids))).getAll();
+            List<SqlModel> refs = models.collect(Collectors.toList());
 
             this.setValue(reflect, f.getName(), refs);
         }
@@ -93,16 +99,20 @@ public class HashManyParser<T> extends AbstractParser<T> {
     }
 
     private List<Integer> getHasManyIds(HasMany hasMany, int tId) throws SQLException {
+        return this.getHasManyIds(hasMany.table(), hasMany.field(), hasMany.targetField(), tId);
+    }
+
+    private List<Integer> getHasManyIds(String table, String field, String targetField, int tId) throws SQLException {
         Core core = Core.get();
         SimpleQuery<SqlModel> simpleQuery = new SimpleQuery<>(core.<SqlDatabase>getDatabase().getDatastore());
         SelectQueryBuilder<SqlModel> queryBuilder = new SelectQueryBuilder<>(simpleQuery);
         List<Integer> ids = new ArrayList<>();
 
-        queryBuilder.select("*").from(hasMany.table()).where(new Where(hasMany.field(), tId));
+        queryBuilder.select("*").from(table).where(new Where(field, tId));
 
         ResultSet set = queryBuilder.execute();
         while (set.next()) {
-            ids.add(set.getInt(hasMany.targetField()));
+            ids.add(set.getInt(targetField));
         }
         queryBuilder.close();
 

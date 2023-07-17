@@ -10,6 +10,7 @@ import org.joor.Reflect;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
+import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -113,7 +114,7 @@ public abstract class AbstractParser<T> implements Parser<T> {
     }
 
     @Override
-    public void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) {}
+    public void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) throws SQLException {}
 
     @Override
     public void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder) {}

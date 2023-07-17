@@ -26,6 +26,7 @@ import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class SqlModel implements ISqlModel {
 
@@ -231,6 +232,19 @@ public class SqlModel implements ISqlModel {
     private void refreshCachedValues() {
         Map<String, IPair<Object, Object>> updatedValues = this.getUpdatedValues();
         updatedValues.forEach((s, pair) -> this.cachedValues.put(s, pair.getRight()));
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        SqlModel sqlModel = (SqlModel) o;
+        return id == sqlModel.id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, this.getClass().getName());
     }
 
 }

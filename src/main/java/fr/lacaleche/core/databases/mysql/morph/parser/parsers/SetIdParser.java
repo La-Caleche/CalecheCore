@@ -29,6 +29,7 @@ public class SetIdParser<T> extends AbstractParser<T> {
             columnName = idField.getName();
 
         this.setValue(reflect, idField.getName(), rs.getInt(columnName));
+        reflect.call("cache");
     }
 
 }

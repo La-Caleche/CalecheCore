@@ -81,7 +81,6 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
                     streamResult.collect(Collectors.toUnmodifiableSet());
 
             if (result.size() > 0) {
-                result.forEach(Model::cache);
                 return result.stream();
             }
         }

@@ -56,7 +56,6 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
         Reflect reflect = Reflect.on(this.result);
         Map<String, String> cachedvalues = new HashMap<>();
         reflect.set("cachedValues", cachedvalues);
-        reflect.call("cache");
 
         this.apply(rs, this.result);
     }
@@ -82,7 +81,14 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
 
     @Override
     public void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) {
-        this.orderedParsers.forEach((parser) -> parser.updateQuery(reflect, builder));
+        this.orderedParsers.forEach((parser) -> {
+            try {
+                parser.updateQuery(reflect, builder);
+            } catch (SQLException e) {
+                Logger.warn("Unable to apply update query parser %s", parser.getClass().getName());
+                Logger.warn("└ Error : %s", e.getMessage());
+            }
+        });
     }
 
     @Override

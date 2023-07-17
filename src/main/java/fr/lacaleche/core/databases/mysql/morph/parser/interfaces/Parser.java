@@ -19,7 +19,7 @@ public interface Parser<T> {
 
     void apply(ResultSet rs, T t) throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException;
 
-    void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder);
+    void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) throws SQLException;
 
     void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder);
 
