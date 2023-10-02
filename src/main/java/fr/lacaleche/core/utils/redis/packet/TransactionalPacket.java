@@ -4,9 +4,10 @@ import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.promises.interfaces.Reject;
 import fr.lacaleche.core.utils.promises.interfaces.Resolve;
 import fr.lacaleche.core.utils.redis.packet.enums.PacketType;
-import fr.lacaleche.core.utils.redis.packet.interfaces.IPacketBuilder;
 import fr.lacaleche.core.utils.redis.packet.transaction.enums.TransactionResult;
+import fr.lacaleche.core.utils.serializer.annotations.Serializer;
 
+@Serializer(variables = {"token", "packetType"})
 public abstract class TransactionalPacket extends PacketImpl {
 
     private Token token;
@@ -15,11 +16,6 @@ public abstract class TransactionalPacket extends PacketImpl {
     private PacketType packetType;
     private Object response;
     private TransactionResult result;
-
-    @Override
-    public IPacketBuilder buildDefault() {
-        return super.buildDefault().build(this.getToken()).build(this.getPacketType());
-    }
 
     public Token getToken() {
         return token;

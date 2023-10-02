@@ -56,7 +56,7 @@ public class JedisFactory {
         final Subscriber subscriber = this.getPacketManager().getSubscriber();
         executorService.submit(() -> {
             try (Jedis jedis = this.getPool().getResource()) {
-                jedis.clientSetname(Core.get().getAppName() + "-" + Core.get().getHost() + "-subscriber");
+                jedis.clientSetname(Core.get().getAppName() + "-" + Core.get().getHost() + "-" + channel + "-subscriber");
                 subscriber.setJedis(jedis);
                 jedis.subscribe(subscriber, channel);
             }

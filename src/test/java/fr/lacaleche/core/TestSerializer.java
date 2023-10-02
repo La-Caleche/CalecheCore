@@ -1,5 +1,6 @@
 package fr.lacaleche.core;
 
+import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.serializer.annotations.Serializer;
 import fr.lacaleche.core.utils.serializer.interfaces.CoreSerializer;
@@ -25,7 +26,10 @@ public class TestSerializer {
         Logger.info("b : " + deserialized.b);
         Logger.info("classB.text : " + deserialized.classB.text);
         Logger.info("classB.subText : " + deserialized.classB.subText);
+        Logger.info("classB.token : " + deserialized.classB.token);
+        Logger.info("classC.i : " + deserialized.classC.i);
         Logger.info("classC.text : " + deserialized.classC.text);
+        Logger.info("classC.subText : " + deserialized.classC.subText);
         Logger.info("map : " + deserialized.map);
         Logger.info("map.get(\"i\") : " + deserialized.map.get("i"));
         Logger.info("map.get(\"i*2\") : " + deserialized.map.get("i*2"));
@@ -35,7 +39,7 @@ public class TestSerializer {
         Logger.info("type of map.get(\"i*5\") : " + deserialized.map.get("i*5").getClass().getName());
     }
 
-    @Serializer(variables = {"text", "i", "d", "b", "map", "classB", "classC.text"})
+    @Serializer(variables = {"text", "i", "d", "b", "map", "classB", "classC"})
     private static class TestClass {
 
         private String text;
@@ -60,31 +64,46 @@ public class TestSerializer {
             this.map.put("i*5", this.i * 5);
 
             this.classB = new ClassB(this.text + " " + this.i + " " + this.d + " " + this.b);
-            this.classC = new ClassC("This is a test");
+            this.classC = new ClassC(42, "This is a test");
         }
 
     }
 
-    @Serializer(variables = {"text", "subText"})
+    @Serializer(variables = {"text", "subText", "randomText"})
     private static class ClassB {
 
-        private String text;
-        private String subText;
+        public String text;
+        public String subText;
+        public Token token;
 
         public ClassB(String text) {
             this.text = text;
             this.subText = this.text.chars().map(c -> c == ' ' ? ' ' : '*').collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString();
+            this.token = new Token(8);
+        }
+
+        public String token() {
+            return token.getToken();
+        }
+
+        public String getText() {
+            return text;
+        }
+
+        public String getSubText() {
+            return subText;
         }
 
     }
 
-    private static class ClassC {
+    @Serializer(variables = {"i"})
+    private static class ClassC extends ClassB {
 
+        public int i;
 
-        private String text;
-
-        public ClassC(String text) {
-            this.text = text;
+        public ClassC(int i, String text) {
+            super(text);
+            this.i = i;
         }
 
     }

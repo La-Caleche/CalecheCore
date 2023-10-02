@@ -5,7 +5,10 @@ import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 import fr.lacaleche.core.utils.redis.packet.interfaces.IPacketData;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
+import fr.lacaleche.core.utils.serializer.annotations.Serializer;
+import fr.lacaleche.core.utils.serializer.interfaces.CoreSerializer;
 
+@Serializer(variables = {"resourceClass", "resourceId"})
 public abstract class AbstractModelPacket extends PacketImpl {
 
     private String resourceClass;
@@ -21,13 +24,11 @@ public abstract class AbstractModelPacket extends PacketImpl {
 
     @Override
     public void read(IPacketData data) {
-        this.resourceClass = data.next();
-        this.resourceId = Integer.parseInt(data.next());
     }
 
     @Override
     public String write() {
-        return buildDefault().build(this.getResourceClass()).build(this.getResourceId()).toString();
+        return CoreSerializer.get().serialize(this).get();
     }
 
     public String getResourceClass() {

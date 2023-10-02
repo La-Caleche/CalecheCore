@@ -26,6 +26,8 @@ public interface Model {
 
     void expireNow();
 
+    boolean expire();
+
     void refresh();
 
     void saved();

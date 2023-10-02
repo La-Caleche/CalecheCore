@@ -6,7 +6,7 @@ public interface IPacket {
 
     String id();
 
-    UUID UUID();
+    UUID getUUID();
     
     void read(IPacketData data);
 
@@ -15,11 +15,5 @@ public interface IPacket {
     String write();
 
     Object handle();
-
-    IPacketBuilder getBuilder();
-
-    IPacketBuilder buildDefault();
-
-    StringBuilder build();
 
 }

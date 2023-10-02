@@ -3,6 +3,7 @@ package fr.lacaleche.core.utils.jyaml.file;
 import fr.lacaleche.core.utils.jyaml.ConfigurationSection;
 import fr.lacaleche.core.utils.jyaml.serialization.ConfigurationSerializable;
 import fr.lacaleche.core.utils.jyaml.serialization.ConfigurationSerialization;
+import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.nodes.Node;
 import org.yaml.snakeyaml.representer.Representer;
 
@@ -12,6 +13,7 @@ import java.util.Map;
 public class YamlRepresenter extends Representer {
 
     public YamlRepresenter() {
+        super(new DumperOptions());
         this.multiRepresenters.put(ConfigurationSection.class, new RepresentConfigurationSection());
         this.multiRepresenters.put(ConfigurationSerializable.class, new RepresentConfigurationSerializable());
     }

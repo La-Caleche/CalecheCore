@@ -3,23 +3,22 @@ package fr.lacaleche.core.utils.redis.packet;
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.redis.packet.annotations.Packet;
 import fr.lacaleche.core.utils.redis.packet.interfaces.IPacket;
-import fr.lacaleche.core.utils.redis.packet.interfaces.IPacketBuilder;
 import fr.lacaleche.core.utils.redis.packet.interfaces.IPacketData;
+import fr.lacaleche.core.utils.serializer.annotations.Serializer;
 
 import java.util.UUID;
 
+@Serializer(variables = {"id", "uuid", "from"})
 public abstract class PacketImpl implements IPacket {
 
-    private IPacketBuilder builder;
     private UUID uuid;
     private String from;
 
-    @Override
-    public IPacketBuilder getBuilder() {
-        if (builder == null) builder = new PacketBuilder();
-        return builder;
+    public PacketImpl() {
+        this.uuid = UUID.randomUUID();
+        this.from = Core.get().getHost();
     }
-    
+
     @Override
     public String id() {
         if (this.getClass().isAnnotationPresent(Packet.class)) {
@@ -28,24 +27,13 @@ public abstract class PacketImpl implements IPacket {
     }
 
     @Override
-    public UUID UUID() {
-        if (uuid == null) uuid = UUID.randomUUID();
+    public UUID getUUID() {
         return uuid;
     }
 
     @Override
     public void setFrom(String from) {
         this.from = from;
-    }
-
-    @Override
-    public IPacketBuilder buildDefault() {
-        return getBuilder().build(id()).build(UUID()).build(this.from == null || this.from.isEmpty() ? Core.get().getHost() : this.from);
-    }
-
-    @Override
-    public StringBuilder build() {
-        return getBuilder().getStringBuilder();
     }
 
     @Override

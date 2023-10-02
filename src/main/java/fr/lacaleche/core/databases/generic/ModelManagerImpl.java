@@ -39,7 +39,7 @@ public class ModelManagerImpl implements ModelManager {
 
     @Override
     public boolean delete(Model model) {
-        if (model == null) return false;
+        if (model == null || !model.expire()) return false;
 
         List<Model> modelList = this.models.getOrDefault(model.getEntityName(), new ArrayList<>());
         modelList.remove(model);

@@ -153,6 +153,11 @@ public class SqlModel implements ISqlModel {
     }
 
     @Override
+    public boolean expire() {
+        return true;
+    }
+
+    @Override
     public void refresh() {
         new RefreshModelQuery<>(this, Core.get().<SqlDatabase>getDatabase().getDatastore(), this, (sqlBuilder) -> sqlBuilder.where(new Where("id", this.getId())));
     }

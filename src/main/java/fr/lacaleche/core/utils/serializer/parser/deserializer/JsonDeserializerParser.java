@@ -2,6 +2,7 @@ package fr.lacaleche.core.utils.serializer.parser.deserializer;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.*;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.serializer.interfaces.IDeserializer;
 import org.joor.Reflect;
 
