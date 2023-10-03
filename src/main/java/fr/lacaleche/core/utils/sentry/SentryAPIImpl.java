@@ -37,11 +37,6 @@ public class SentryAPIImpl implements SentryAPI {
     }
 
     @Override
-    public void captureException(Throwable exception, SentryLevel level) {
-        this.captureException(exception);
-    }
-    
-    @Override
     public void captureMessage(String message, SentryLevel level) {
         Sentry.captureMessage(message, level);
         if (Core.get().inDev()) Logger.log(level, message);

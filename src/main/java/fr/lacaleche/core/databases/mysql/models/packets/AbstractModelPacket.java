@@ -1,12 +1,10 @@
 package fr.lacaleche.core.databases.mysql.models.packets;
 
-import fr.lacaleche.core.databases.generic.ModelFilter;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 import fr.lacaleche.core.utils.redis.packet.interfaces.IPacketData;
-import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
-import fr.lacaleche.core.utils.serializer.annotations.Serializer;
-import fr.lacaleche.core.utils.serializer.interfaces.CoreSerializer;
+import fr.lacaleche.core.utils.seripet.annotations.Serializer;
+import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
 
 @Serializer(variables = {"resourceClass", "resourceId"})
 public abstract class AbstractModelPacket extends PacketImpl {
