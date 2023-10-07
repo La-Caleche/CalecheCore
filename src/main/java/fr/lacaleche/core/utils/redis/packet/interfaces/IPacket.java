@@ -8,12 +8,8 @@ public interface IPacket {
 
     UUID getUUID();
     
-    void read(IPacketData data);
-
     void setFrom(String from);
 
     String write();
-
-    Object handle();
 
 }

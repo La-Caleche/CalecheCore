@@ -1,0 +1,62 @@
+package fr.lacaleche.core.utils.seripet;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
+import fr.lacaleche.core.utils.seripet.impl.DeserializerImpl;
+import fr.lacaleche.core.utils.seripet.impl.SerializerImpl;
+import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
+import fr.lacaleche.core.utils.seripet.interfaces.DeserializedResult;
+import fr.lacaleche.core.utils.seripet.interfaces.SerializedResult;
+import fr.lacaleche.core.utils.seripet.strategy.SeripetStrategyFactory;
+import fr.lacaleche.core.utils.seripet.typesconverter.TypeConverterFactory;
+
+public class Seripet implements CoreSerializer {
+    
+    private static CoreSerializer instance;
+    private final SeripetStrategyFactory strategyFactory;
+    private final TypeConverterFactory typeConverterFactory;
+    
+    public Seripet() {
+        instance = this;
+        this.strategyFactory = new SeripetStrategyFactory();
+        this.typeConverterFactory = new TypeConverterFactory();
+    }
+    
+    public static CoreSerializer getInstance() {
+        if (instance == null) return new Seripet();
+        return instance;
+    }
+    
+    @Override
+    public SerializedResult serialize(Object object) {
+        return new SerializerImpl().serialize(object);
+    }
+
+    @Override
+    public <T> DeserializedResult<T> deserialize(String json, Class<T> clazz) {
+        return new DeserializerImpl().deserialize(this.toJson(json), clazz);
+    }
+
+    @Override
+    public JsonNode toJson(String json) {
+        try {
+            return new ObjectMapper().readValue(json, JsonNode.class);
+        } catch (JsonProcessingException exception) {
+            SentryAPIImpl.getInstance().captureException(exception);
+            return null;
+        }
+    }
+
+    @Override
+    public SeripetStrategyFactory getFactory() {
+        return strategyFactory;
+    }
+
+    @Override
+    public TypeConverterFactory getTypeConverterFactory() {
+        return typeConverterFactory;
+    }
+
+}

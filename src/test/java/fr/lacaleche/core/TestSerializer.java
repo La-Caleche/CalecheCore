@@ -2,10 +2,16 @@ package fr.lacaleche.core;
 
 import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.logger.Logger;
-import fr.lacaleche.core.utils.serializer.annotations.Serializer;
-import fr.lacaleche.core.utils.serializer.interfaces.CoreSerializer;
+import fr.lacaleche.core.utils.seripet.annotations.Serializer;
+import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
+import fr.lacaleche.core.utils.seripet.interfaces.DeserializedResult;
+import fr.lacaleche.core.utils.seripet.interfaces.SerializedResult;
+import org.apache.commons.lang3.builder.MultilineRecursiveToStringStyle;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class TestSerializer {
@@ -13,30 +19,23 @@ public class TestSerializer {
     public static void main(String[] args) {
         TestClass testClass = new TestClass("Hello World", 42, 3.14, true);
 
-        String serialized = CoreSerializer.get().serialize(testClass).get();
+        SerializedResult serializedResult = CoreSerializer.get().serialize(testClass);
+        if (serializedResult.failed()) {
+            Logger.catchThrowable("Serialization failed", serializedResult.getException());
+            return;
+        }
+        Logger.info("Serialized: " + serializedResult.get());
 
-        TestClass deserialized = CoreSerializer.get().deserialize(serialized, TestClass.class);
+        DeserializedResult<TestClass> deserializedResult = CoreSerializer.get().deserialize(serializedResult.get(), TestClass.class);
+        if (deserializedResult.failed()) {
+            Logger.catchThrowable("Deserialization failed", deserializedResult.getException());
+            return;
+        }
 
-        Logger.info("Serialized: " + serialized);
         Logger.info("====================================");
-        Logger.info("Deserialized: " + deserialized);
-        Logger.info("text : " + deserialized.text);
-        Logger.info("i : " + deserialized.i);
-        Logger.info("d : " + deserialized.d);
-        Logger.info("b : " + deserialized.b);
-        Logger.info("classB.text : " + deserialized.classB.text);
-        Logger.info("classB.subText : " + deserialized.classB.subText);
-        Logger.info("classB.token : " + deserialized.classB.token);
-        Logger.info("classC.i : " + deserialized.classC.i);
-        Logger.info("classC.text : " + deserialized.classC.text);
-        Logger.info("classC.subText : " + deserialized.classC.subText);
-        Logger.info("map : " + deserialized.map);
-        Logger.info("map.get(\"i\") : " + deserialized.map.get("i"));
-        Logger.info("map.get(\"i*2\") : " + deserialized.map.get("i*2"));
-        Logger.info("map.get(\"i*5\") : " + deserialized.map.get("i*5"));
-        Logger.info("type of map.get(\"i\") : " + deserialized.map.get("i").getClass().getName());
-        Logger.info("type of map.get(\"i*2\") : " + deserialized.map.get("i*2").getClass().getName());
-        Logger.info("type of map.get(\"i*5\") : " + deserialized.map.get("i*5").getClass().getName());
+        deserializedResult.log();
+
+        Logger.info("result.classC.text = '%s'", deserializedResult.get().classC.text);
     }
 
     @Serializer(variables = {"text", "i", "d", "b", "map", "classB", "classC"})
@@ -63,23 +62,32 @@ public class TestSerializer {
             this.map.put("i*2", this.i * 2);
             this.map.put("i*5", this.i * 5);
 
-            this.classB = new ClassB(this.text + " " + this.i + " " + this.d + " " + this.b);
+            this.classB = new ClassB(this.text + " " + this.i + " " + this.d + " " + this.b, TestEnum.TEST_3);
             this.classC = new ClassC(42, "This is a test");
         }
 
     }
 
-    @Serializer(variables = {"text", "subText", "randomText"})
+    @Serializer(variables = {"text", "subText", "token", "testEnum", "list"})
     private static class ClassB {
 
         public String text;
         public String subText;
         public Token token;
+        public TestEnum testEnum;
 
-        public ClassB(String text) {
+        public List<Integer> list;
+
+        public ClassB(String text, TestEnum testEnum) {
+            this.list = new ArrayList<>();
             this.text = text;
             this.subText = this.text.chars().map(c -> c == ' ' ? ' ' : '*').collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString();
-            this.token = new Token(8);
+            this.token = new Token(8, false);
+            this.testEnum = testEnum;
+
+            this.list.add(1);
+            this.list.add(21);
+            this.list.add(42);
         }
 
         public String token() {
@@ -96,14 +104,36 @@ public class TestSerializer {
 
     }
 
-    @Serializer(variables = {"i"})
+    @Serializer(variables = {"i", "randomText"})
     private static class ClassC extends ClassB {
 
         public int i;
 
         public ClassC(int i, String text) {
-            super(text);
+            super(text, TestEnum.TEST_2);
             this.i = i;
+        }
+
+        public String randomText() {
+            return new Token(8, false).getToken();
+        }
+
+    }
+
+    private static enum TestEnum {
+
+        TEST_1("Test 1"),
+        TEST_2("Test 2"),
+        TEST_3("Test 3");
+
+        private final String text;
+
+        TestEnum(String text) {
+            this.text = text;
+        }
+
+        public String getText() {
+            return text;
         }
 
     }

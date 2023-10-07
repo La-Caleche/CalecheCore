@@ -3,8 +3,10 @@ package fr.lacaleche.core.utils.redis.packet;
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.redis.packet.annotations.Packet;
 import fr.lacaleche.core.utils.redis.packet.interfaces.IPacket;
-import fr.lacaleche.core.utils.redis.packet.interfaces.IPacketData;
-import fr.lacaleche.core.utils.serializer.annotations.Serializer;
+import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
+import fr.lacaleche.core.utils.seripet.annotations.Serializer;
+import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
+import fr.lacaleche.core.utils.seripet.interfaces.SerializedResult;
 
 import java.util.UUID;
 
@@ -37,16 +39,13 @@ public abstract class PacketImpl implements IPacket {
     }
 
     @Override
-    public void read(IPacketData data) {}
-
-    @Override
     public String write() {
-        return null;
-    }
-
-    @Override
-    public Object handle() {
-        return null;
+        SerializedResult result = CoreSerializer.get().serialize(this);
+        if (result.failed()) {
+            SentryAPIImpl.getInstance().captureException(result.getException());
+            return "";
+        }
+        return result.get();
     }
 
 }

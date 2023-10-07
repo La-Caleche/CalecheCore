@@ -5,9 +5,9 @@ import fr.lacaleche.core.utils.promises.interfaces.Reject;
 import fr.lacaleche.core.utils.promises.interfaces.Resolve;
 import fr.lacaleche.core.utils.redis.packet.enums.PacketType;
 import fr.lacaleche.core.utils.redis.packet.transaction.enums.TransactionResult;
-import fr.lacaleche.core.utils.serializer.annotations.Serializer;
+import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 
-@Serializer(variables = {"token", "packetType"})
+@Serializer(variables = {"token", "packetType", "response", "result"})
 public abstract class TransactionalPacket extends PacketImpl {
 
     private Token token;
