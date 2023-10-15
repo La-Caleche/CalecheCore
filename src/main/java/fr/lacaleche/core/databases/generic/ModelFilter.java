@@ -66,12 +66,12 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
 
         if (cache != null) {
             Set<T> cached = Core.get().getModelManager().get(model).stream().filter(cache).collect(Collectors.toUnmodifiableSet());
-            if (cached.size() > 0) {
+            if (!cached.isEmpty()) {
                 return cached.stream();
             }
         }
 
-        if (disableSql && sql != null) Logger.warn("You are trying to disable sql but you have a sql predicate");
+        if (disableSql && sql != null) Logger.warn("You are trying to disable sql but you have defined an sql predicate");
 
         if (!disableSql) {
             ISelectQuery<T> query = core.<SqlDatabase>getDatabase().getDatastore().find(model, parent, sql);
@@ -80,7 +80,7 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
                     streamResult.filter(cache).collect(Collectors.toUnmodifiableSet()) :
                     streamResult.collect(Collectors.toUnmodifiableSet());
 
-            if (result.size() > 0) {
+            if (!result.isEmpty()) {
                 return result.stream();
             }
         }
@@ -93,7 +93,7 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
         Core core = Core.get();
 
         Set<T> all = this.getAll().collect(Collectors.toUnmodifiableSet());
-        if (all.size() > 0) {
+        if (!all.isEmpty()) {
             return all.iterator().next();
         }
 

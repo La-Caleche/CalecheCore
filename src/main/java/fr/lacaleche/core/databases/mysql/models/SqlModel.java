@@ -20,6 +20,7 @@ import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.commons.pairs.IPair;
 import fr.lacaleche.core.utils.commons.pairs.Pair;
+import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import org.joor.Reflect;
 
 import java.sql.Timestamp;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+@Serializer(variables = {"id"})
 public class SqlModel implements ISqlModel {
 
     private Token cacheExpirationToken;

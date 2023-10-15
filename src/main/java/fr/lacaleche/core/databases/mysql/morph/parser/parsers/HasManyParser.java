@@ -60,14 +60,13 @@ public class HasManyParser<T> extends AbstractParser<T> {
             final String finalIdColumnName = idColumnName;
 
             if (hasMany.table().isEmpty()) {
-                List<Integer> ids = this.getHasManyIds(this.getTable(hasMany.clazz()), hasMany.field(), hasMany.targetField(), tId);
+                Stream<SqlModel> models = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasMany.clazz()).parent(t).cache(model -> {
+                    Reflect modelReflect = Reflect.on(model);
+                    return modelReflect.get(hasMany.field()).equals(tId);
+                }).sql(sql -> sql.where(new Where(hasMany.field(), tId))).getAll();
+                List<SqlModel> refs = models.collect(Collectors.toList());
 
-                if (!ids.isEmpty()) {
-                    Stream<SqlModel> models = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasMany.clazz()).parent(t).cache(model -> ids.contains(model.getId())).sql(sql -> sql.whereIn(new WhereIn(finalIdColumnName, ids))).getAll();
-                    List<SqlModel> refs = models.collect(Collectors.toList());
-
-                    this.setValue(reflect, f.getName(), refs);
-                } else this.setValue(reflect, f.getName(), new ArrayList<>());
+                this.setValue(reflect, f.getName(), refs.isEmpty() ? new ArrayList<>() : refs);
                 continue;
             }
 
