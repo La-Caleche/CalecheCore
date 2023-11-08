@@ -1,9 +1,11 @@
 package fr.lacaleche.core.utils.redis.packet;
 
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.promises.interfaces.Reject;
 import fr.lacaleche.core.utils.promises.interfaces.Resolve;
 import fr.lacaleche.core.utils.redis.packet.enums.PacketType;
+import fr.lacaleche.core.utils.redis.packet.transaction.Transaction;
 import fr.lacaleche.core.utils.redis.packet.transaction.enums.TransactionResult;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 
@@ -63,5 +65,13 @@ public abstract class TransactionalPacket extends PacketImpl {
 
     public void setResult(TransactionResult result) {
         this.result = result;
+    }
+
+    @Override
+    public String write() {
+        if (getPacketType() == PacketType.REQUEST) {
+            Core.get().getTransactionManager().registerTransaction(new Transaction(this, this.getToken(), this.getResolve(), this.getReject()));
+        }
+        return super.write();
     }
 }

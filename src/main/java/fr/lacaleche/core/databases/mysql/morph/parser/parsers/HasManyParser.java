@@ -4,10 +4,7 @@ import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.generic.ModelFilter;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
-import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
-import fr.lacaleche.core.databases.mysql.models.annotations.Entity;
-import fr.lacaleche.core.databases.mysql.models.annotations.HasMany;
-import fr.lacaleche.core.databases.mysql.models.annotations.Id;
+import fr.lacaleche.core.databases.mysql.models.annotations.*;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.WhereIn;
@@ -62,7 +59,15 @@ public class HasManyParser<T> extends AbstractParser<T> {
             if (hasMany.table().isEmpty()) {
                 Stream<SqlModel> models = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasMany.clazz()).parent(t).cache(model -> {
                     Reflect modelReflect = Reflect.on(model);
-                    return modelReflect.get(hasMany.field()).equals(tId);
+                    String field = hasMany.field();
+
+                    if (modelReflect.fields().containsKey(field))
+                        return this.compareIdWithField(modelReflect, field, tId);
+
+                    field = this.searchField(field, model);
+                    if (field == null) return false;
+
+                    return this.compareIdWithField(modelReflect, field, tId);
                 }).sql(sql -> sql.where(new Where(hasMany.field(), tId))).getAll();
                 List<SqlModel> refs = models.collect(Collectors.toList());
 
@@ -86,6 +91,19 @@ public class HasManyParser<T> extends AbstractParser<T> {
         }
     }
 
+    private boolean compareIdWithField(Reflect reflect, String field, int id) {
+        Object result = reflect.get(field);
+        if (result == null) return false;
+
+        if (result instanceof Integer integer)
+            return integer == id;
+        else if (result instanceof SqlModel sqlModel)
+            return sqlModel.getId() == id;
+        else if (result instanceof String string)
+            return Integer.parseInt(string) == id;
+        return false;
+    }
+
     private void checkBelongs(HasMany hasMany, List<Integer> ids) {
         Class<SqlModel> hasManyClazz = (Class<SqlModel>) hasMany.clazz();
         if (!this.getAnnotatedFields(hasManyClazz, BelongsTo.class).isEmpty()) {
@@ -95,6 +113,24 @@ public class HasManyParser<T> extends AbstractParser<T> {
                 new ModelFilter<SqlModel>().model((Class<SqlModel>) bField.getType()).sql(sql -> sql.whereIn(new WhereIn(belongsTo.column(), ids))).getAll();
             }
         }
+    }
+
+    private String searchField(String dbName, Object object) {
+        Class<?> clazz = (Class<?>) object.getClass();
+        if (!this.getAnnotatedFields(clazz, BelongsTo.class).isEmpty()) {
+            for (Field bField : this.getAnnotatedFields(clazz, BelongsTo.class)) {
+                BelongsTo belongsTo = bField.getAnnotation(BelongsTo.class);
+                if (belongsTo.column().equals(dbName))
+                    return bField.getName();
+            }
+        } else if (!this.getAnnotatedFields(clazz, Property.class).isEmpty()) {
+            for (Field bField : this.getAnnotatedFields(clazz, Property.class)) {
+                Property property = bField.getAnnotation(Property.class);
+                if (property.column().equals(dbName))
+                    return bField.getName();
+            }
+        }
+        return null;
     }
 
     private List<Integer> getHasManyIds(HasMany hasMany, int tId) throws SQLException {

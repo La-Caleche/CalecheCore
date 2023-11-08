@@ -109,4 +109,13 @@ public class ModelManagerImpl implements ModelManager {
         return entity;
     }
 
+    @Override
+    public void flushCache() {
+        List<Model> toFlush = this.models.values().stream().flatMap(Collection::stream).toList();
+        toFlush.forEach(Model::expireNow);
+        this.models.clear();
+
+        this.expirationTimers.values().forEach(Timer::cancel);
+        this.expirationTimers.clear();
+    }
 }

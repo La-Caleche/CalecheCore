@@ -18,4 +18,6 @@ public interface ModelManager {
 
     void expireNow(Model model);
 
+    void flushCache();
+
 }

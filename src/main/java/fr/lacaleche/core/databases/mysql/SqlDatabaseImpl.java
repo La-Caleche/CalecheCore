@@ -15,13 +15,16 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.*;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class SqlDatabaseImpl implements SqlDatabase {
 
     private static final int REFRESH_TIME = 5 * 60 * 1000;
 
     private Connection connection;
-    private Timer timerConnection;
+    private ScheduledExecutorService scheduler;
     private final Datastore datastore;
 
     private List<IPair<Integer, Class<? extends AbstractParser>>> parsers;
@@ -57,15 +60,12 @@ public class SqlDatabaseImpl implements SqlDatabase {
 
         if (!this.connect()) return false;
 
-        if (this.timerConnection == null) {
-            this.timerConnection = new Timer();
-            this.timerConnection.schedule(new TimerTask() {
-                public void run() {
-                    refreshConnection();
-                }
-            }, REFRESH_TIME, REFRESH_TIME);
+        if (this.scheduler == null) {
+            this.scheduler = Executors.newScheduledThreadPool(1);
+            scheduler.scheduleAtFixedRate(this::refreshConnection, REFRESH_TIME, REFRESH_TIME, TimeUnit.MILLISECONDS);
         }
 
+        Logger.info("SQL Connection opened!");
         return true;
     }
 
@@ -78,15 +78,25 @@ public class SqlDatabaseImpl implements SqlDatabase {
     public boolean closeConnection(boolean systemExit) {
         try {
             Class.forName("com.mysql.cj.protocol.ExportControlled");
-            this.connection.close();
-            if (systemExit)
-                this.timerConnection.cancel();
-            return true;
+            if (systemExit) {
+                scheduler.shutdown();
+                try {
+                    if (!scheduler.awaitTermination(5, TimeUnit.SECONDS))
+                        scheduler.shutdownNow();
+                } catch (InterruptedException e) {
+                    scheduler.shutdownNow();
+                }
+            }
+
+            if (connection != null && !connection.isClosed())
+                connection.close();
         } catch (Exception e) {
             Logger.err("Erreur à la fermeture des connexions SQL:" + e.getMessage());
             SentryAPIImpl.getInstance().captureException(e);
             return false;
         }
+        Logger.info("SQL Connection closed!");
+        return true;
     }
 
     @Override
@@ -114,7 +124,6 @@ public class SqlDatabaseImpl implements SqlDatabase {
             Logger.err("SQL ERROR:" + e.getMessage());
             SentryAPIImpl.getInstance().captureException(e);
         }
-
     }
 
     private boolean connect() {

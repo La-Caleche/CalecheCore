@@ -22,8 +22,8 @@ import java.util.stream.Stream;
  */
 public class ModuleHandler implements IModuleHandler {
 
-    private Map<Integer, IPair<Class<? extends IModule>, IModule>> modules = new HashMap<>();
-    private int index = 0;
+    protected Map<Integer, IPair<Class<? extends IModule>, IModule>> modules = new HashMap<>();
+    protected int index = 0;
 
 
     public ModuleHandler() {

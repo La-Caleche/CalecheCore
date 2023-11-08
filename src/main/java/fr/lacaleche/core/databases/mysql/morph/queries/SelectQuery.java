@@ -7,6 +7,7 @@ import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuild
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 
 import java.lang.reflect.InvocationTargetException;
