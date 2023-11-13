@@ -4,11 +4,12 @@ package fr.lacaleche.core.utils.redis.exceptions;
 import fr.lacaleche.core.utils.redis.packet.interfaces.IPacket;
 
 import java.io.IOException;
+import java.util.Locale;
 
 public class BadPacketException extends IOException {
 
 	public BadPacketException(int packetId) {
-		super("No packet for id " + packetId + " (0x" + Integer.toHexString(packetId).toUpperCase() + ")");
+		super("No packet for id " + packetId + " (0x" + Integer.toHexString(packetId).toUpperCase(Locale.ROOT) + ")");
 	}
 
 	public BadPacketException(Class<? extends IPacket> clazz) {

@@ -19,7 +19,7 @@ public class MathsUtils {
             return false;
         }
         try {
-            double d = Double.parseDouble(value);
+            Double.parseDouble(value);
         } catch (NumberFormatException nfe) {
             return false;
         }
