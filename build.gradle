@@ -28,3 +28,9 @@ dependencies {
     testImplementation rootProject.lcDependencies.reflections
     testImplementation rootProject.lcDependencies.okHttp
 }
+
+tasks.withType(JavaCompile).configureEach {
+    options.errorprone {
+        excludedPaths = ".*/fr/lacaleche/core/utils/jyaml/.*"
+    }
+}

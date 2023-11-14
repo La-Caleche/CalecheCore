@@ -91,8 +91,6 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
 
     @Override
     public T getOne() {
-        Core core = Core.get();
-
         Set<T> all = this.getAll().collect(Collectors.toUnmodifiableSet());
         if (!all.isEmpty()) {
             return all.iterator().next();

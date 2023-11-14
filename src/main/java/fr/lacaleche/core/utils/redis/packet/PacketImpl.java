@@ -39,6 +39,11 @@ public abstract class PacketImpl implements IPacket {
     }
 
     @Override
+    public String getFrom() {
+        return from;
+    }
+
+    @Override
     public String write() {
         SerializedResult result = CoreSerializer.get().serialize(this);
         if (result.failed()) {

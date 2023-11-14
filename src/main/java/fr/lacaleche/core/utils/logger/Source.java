@@ -20,7 +20,7 @@ public class Source {
         StackTraceElement[] elems = Thread.currentThread().getStackTrace();
         for (int i = elems.length - 1; i >= 0; i--) {
             if (elems[i].getClassName().startsWith("fr.lacaleche.")) {
-                return new Source(elems[i].getClassName().split("\\.")[2]);
+                return new Source(Iterables.get(Splitter.on('.').split(elems[i].getClassName()), 2));
             }
         }
         return new Source(Core.get().getAppName());

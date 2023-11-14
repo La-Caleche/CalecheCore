@@ -16,8 +16,4 @@ public interface IPair<L, R> {
 
     boolean equals(L left, R right);
 
-    int hashCode();
-
-    String toString();
-
 }

@@ -20,9 +20,5 @@ public interface ITriple<L, M, R> {
 
     boolean equals(L left, M middle, R right);
 
-    int hashCode();
-
-    String toString();
-
 
 }

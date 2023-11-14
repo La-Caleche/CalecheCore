@@ -14,11 +14,9 @@ import java.util.List;
 
 public abstract class FeatureManagerImpl implements IFeatureManager {
 
-    private IModule module;
     private final List<IFeature<?>> features;
 
-    public FeatureManagerImpl(IModule module) {
-        this.module = module;
+    public FeatureManagerImpl() {
         this.features = new ArrayList<>();
     }
 

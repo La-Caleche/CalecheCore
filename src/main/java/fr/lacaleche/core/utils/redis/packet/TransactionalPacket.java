@@ -9,6 +9,9 @@ import fr.lacaleche.core.utils.redis.packet.transaction.Transaction;
 import fr.lacaleche.core.utils.redis.packet.transaction.enums.TransactionResult;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Serializer(variables = {"token", "packetType", "response", "result"})
 public abstract class TransactionalPacket extends PacketImpl {
 
@@ -35,8 +38,21 @@ public abstract class TransactionalPacket extends PacketImpl {
         return packetType;
     }
 
-    public <T> T getResponse() {
-        return (T) response;
+    public Object getResponse() {
+        return response;
+    }
+
+    public <T> T getResponseAs(Class<T> clazz) {
+        return clazz.cast(response);
+    }
+
+    public <T> List<T> getResponseAsList(Class<T> clazz) {
+        if (!(response instanceof List<?> list)) return List.of();
+
+        List<T> newList = new ArrayList<>();
+        for (Object object : list)
+            newList.add(clazz.cast(object));
+        return newList;
     }
 
     public TransactionResult getResult() {

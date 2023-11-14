@@ -244,9 +244,8 @@ public class SqlModel implements ISqlModel {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        SqlModel sqlModel = (SqlModel) o;
-        return id == sqlModel.id;
+        if (o instanceof SqlModel sqlModel) return id == sqlModel.id;
+        return false;
     }
 
     @Override

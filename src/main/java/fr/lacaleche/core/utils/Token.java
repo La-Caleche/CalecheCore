@@ -58,10 +58,9 @@ public class Token {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Token token1 = (Token) o;
-        return size == token1.size &&
-                Objects.equals(token, token1.token);
+        if (o instanceof Token _token) return size == _token.size &&
+                Objects.equals(token, _token.token);
+        return false;
     }
 
     @Override

@@ -28,7 +28,6 @@ public class MapStrategy extends AbstractStrategy<Map<?, ?>> {
 
     @Override
     public void serialize(String field, Object value, ObjectNode node) {
-        Reflect r = Reflect.on(value);
         Map<?, ?> map = (Map<?, ?>) value;
 
         SeripetStrategyFactory factory = CoreSerializer.get().getFactory();
@@ -77,7 +76,9 @@ public class MapStrategy extends AbstractStrategy<Map<?, ?>> {
             assert valueConverter != null;
 
             node.fieldNames().forEachRemaining(s -> map.put(keyConverter.convert(s), valueConverter.convert(node.get(s))));
-        } catch (ClassNotFoundException ignored) {}
+        } catch (ClassNotFoundException exception) {
+            Logger.customDebugWCheck("MapStrategy", "Their is no class for the map key or value : %s", exception.getMessage());
+        }
 
         return map;
     }

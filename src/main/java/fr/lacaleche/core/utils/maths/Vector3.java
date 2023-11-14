@@ -81,9 +81,8 @@ public class Vector3 {
         double sinAngle = Math.sin(-angle);
         double cosAngle = Math.cos(-angle);
 
-        return this.cross(axis.multiply(sinAngle)).add( //Rotation on local X
-                (this.multiply(cosAngle)).add( //Rotation on local Z
-                        axis.multiply(this.dot(axis.multiply(1 - cosAngle))))); //Rotation on local Y
+        return this.cross(axis.multiply(sinAngle))
+                .add(this.multiply(cosAngle)).add(axis.multiply(this.dot(axis.multiply(1 - cosAngle))));
     }
 
     public Vector3 lerp(Vector3 dest, double lerpFactor) {

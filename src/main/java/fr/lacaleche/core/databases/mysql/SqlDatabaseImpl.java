@@ -17,6 +17,7 @@ import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 public class SqlDatabaseImpl implements SqlDatabase {
@@ -65,7 +66,7 @@ public class SqlDatabaseImpl implements SqlDatabase {
             scheduler.scheduleAtFixedRate(this::refreshConnection, REFRESH_TIME, REFRESH_TIME, TimeUnit.MILLISECONDS);
         }
 
-        Logger.info("SQL Connection opened!");
+        Logger.customDebugWCheck("SQL Connection opened!");
         return true;
     }
 
@@ -95,7 +96,7 @@ public class SqlDatabaseImpl implements SqlDatabase {
             SentryAPIImpl.getInstance().captureException(e);
             return false;
         }
-        Logger.info("SQL Connection closed!");
+        Logger.customDebugWCheck("SQL Connection closed!");
         return true;
     }
 

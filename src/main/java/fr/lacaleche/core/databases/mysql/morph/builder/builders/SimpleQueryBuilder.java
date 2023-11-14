@@ -1,5 +1,6 @@
 package fr.lacaleche.core.databases.mysql.morph.builder.builders;
 
+import com.google.common.base.Splitter;
 import com.mysql.cj.QueryReturnType;
 import com.mysql.cj.jdbc.ClientPreparedStatement;
 import fr.lacaleche.core.databases.mysql.morph.builder.SqlQueryBuilder;
@@ -19,12 +20,12 @@ public class SimpleQueryBuilder<T> extends SqlQueryBuilder<T> {
         super(query);
         this.stringQuery = stringQuery;
 
-        String[] split = stringQuery.split(" ");
-        for (int i = 0; i < split.length; i++) {
-            if (split[i].equalsIgnoreCase("FROM") ||
-                    split[i].equalsIgnoreCase("UPDATE") ||
-                    split[i].equalsIgnoreCase("INTO")) {
-                this.setTable(split[i + 1]);
+        List<String> split = Splitter.on(' ').splitToList(stringQuery);
+        for (int i = 0; i < split.size(); i++) {
+            if (split.get(i).equalsIgnoreCase("FROM") ||
+                    split.get(i).equalsIgnoreCase("UPDATE") ||
+                    split.get(i).equalsIgnoreCase("INTO")) {
+                this.setTable(split.get(i + 1));
                 break;
             }
         }

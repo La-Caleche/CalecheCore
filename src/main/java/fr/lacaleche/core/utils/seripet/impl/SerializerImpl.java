@@ -2,6 +2,8 @@ package fr.lacaleche.core.utils.seripet.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.google.common.base.Splitter;
+import com.google.common.collect.Iterables;
 import fr.lacaleche.core.utils.seripet.Seripet;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import fr.lacaleche.core.utils.seripet.exceptions.SerializationException;
@@ -49,7 +51,7 @@ public class SerializerImpl implements ISerializer {
         if (vars.isEmpty()) throw new SerializationException("Their is no variables defined in your serializers for " + object.getClass().getName());
 
         vars.forEach(var -> {
-            String fieldName = var.split("\\.")[0];
+            String fieldName = Iterables.get(Splitter.on('.').split(var), 0);
             Object fieldValue = reflect.fields().containsKey(fieldName) ? reflect.field(fieldName).get() : reflect.call(fieldName).get();
 
             if (fieldValue == null) {

@@ -35,7 +35,6 @@ public class HasOneParser<T> extends AbstractParser<T> {
 
         for (Field f : this.getHasOne()) {
             HasOne hasOne = f.getAnnotation(HasOne.class);
-            Class<?> clazz = f.getType();
 
             if (hasOne.table().isEmpty()) {
                 SqlModel ref = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasOne.clazz()).parent(t).sql((sql) -> sql.where(new Where(hasOne.field(), tId))).getOne();

@@ -27,7 +27,6 @@ public class ListStrategy extends AbstractStrategy<List<?>> {
 
     @Override
     public void serialize(String field, Object value, ObjectNode node) {
-        Reflect r = Reflect.on(value);
         List<?> list = (List<?>) value;
 
         SeripetStrategyFactory factory = CoreSerializer.get().getFactory();
@@ -77,7 +76,9 @@ public class ListStrategy extends AbstractStrategy<List<?>> {
             assert valueConverter != null;
 
             values.forEach(value -> list.add(valueConverter.convert(value)));
-        } catch (ClassNotFoundException ignored) {}
+        } catch (ClassNotFoundException exception) {
+            Logger.customDebugWCheck("ListStrategy", "Their is no class for the map key or value : %s", exception.getMessage());
+        }
 
         return list;
     }

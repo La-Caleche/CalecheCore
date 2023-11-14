@@ -171,7 +171,7 @@ public class CentralModuleManager implements ICentralModuleManager {
     @Override
     public Set<Class<? extends IModule>> getAvailableModules() {
         if (this.availableModules == null) {
-            List<ClassLoader> classLoadersList = new LinkedList<ClassLoader>();
+            List<ClassLoader> classLoadersList = new ArrayList<ClassLoader>();
             classLoadersList.add(ClasspathHelper.contextClassLoader());
             classLoadersList.add(ClasspathHelper.staticClassLoader());
             Core.get().getChilds().forEach(o -> classLoadersList.add(o.getClass().getClassLoader()));

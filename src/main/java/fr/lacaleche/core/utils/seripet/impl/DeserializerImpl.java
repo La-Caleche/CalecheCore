@@ -80,17 +80,6 @@ public class DeserializerImpl implements IDeserializer {
         return objectOutput;
     }
 
-    private <T> Field getField(T t, String name) {
-        try {
-            Arrays.stream(t.getClass().getDeclaredFields()).forEach(field -> {
-                Logger.info("Found field " + field.getName() + " in " + t.getClass().getName());
-            });
-            return t.getClass().getDeclaredField(name);
-        } catch (NoSuchFieldException exception) {
-            return null;
-        }
-    }
-
     private boolean methodExists(Object object, String name) {
         Class<?> t = object.getClass();
         boolean result = false;

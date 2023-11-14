@@ -15,8 +15,6 @@ public class PacketManagerImpl implements PacketManager {
     private Subscriber subscriber;
 
     public PacketManagerImpl(JedisFactory factory) {
-        Config apiConfig = Core.get().getConfig();
-
         this.publisher = new Publisher(factory);
         this.subscriber = new Subscriber();
         this.manager = new ProtocolManager();

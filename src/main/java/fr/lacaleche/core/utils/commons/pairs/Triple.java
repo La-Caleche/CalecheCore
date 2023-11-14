@@ -20,6 +20,7 @@ public class Triple<L, M, R> implements ITriple<L, M, R> {
         return this.left;
     }
 
+    @Override
     public M getMiddle() {
         return middle;
     }

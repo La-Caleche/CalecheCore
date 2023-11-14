@@ -10,6 +10,8 @@ public interface IPacket {
     
     void setFrom(String from);
 
+    String getFrom();
+
     String write();
 
 }

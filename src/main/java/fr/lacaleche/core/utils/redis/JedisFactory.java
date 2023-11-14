@@ -11,6 +11,7 @@ import redis.clients.jedis.JedisPoolConfig;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 public class JedisFactory {
@@ -54,13 +55,15 @@ public class JedisFactory {
 
     public void subscribe(String channel) {
         final Subscriber subscriber = this.getPacketManager().getSubscriber();
-        executorService.submit(() -> {
+        Future<?> future = executorService.submit(() -> {
             try (Jedis jedis = this.getPool().getResource()) {
                 jedis.clientSetname(Core.get().getAppName() + "-" + Core.get().getHost() + "-" + channel + "-subscriber");
                 subscriber.setJedis(jedis);
                 jedis.subscribe(subscriber, channel);
             }
         });
+        if (future.isDone())
+            Logger.customDebugWCheck("Jedis subscribed to %s", channel);
     }
 
     private void connect(JedisPoolConfig config, String host, int port, int timeout, String password) {
