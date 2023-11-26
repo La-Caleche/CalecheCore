@@ -1,11 +1,15 @@
 package fr.lacaleche.core.databases.mysql.morph.parser;
 
+import fr.lacaleche.core.Core;
+import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.annotations.Entity;
 import fr.lacaleche.core.databases.mysql.models.annotations.Id;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.InsertQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.UpdateQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.Parser;
+import fr.lacaleche.core.databases.mysql.morph.parser.strategy.interfaces.SqlStrategy;
+import fr.lacaleche.core.utils.logger.Logger;
 import org.joor.Reflect;
 
 import java.lang.annotation.Annotation;
@@ -123,11 +127,20 @@ public abstract class AbstractParser<T> implements Parser<T> {
     public void setValue(Reflect reflect, String name, Object value) {
         Map<String, Object> cachedValues = reflect.get("cachedValues");
 
+        SqlStrategy<?, ?> strategy = getDatabase().getSqlStrategyFactory().getStrategies()
+                .stream().filter(sqlStrategy -> sqlStrategy.supports(value.getClass())).findFirst()
+                .orElse(getDatabase().getSqlStrategyFactory().getDefaultStrategy());
+
         if (cachedValues != null) {
-            cachedValues.put(name, value);
+            cachedValues.put(name, strategy.fromDatabase(value));
         }
 
-        reflect.set(name, value);
+        reflect.set(name, strategy.fromDatabase(value));
+    }
+
+    @Override
+    public SqlDatabase getDatabase() {
+        return Core.get().getDatabase();
     }
 
     private Entity getEntity(Class<?> clazz) {

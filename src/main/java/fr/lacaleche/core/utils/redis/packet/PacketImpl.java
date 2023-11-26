@@ -13,7 +13,7 @@ import java.util.UUID;
 @Serializer(variables = {"id", "uuid", "from"})
 public abstract class PacketImpl implements IPacket {
 
-    private UUID uuid;
+    private final UUID uuid;
     private String from;
 
     public PacketImpl() {

@@ -4,8 +4,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.logger.Logger;
+import fr.lacaleche.core.utils.seripet.None;
+import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
+import fr.lacaleche.core.utils.seripet.interfaces.DeserializedResult;
 import fr.lacaleche.core.utils.seripet.interfaces.SerializedResult;
 import fr.lacaleche.core.utils.seripet.strategy.SeripetStrategyFactory;
 import fr.lacaleche.core.utils.seripet.strategy.interfaces.SeripetStrategy;
@@ -38,18 +42,24 @@ public class ListStrategy extends AbstractStrategy<List<?>> {
             return;
         }
 
-        Class<?> valueType = list.iterator().next().getClass();
+        Object first = list.iterator().next();
+        Class<?> valueType = this.getValueType(first);
+        ArrayNode valuesNode = new ObjectMapper().createArrayNode();
         SeripetStrategy<?> valueStrategy = factory.getStrategies().stream().filter(s -> s.supports(valueType)).findFirst().orElse(null);
 
-        if (valueStrategy == null) {
-            throw new RuntimeException("No strategy found for " + valueType.getName());
-        }
-
-        ArrayNode valuesNode = new ObjectMapper().createArrayNode();
-        list.forEach((o) -> valueStrategy.insert(o, valuesNode));
+        list.forEach((o) -> {
+            if (valueStrategy == null) {
+                SerializedResult result = CoreSerializer.get().serialize(o);
+                if (result.succeeded())
+                    valuesNode.add(result.getJsonNode());
+            } else {
+                valueStrategy.insert(o, valuesNode);
+            }
+        });
 
         ObjectNode obj = new ObjectMapper().createObjectNode();
-        obj.put("valueType", valueType.getName());
+        obj.put("__strategy", this.getClass().getName());
+        obj.put("__class", valueType.getName());
         obj.set("values", valuesNode);
         node.set(field, obj);
     }
@@ -63,24 +73,37 @@ public class ListStrategy extends AbstractStrategy<List<?>> {
 
     @Override
     public List<?> deserialize(JsonNode jsonNode) {
+        TypeConverterFactory converterFactory = CoreSerializer.get().getTypeConverterFactory();
         List<Object> list = new ArrayList<>();
+
         try {
-            Class<?> valueType = Class.forName(jsonNode.get("valueType").asText());
-
-            TypeConverterFactory converterFactory = CoreSerializer.get().getTypeConverterFactory();
-
-            ArrayNode values = jsonNode.get("values").isArray() ? (ArrayNode) jsonNode.get("values") : null;
+            Class<?> valueType = Class.forName(jsonNode.get("__class").asText());
             TypeConverter<?> valueConverter = converterFactory.getConverter(valueType);
+            ArrayNode values = jsonNode.get("values").isArray() ? (ArrayNode) jsonNode.get("values") : null;
+            if (values == null) return list;
 
-            assert values != null;
-            assert valueConverter != null;
-
-            values.forEach(value -> list.add(valueConverter.convert(value)));
+            values.forEach(value -> {
+                if (valueConverter == null) {
+                    DeserializedResult result = CoreSerializer.get().deserialize(value.toString());
+                    if (result.succeeded())
+                        list.add(result.get());
+                } else {
+                    list.add(valueConverter.convert(value));
+                }
+            });
         } catch (ClassNotFoundException exception) {
-            Logger.customDebugWCheck("ListStrategy", "Their is no class for the map key or value : %s", exception.getMessage());
+            Logger.customDebugWCheck("Their is no class for the map key or value: %s", exception.getMessage());
         }
 
         return list;
+    }
+
+    private Class<?> getValueType(Object object) {
+        List<Serializer> serializers = this.getSerializers(object.getClass());
+        if (serializers.isEmpty()) return object.getClass();
+
+        Serializer serializer = serializers.stream().filter(s -> s.as() != None.class).findFirst().orElse(null);
+        return serializer == null ? object.getClass() : serializer.as();
     }
 
 }

@@ -13,7 +13,7 @@ public interface CoreSerializer {
     
     SerializedResult serialize(Object object);
 
-    <T> DeserializedResult<T> deserialize(String json, Class<T> clazz);
+    <T> DeserializedResult<T> deserialize(String json);
 
     JsonNode toJson(String json);
 

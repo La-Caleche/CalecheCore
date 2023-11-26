@@ -9,10 +9,7 @@ import fr.lacaleche.core.utils.seripet.interfaces.SerializedResult;
 import org.apache.commons.lang3.builder.MultilineRecursiveToStringStyle;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class TestSerializer {
 
@@ -24,9 +21,9 @@ public class TestSerializer {
             Logger.catchThrowable("Serialization failed", serializedResult.getException());
             return;
         }
-        Logger.info("Serialized: " + serializedResult.get());
+        serializedResult.log();
 
-        DeserializedResult<TestClass> deserializedResult = CoreSerializer.get().deserialize(serializedResult.get(), TestClass.class);
+        DeserializedResult<TestClass> deserializedResult = CoreSerializer.get().deserialize(serializedResult.get());
         if (deserializedResult.failed()) {
             Logger.catchThrowable("Deserialization failed", deserializedResult.getException());
             return;
@@ -34,17 +31,18 @@ public class TestSerializer {
 
         Logger.info("====================================");
         deserializedResult.log();
-
-        Logger.info("result.classC.text = '%s'", deserializedResult.get().classC.text);
     }
 
-    @Serializer(variables = {"text", "i", "d", "b", "map", "classB", "classC"})
+    @Serializer(variables = {"text", "uuid", "objectList", "i", "d", "b", "map", "classB", "classC"})
     private static class TestClass {
 
         private String text;
+        private final UUID uuid;
         private int i;
         private double d;
         private boolean b;
+
+        private Object objectList;
 
         private Map<String, Integer> map;
 
@@ -53,9 +51,15 @@ public class TestSerializer {
 
         public TestClass(String text, int i, double d, boolean b) {
             this.text = text;
+            this.uuid = UUID.randomUUID();
             this.i = i;
             this.d = d;
             this.b = b;
+
+            this.objectList = new ArrayList<>();
+            ((List<Object>) this.objectList).add(new Token(8, false));
+            ((List<Object>) this.objectList).add(new Token(8, false));
+            ((List<Object>) this.objectList).add(new Token(8, false));
 
             this.map = new HashMap<>();
             this.map.put("i", this.i);

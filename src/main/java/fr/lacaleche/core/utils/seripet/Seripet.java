@@ -35,8 +35,8 @@ public class Seripet implements CoreSerializer {
     }
 
     @Override
-    public <T> DeserializedResult<T> deserialize(String json, Class<T> clazz) {
-        return new DeserializerImpl().deserialize(this.toJson(json), clazz);
+    public <T> DeserializedResult<T> deserialize(String json) {
+        return new DeserializerImpl().deserialize(this.toJson(json));
     }
 
     @Override

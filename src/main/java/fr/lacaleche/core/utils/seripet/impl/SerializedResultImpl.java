@@ -24,7 +24,6 @@ public class SerializedResultImpl implements SerializedResult {
     public SerializedResultImpl(JsonNode jsonNode) {
         this.jsonNode = jsonNode;
         this.objectMapper = new ObjectMapper();
-        this.objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
         this.success = jsonNode != null;
     }
 
@@ -44,10 +43,20 @@ public class SerializedResultImpl implements SerializedResult {
             return null;
         }
     }
-    
+
+    @Override
+    public String getPretty() {
+        try {
+            return this.getObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(this.getJsonNode());
+        } catch (JsonProcessingException exception) {
+            SentryAPIImpl.getInstance().captureException(exception);
+            return null;
+        }
+    }
+
     @Override
     public void log() {
-        Arrays.stream(this.get().split("\n")).toList().forEach(Logger::info);
+        Arrays.stream(this.getPretty().split("\n")).toList().forEach(Logger::info);
     }
     
     @Override

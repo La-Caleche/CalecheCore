@@ -2,6 +2,7 @@ package fr.lacaleche.core.utils.redis.packet;
 
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.Token;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.promises.interfaces.Reject;
 import fr.lacaleche.core.utils.promises.interfaces.Resolve;
 import fr.lacaleche.core.utils.redis.packet.enums.PacketType;
@@ -21,6 +22,11 @@ public abstract class TransactionalPacket extends PacketImpl {
     private PacketType packetType;
     private Object response;
     private TransactionResult result;
+
+    public TransactionalPacket() {
+        super();
+        this.result = TransactionResult.PENDING;
+    }
 
     public Token getToken() {
         return token;

@@ -14,6 +14,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 
 public class UpdateQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
 
@@ -40,7 +41,7 @@ public class UpdateQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
         this.getBuilder().update(this.getParser().getTable());
         this.getParser().updateQuery(reflect, this.getBuilder());
 
-        this.getBuilder().set(new Update("updated_at", new Timestamp(System.currentTimeMillis())));
+        this.getBuilder().set(new Update("updated_at", Timestamp.valueOf(LocalDateTime.now())));
 
         this.getBuilder().where(new Where("id", sqlModel.getId()));
     }

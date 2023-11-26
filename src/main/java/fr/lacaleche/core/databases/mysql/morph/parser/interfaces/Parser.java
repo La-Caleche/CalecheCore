@@ -1,6 +1,7 @@
 package fr.lacaleche.core.databases.mysql.morph.parser.interfaces;
 
 import fr.lacaleche.core.databases.generic.interfaces.Model;
+import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.annotations.Entity;
 import fr.lacaleche.core.databases.mysql.morph.builder.SqlQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.InsertQueryBuilder;
@@ -44,5 +45,7 @@ public interface Parser<T> {
     String getTable(Class<?> clazz);
 
     void setValue(Reflect reflect, String name, Object value);
+
+    SqlDatabase getDatabase();
 
 }

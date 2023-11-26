@@ -5,6 +5,7 @@ import fr.lacaleche.core.databases.mysql.morph.DatastoreImpl;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
 import fr.lacaleche.core.databases.mysql.morph.parser.parsers.*;
+import fr.lacaleche.core.databases.mysql.morph.parser.strategy.SqlStrategyFactory;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.commons.pairs.IPair;
 import fr.lacaleche.core.utils.commons.pairs.Pair;
@@ -17,7 +18,6 @@ import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 public class SqlDatabaseImpl implements SqlDatabase {
@@ -27,11 +27,13 @@ public class SqlDatabaseImpl implements SqlDatabase {
     private Connection connection;
     private ScheduledExecutorService scheduler;
     private final Datastore datastore;
+    private final SqlStrategyFactory sqlStrategyFactory;
 
     private List<IPair<Integer, Class<? extends AbstractParser>>> parsers;
 
     public SqlDatabaseImpl() {
         this.datastore = new DatastoreImpl(this);
+        this.sqlStrategyFactory = new SqlStrategyFactory();
 
         this.parsers = new ArrayList<>();
 
@@ -113,6 +115,11 @@ public class SqlDatabaseImpl implements SqlDatabase {
     @Override
     public void addParser(Class<? extends AbstractParser> parser, int priority) {
         this.parsers.add(new Pair<>(priority, parser));
+    }
+
+    @Override
+    public SqlStrategyFactory getSqlStrategyFactory() {
+        return sqlStrategyFactory;
     }
 
     private void refreshConnection() {

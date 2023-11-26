@@ -2,7 +2,7 @@ package fr.lacaleche.core.databases.mysql.models.interfaces;
 
 import fr.lacaleche.core.databases.generic.interfaces.Model;
 
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.Map;
 
 public interface ISqlModel extends Model {
@@ -11,8 +11,8 @@ public interface ISqlModel extends Model {
 
     void loaded();
 
-    Timestamp getCreatedAt();
+    LocalDateTime getCreatedAt();
 
-    Timestamp getUpdatedAt();
+    LocalDateTime getUpdatedAt();
 
 }

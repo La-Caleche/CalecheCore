@@ -35,6 +35,7 @@ public class JedisFactory {
                 apiConfig.getInt("redis.port", 6379),
                 apiConfig.getInt("redis.timeout", 300),
                 apiConfig.getString("redis.pass", ""));
+        this.getPool().getResource().select(apiConfig.getInt("redis.database", 0));
 
         this.executorService = Executors.newFixedThreadPool(10);
         this.packetManager = new PacketManagerImpl(this);

@@ -23,7 +23,7 @@ import fr.lacaleche.core.utils.commons.pairs.Pair;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import org.joor.Reflect;
 
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,10 +40,10 @@ public class SqlModel implements ISqlModel {
     private int id;
 
     @Property
-    private Timestamp createdAt;
+    private LocalDateTime createdAt;
 
     @Property
-    private Timestamp updatedAt;
+    private LocalDateTime updatedAt;
 
     public SqlModel() {
         this.cachedValues = new HashMap<>();
@@ -165,12 +165,12 @@ public class SqlModel implements ISqlModel {
     }
 
     @Override
-    public Timestamp getCreatedAt() {
+    public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
     @Override
-    public Timestamp getUpdatedAt() {
+    public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 

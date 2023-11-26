@@ -5,8 +5,8 @@ import fr.lacaleche.core.utils.seripet.exceptions.DeserializationException;
 
 public interface IDeserializer {
 
-    <T> DeserializedResult<T> deserialize(JsonNode jsonNode, Class<T> clazz) throws DeserializationException;
+    <T> DeserializedResult<T> deserialize(JsonNode jsonNode) throws DeserializationException;
 
-    <T> T processNode(JsonNode jsonNode, Class<T> clazz);
+    <T> T processNode(JsonNode jsonNode);
 
 }

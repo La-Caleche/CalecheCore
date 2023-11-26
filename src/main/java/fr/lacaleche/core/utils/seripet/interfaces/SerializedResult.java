@@ -7,6 +7,8 @@ import fr.lacaleche.core.utils.seripet.exceptions.SerializationException;
 
 public interface SerializedResult {
     
+    String getPretty();
+
     String get();
     
     void log();

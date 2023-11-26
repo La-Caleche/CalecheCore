@@ -31,8 +31,7 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
 
         this.objenesis = new ObjenesisStd();
 
-        SqlDatabase database = Core.get().getDatabase();
-        List<IPair<Integer, Class<? extends AbstractParser>>> prioritizedParsers = new ArrayList<>(database.getParsers());
+        List<IPair<Integer, Class<? extends AbstractParser>>> prioritizedParsers = new ArrayList<>(getDatabase().getParsers());
         prioritizedParsers.sort(Comparator.comparingInt(IPair::getLeft));
 
         this.orderedParsers = prioritizedParsers.stream().map(IPair::getRight).map((clazz) -> {

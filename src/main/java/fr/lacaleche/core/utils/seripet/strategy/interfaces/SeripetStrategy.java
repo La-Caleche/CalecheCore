@@ -13,6 +13,8 @@ public interface SeripetStrategy<T> {
 
     void serialize(String field, Object value, ObjectNode node);
 
+    ObjectNode serialize(Object value);
+
     void insert(Object value, ArrayNode node);
 
     void deserialize(Reflect reflect, String fieldName, JsonNode jsonNode);

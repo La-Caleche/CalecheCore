@@ -33,7 +33,13 @@ public class EnumStrategy extends AbstractStrategy<Map<?, ?>> {
 
     @Override
     public void deserialize(Reflect reflect, String fieldName, JsonNode jsonNode) {
-        reflect.set(fieldName, Enum.valueOf((Class<? extends Enum>) reflect.field(fieldName).type(), jsonNode.asText()));
+        try {
+            reflect.set(fieldName, Enum.valueOf((Class<? extends Enum>) reflect.field(fieldName).type(), jsonNode.asText()));
+        } catch (IllegalArgumentException exception) {
+            Logger.customDebugWCheck("Enum %s does not have a value named %s", reflect.field(fieldName).type().getSimpleName(), jsonNode.asText());
+            reflect.set(fieldName, null);
+        }
+
     }
 
 }

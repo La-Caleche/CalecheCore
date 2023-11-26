@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Iterables;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.seripet.Seripet;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import fr.lacaleche.core.utils.seripet.exceptions.SerializationException;
@@ -35,50 +36,17 @@ public class SerializerImpl implements ISerializer {
         }
     }
 
-    @Override
-    public ObjectNode processObject(Object object) throws SerializationException {
-        final ObjectMapper mapper = new ObjectMapper();
-
-        List<Serializer> serializers = this.getSerializers(object.getClass());
-        if (serializers.isEmpty()) return null;
-
-        ObjectNode objectNode = mapper.createObjectNode();
-        Reflect reflect = Reflect.on(object);
-        List<String> vars = serializers.stream()
-                .flatMap(anno -> Arrays.stream(anno.variables()))
-                .toList();
-
-        if (vars.isEmpty()) throw new SerializationException("Their is no variables defined in your serializers for " + object.getClass().getName());
-
-        vars.forEach(var -> {
-            String fieldName = Iterables.get(Splitter.on('.').split(var), 0);
-            Object fieldValue = reflect.fields().containsKey(fieldName) ? reflect.field(fieldName).get() : reflect.call(fieldName).get();
-
-            if (fieldValue == null) {
-                objectNode.set(fieldName, null);
-                return;
-            }
-
-            SeripetStrategy<?> strategy = this.strategyFactory.getStrategies().stream().filter(seripetStrategy -> seripetStrategy.supports(fieldValue.getClass())).findFirst().orElse(null);
-            if (strategy == null) {
-                objectNode.set(fieldName, this.processObject(fieldValue));
-                return;
-            }
-
-            strategy.serialize(fieldName, fieldValue, objectNode);
-        });
-
+    private ObjectNode processObject(Object object) throws SerializationException {
+        SeripetStrategy<?> strategy = this.strategyFactory.getStrategies().stream()
+                .filter(seripetStrategy -> seripetStrategy.supports(object.getClass())).findFirst()
+                .orElse(this.strategyFactory.getDefaultStrategy());
+        ObjectNode objectNode = strategy.serialize(object);
+        objectNode.put("__strategy", strategy.getClass().getName());
+        if (!objectNode.has("__class"))
+            objectNode.put("__class", object.getClass().getName());
         return objectNode;
     }
 
-    private List<Serializer> getSerializers(Class<?> clazz) {
-        List<Serializer> serializers = new ArrayList<>();
-        while (clazz != null && clazz != Object.class) {
-            Serializer[] currentAnnotations = clazz.getAnnotationsByType(Serializer.class);
-            serializers.addAll(Arrays.asList(currentAnnotations));
-            clazz = clazz.getSuperclass();
-        }
-        return serializers;
-    }
+
 
 }
