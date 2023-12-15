@@ -18,7 +18,7 @@ public interface IModuleManager {
      * @param module instance of IModule
      * @see IModule
      */
-    void enableModule(IModule module);
+    boolean enableModule(IModule module);
     
     /**
      * Function called to start all modules

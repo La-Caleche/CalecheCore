@@ -36,14 +36,14 @@ public class ModuleHandler implements IModuleHandler {
     }
 
     @Override
-    public void enableModule(IModule module) {
-        if (module.isEnabled()) return;
+    public boolean enableModule(IModule module) {
+        if (module.isEnabled()) return false;
 
         String name = module.getClass().getSimpleName().replace("Module", "");
 
         if (Core.get().getCentralModuleManager().moduleEnabled(module.getClass()) || modules.values().stream().anyMatch(m -> m.getLeft() == module.getClass())) {
             Logger.warn(Source.searchClass(), "Module %s is already enabled", name);
-            return;
+            return false;
         }
 
         modules.put(index, new Pair<>(module.getClass(), module));
@@ -69,6 +69,8 @@ public class ModuleHandler implements IModuleHandler {
         Logger.customDebug(Source.searchClass(), "└ %s enabled", name);
         module.setEnabled(true);
         index++;
+
+        return true;
     }
 
     @Override

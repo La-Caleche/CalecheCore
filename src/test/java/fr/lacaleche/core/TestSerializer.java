@@ -33,7 +33,7 @@ public class TestSerializer {
         deserializedResult.log();
     }
 
-    @Serializer(variables = {"text", "uuid", "objectList", "i", "d", "b", "map", "classB", "classC"})
+    @Serializer(variables = {"text", "uuid", "objectList", "stringObject", "i", "d", "b", "map", "classB", "classC"})
     private static class TestClass {
 
         private String text;
@@ -43,6 +43,7 @@ public class TestSerializer {
         private boolean b;
 
         private Object objectList;
+        private Object stringObject;
 
         private Map<String, Integer> map;
 
@@ -60,6 +61,8 @@ public class TestSerializer {
             ((List<Object>) this.objectList).add(new Token(8, false));
             ((List<Object>) this.objectList).add(new Token(8, false));
             ((List<Object>) this.objectList).add(new Token(8, false));
+
+            this.stringObject = "This is a string as an object";
 
             this.map = new HashMap<>();
             this.map.put("i", this.i);

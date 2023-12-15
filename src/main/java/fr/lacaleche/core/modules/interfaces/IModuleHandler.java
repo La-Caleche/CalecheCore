@@ -26,7 +26,7 @@ public interface IModuleHandler {
      * @param module instance of IModule
      * @see IModule
      */
-    void enableModule(IModule module);
+    boolean enableModule(IModule module);
 
     /**
      * Disable specified module

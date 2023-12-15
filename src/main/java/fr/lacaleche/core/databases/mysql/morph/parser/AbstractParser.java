@@ -125,6 +125,7 @@ public abstract class AbstractParser<T> implements Parser<T> {
 
     @Override
     public void setValue(Reflect reflect, String name, Object value) {
+        if (value == null) return;
         Map<String, Object> cachedValues = reflect.get("cachedValues");
 
         SqlStrategy<?, ?> strategy = getDatabase().getSqlStrategyFactory().getStrategies()
