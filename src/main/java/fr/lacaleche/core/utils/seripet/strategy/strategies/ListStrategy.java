@@ -77,7 +77,7 @@ public class ListStrategy extends AbstractStrategy<List<?>> {
         List<Object> list = new ArrayList<>();
 
         try {
-            Class<?> valueType = Class.forName(jsonNode.get("__class").asText());
+            Class<?> valueType = this.getStrategyFactory().getClass(jsonNode.get("__class").asText());
             TypeConverter<?> valueConverter = converterFactory.getConverter(valueType);
             ArrayNode values = jsonNode.get("values").isArray() ? (ArrayNode) jsonNode.get("values") : null;
             if (values == null) return list;

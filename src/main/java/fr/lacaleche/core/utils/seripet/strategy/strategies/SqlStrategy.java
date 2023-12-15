@@ -44,7 +44,7 @@ public class SqlStrategy extends AbstractStrategy<SqlModel> {
         if (!jsonNode.has("id")) return null;
 
         try {
-            Class<SqlModel> valueType = (Class<SqlModel>) Class.forName(jsonNode.get("__class").asText());
+            Class<SqlModel> valueType = (Class<SqlModel>) this.getStrategyFactory().getClass(jsonNode.get("__class").asText());
             int id = jsonNode.get("id").asInt();
             return new ModelFilter<SqlModel>().model(valueType).cache(model1 -> model1.getId() == id).sql(sqlBuilder -> sqlBuilder.where(new Where("id", id))).getOne();
         } catch (ClassNotFoundException exception) {

@@ -1,5 +1,7 @@
 package fr.lacaleche.core.utils.seripet.strategy;
 
+import fr.lacaleche.core.utils.logger.Logger;
+import fr.lacaleche.core.utils.seripet.strategy.interfaces.SeripetFactory;
 import fr.lacaleche.core.utils.seripet.strategy.interfaces.SeripetStrategy;
 import fr.lacaleche.core.utils.seripet.strategy.strategies.*;
 
@@ -8,16 +10,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class SeripetStrategyFactory {
+public class SeripetStrategyFactory implements SeripetFactory {
 
     private final SeripetStrategy<?> defaultStrategy;
     private final List<SeripetStrategy<?>> strategies;
     private final Map<Class<?> , Class<?>> interfacedMapping;
+    private final Map<String, Class<?>> relocatedMapping;
 
     public SeripetStrategyFactory() {
         this.strategies = new ArrayList<>();
         this.interfacedMapping = new HashMap<>();
         this.defaultStrategy = new DefaultStrategy();
+        this.relocatedMapping = new HashMap<>();
 
         strategies.add(new JsonStrategy());
         strategies.add(new StringStrategy());
@@ -34,15 +38,41 @@ public class SeripetStrategyFactory {
         interfacedMapping.put(List.class, ArrayList.class);
     }
 
+    @Override
     public SeripetStrategy<?> getDefaultStrategy() {
         return defaultStrategy;
     }
 
+    @Override
     public List<SeripetStrategy<?>> getStrategies() {
         return strategies;
     }
 
+    @Override
     public Map<Class<?>, Class<?>> getInterfacedMapping() {
         return interfacedMapping;
     }
+
+    @Override
+    public Map<String, Class<?>> getRelocatedMapping() {
+        return relocatedMapping;
+    }
+
+    @Override
+    public void relocate(String from, Class<?> to) {
+        if (relocatedMapping.containsKey(from)) {
+            Logger.warn("Relocating %s to %s but it was already relocated to %s", from, to.getName(),
+                    relocatedMapping.get(from).getName());
+            return ;
+        }
+        relocatedMapping.put(from, to);
+    }
+
+    @Override
+    public Class<?> getClass(String className) throws ClassNotFoundException {
+        if (relocatedMapping.containsKey(className))
+            return relocatedMapping.get(className);
+        return Class.forName(className);
+    }
+
 }

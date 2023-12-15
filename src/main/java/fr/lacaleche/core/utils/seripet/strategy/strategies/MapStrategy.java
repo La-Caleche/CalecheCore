@@ -62,8 +62,8 @@ public class MapStrategy extends AbstractStrategy<Map<?, ?>> {
         Map<Object, Object> map = new HashMap<>();
 
         try {
-            Class<?> keyType = Class.forName(jsonNode.get("keyType").asText());
-            Class<?> valueType = Class.forName(jsonNode.get("valueType").asText());
+            Class<?> keyType = this.getStrategyFactory().getClass(jsonNode.get("keyType").asText());
+            Class<?> valueType = this.getStrategyFactory().getClass(jsonNode.get("valueType").asText());
 
             TypeConverterFactory converterFactory = CoreSerializer.get().getTypeConverterFactory();
 

@@ -91,6 +91,7 @@ public class DefaultStrategy<T> extends AbstractStrategy<T> {
     }
 
     private <S> S deserialize(JsonNode jsonNode, Class<S> tClazz) {
+        StringStrategy stringStrategy = (StringStrategy) this.getStrategyFactory().getStrategies().stream().filter(seripetStrategy -> seripetStrategy.supports(String.class)).findFirst().orElse(null);
         Objenesis objenesis = new ObjenesisStd();
 
         if (this.getStrategyFactory().getInterfacedMapping().containsKey(tClazz)) {
@@ -129,8 +130,9 @@ public class DefaultStrategy<T> extends AbstractStrategy<T> {
 
                 reflect.set(fieldName, subObject);
             } else {
-                SeripetStrategy<?> strategy = this.getStrategyFactory().getStrategies().stream().filter(seripetStrategy -> seripetStrategy.supports(field.type())).findFirst().orElse(null);
-                if (strategy == null) return;
+                SeripetStrategy<?> strategy = this.getStrategyFactory().getStrategies().stream().filter(seripetStrategy -> seripetStrategy.supports(field.type())).findFirst().orElse(stringStrategy);
+                if (strategy == null)
+                    return;
 
                 strategy.deserialize(reflect, fieldName, jsonNode.get(fieldName));
             }
@@ -141,7 +143,7 @@ public class DefaultStrategy<T> extends AbstractStrategy<T> {
 
     private Class<T> getClazz(JsonNode jsonNode) {
         try {
-            return (Class<T>) Class.forName(jsonNode.get("__class").asText());
+            return (Class<T>) this.getStrategyFactory().getClass(jsonNode.get("__class").asText());
         } catch (ClassNotFoundException exception) {
             Logger.customDebugWCheck("Unable to find class %s for %s", jsonNode.get("__class").asText(), jsonNode.toString());
         }
