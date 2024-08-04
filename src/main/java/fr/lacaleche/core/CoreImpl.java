@@ -261,6 +261,13 @@ public class CoreImpl implements Core {
     }
 
     @Override
+    public File getFile(String path) {
+        File tmp = new File(path);
+        File parentFolder = this.getDirectory(tmp.getParent());
+        return new File(parentFolder, tmp.getName());
+    }
+
+    @Override
     public File overwriteDirectory(String path) {
         File directory = new File(path);
         try {

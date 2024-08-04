@@ -211,6 +211,11 @@ public interface Core {
     /**
      * TODO
      * */
+    File getFile(String path);
+
+    /**
+     * TODO
+     * */
     File overwriteDirectory(String path);
 
     /**

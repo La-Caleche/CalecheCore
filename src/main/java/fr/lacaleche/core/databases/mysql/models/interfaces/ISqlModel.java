@@ -15,4 +15,6 @@ public interface ISqlModel extends Model {
 
     LocalDateTime getUpdatedAt();
 
+    boolean valid();
+
 }

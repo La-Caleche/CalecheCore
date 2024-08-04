@@ -18,7 +18,7 @@ public class Publisher {
             jedis.publish(channel, packet);
         } catch (Exception e) {
             if (Core.get().isDisabling())
-                Logger.warn("Failed to publish " + packet + " to " + channel + " because the server is disabling");
+                Logger.warn("Failed to publish %s to %s because the server is shutting down", packet, channel);
             else Logger.catchThrowable("Failed to publish ", e);
         }
     }

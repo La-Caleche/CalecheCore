@@ -14,7 +14,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class RefreshModelQuery<T> extends QueryImpl<T> implements ISelectQuery<T> {
@@ -94,6 +96,7 @@ public class RefreshModelQuery<T> extends QueryImpl<T> implements ISelectQuery<T
                 this.getParser().apply(set, this.t);
                 this.set.add(this.getParser().get());
             }
+            this.set = this.set.stream().filter(Objects::nonNull).collect(Collectors.toSet());
         } catch (SQLException | InvocationTargetException | NoSuchMethodException | IllegalAccessException exception) {
             SentryAPIImpl.getInstance().captureException(exception);
         }

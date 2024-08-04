@@ -63,8 +63,13 @@ public class JedisFactory {
                 jedis.subscribe(subscriber, channel);
             }
         });
-        if (future.isDone())
-            Logger.customDebugWCheck("Jedis subscribed to %s", channel);
+        if (future.isDone()) {
+            Logger.warn("-".repeat(50));
+            Logger.warn("-".repeat(50));
+            Logger.warn("Jedis subscribed to %s", channel);
+            Logger.warn("-".repeat(50));
+            Logger.warn("-".repeat(50));
+        }
     }
 
     private void connect(JedisPoolConfig config, String host, int port, int timeout, String password) {

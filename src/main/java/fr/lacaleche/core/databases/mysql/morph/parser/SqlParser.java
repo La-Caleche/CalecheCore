@@ -23,6 +23,7 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
 
     private final Objenesis objenesis;
     private T result;
+    private boolean valid = false;
 
     private List<? extends AbstractParser> orderedParsers;
 
@@ -71,6 +72,7 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
         });
 
         this.loaded(t);
+        this.valid = this.valid(t);
     }
 
     @Override
@@ -97,7 +99,7 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
 
     @Override
     public T get() {
-        return this.result;
+        return this.valid ? this.result : null;
     }
 
     @Override
@@ -108,6 +110,11 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
     private void loaded(T t) throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         Method method = t.getClass().getMethod("loaded");
         method.invoke(t);
+    }
+
+    private boolean valid(T t) throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+        Method method = t.getClass().getMethod("valid");
+        return (boolean) method.invoke(t);
     }
 
 }

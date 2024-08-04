@@ -130,6 +130,9 @@ public class SqlModel implements ISqlModel {
     public void loaded() {}
 
     @Override
+    public boolean valid() { return true; }
+
+    @Override
     public void setCacheExpirationToken(Token token) {
         this.cacheExpirationToken = token;
     }
