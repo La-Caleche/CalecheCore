@@ -12,6 +12,10 @@ public class Pair<L, R> implements IPair<L, R> {
         this.right = right;
     }
 
+    public static <L, R> Pair<L, R> of(L left, R right) {
+        return new Pair<>(left, right);
+    }
+
     @Override
     public L getLeft() {
         return this.left;

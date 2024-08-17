@@ -7,22 +7,23 @@ dependencies {
 
     implementation rootProject.lcDependencies.objenesis
 
-    implementation rootProject.lcDependencies.commonLang
-    implementation rootProject.lcDependencies.commonText
-    implementation rootProject.lcDependencies.commonCollection
-    implementation rootProject.lcDependencies.commonIo
-
     implementation rootProject.lcDependencies.log4jCore
 
-    implementation rootProject.lcDependencies.guava
-
     implementation rootProject.lcDependencies.snakeyaml
-    implementation rootProject.lcDependencies.joor
 
-    implementation rootProject.lcDependencies.reflections
+    compileOnlyApi rootProject.lcDependencies.commonLang
 
-    implementation rootProject.lcDependencies.jacksonDatabind
-    implementation rootProject.lcDependencies.jacksonCore
+    api rootProject.lcDependencies.commonText
+    api rootProject.lcDependencies.commonCollection
+    api rootProject.lcDependencies.commonIo
+
+    api rootProject.lcDependencies.guava
+
+    api rootProject.lcDependencies.joor
+    api rootProject.lcDependencies.reflections
+
+    api rootProject.lcDependencies.jacksonDatabind
+    api rootProject.lcDependencies.jacksonCore
 
     testImplementation rootProject.lcDependencies.joor
     testImplementation rootProject.lcDependencies.reflections
