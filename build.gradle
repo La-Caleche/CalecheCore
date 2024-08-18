@@ -1,33 +1,33 @@
 dependencies {
-    implementation rootProject.lcDependencies.redisClient
-    implementation rootProject.lcDependencies.sentry
+    implementation project.redis_client
+    implementation project.sentry
 
-    implementation rootProject.lcDependencies.sql
-    implementation rootProject.lcDependencies.sqlFormatter
+    implementation project.sql
+    implementation project.sql_formatter
 
-    implementation rootProject.lcDependencies.objenesis
+    implementation project.objenesis
 
-    implementation rootProject.lcDependencies.log4jCore
+    implementation project.log4j_core
 
-    implementation rootProject.lcDependencies.snakeyaml
+    implementation project.snakeyaml
 
-    compileOnlyApi rootProject.lcDependencies.commonLang
+    compileOnlyApi project.common_lang
 
-    api rootProject.lcDependencies.commonText
-    api rootProject.lcDependencies.commonCollection
-    api rootProject.lcDependencies.commonIo
+    api project.common_text
+    api project.common_collection
+    api project.common_io
 
-    api rootProject.lcDependencies.guava
+    api project.guava
 
-    api rootProject.lcDependencies.joor
-    api rootProject.lcDependencies.reflections
+    api project.joor
+    api project.reflections
 
-    api rootProject.lcDependencies.jacksonDatabind
-    api rootProject.lcDependencies.jacksonCore
+    api project.jackson_databind
+    api project.jackson_core
 
-    testImplementation rootProject.lcDependencies.joor
-    testImplementation rootProject.lcDependencies.reflections
-    testImplementation rootProject.lcDependencies.okHttp
+    testImplementation project.joor
+    testImplementation project.reflections
+    testImplementation project.ok_http
 }
 
 tasks.withType(JavaCompile).configureEach {
