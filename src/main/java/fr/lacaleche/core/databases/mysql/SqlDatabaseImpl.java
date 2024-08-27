@@ -53,6 +53,12 @@ public class SqlDatabaseImpl implements SqlDatabase {
 
     @Override
     public boolean openConnection() {
+        if (Core.get().isDisabling()) {
+            Logger.warn("Core is disabling, can't open SQL connection.");
+            if (this.scheduler != null) this.scheduler.shutdownNow();
+            return false;
+        }
+
         try {
             if (this.connection != null && !this.connection.isClosed()) return false;
         } catch (SQLException e) {
@@ -84,6 +90,7 @@ public class SqlDatabaseImpl implements SqlDatabase {
             if (systemExit) {
                 scheduler.shutdown();
                 try {
+                    Logger.customDebug("Waiting for SQL scheduler to close, 5 seconds timeout...");
                     if (!scheduler.awaitTermination(5, TimeUnit.SECONDS))
                         scheduler.shutdownNow();
                 } catch (InterruptedException e) {

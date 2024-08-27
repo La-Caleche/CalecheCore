@@ -36,6 +36,7 @@ public class CoreImpl implements Core {
     private Database database;
     private boolean debugEnabled = false;
     private boolean disabling = false;
+    private String instanceHash;
 
     private IListenerManager listenerManager;
     private ITransactionManager transactionManager;
@@ -56,6 +57,8 @@ public class CoreImpl implements Core {
 
     public CoreImpl() {
         core = this;
+
+        this.instanceHash = new Token(8).getToken();
 
         this.config = new Config(new File("caleche.yml"));
         this.sentryAPI = new SentryAPIImpl();
@@ -277,6 +280,11 @@ public class CoreImpl implements Core {
             SentryAPIImpl.getInstance().captureException(exception);
         }
         return directory;
+    }
+
+    @Override
+    public String instanceHash() {
+        return this.instanceHash;
     }
 
     @Override

@@ -24,6 +24,7 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
     private Default<T> def;
     private Object parent;
     private boolean disableSql = false;
+    private boolean saveInCache = false;
 
     @Override
     public IModelFilterBuilder<T> model(Class<T> clazz) {
@@ -62,6 +63,12 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
     }
 
     @Override
+    public IModelFilterBuilder<T> saveInCache() {
+        this.saveInCache = true;
+        return this;
+    }
+
+    @Override
     public Stream<T> getAll() {
         Core core = Core.get();
 
@@ -82,6 +89,7 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
                     streamResult.collect(Collectors.toUnmodifiableSet());
 
             if (!result.isEmpty()) {
+                if (this.saveInCache) result.forEach(Model::cache);
                 return result.stream();
             }
         }
@@ -93,10 +101,16 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
     public T getOne() {
         Set<T> all = this.getAll().collect(Collectors.toUnmodifiableSet());
         if (!all.isEmpty()) {
-            return all.iterator().next();
+            T t = all.iterator().next();
+            if (this.saveInCache) t.cache();
+            return t;
         }
 
-        if (def != null) return def.resolve();
+        if (def != null) {
+            T t = def.resolve();
+            if (this.saveInCache) t.cache();
+            return t;
+        }
         return null;
     }
 

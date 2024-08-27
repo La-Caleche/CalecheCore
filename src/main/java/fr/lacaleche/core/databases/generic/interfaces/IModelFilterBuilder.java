@@ -20,6 +20,8 @@ public interface IModelFilterBuilder<T extends Model> {
 
     IModelFilterBuilder<T> disableSql();
 
+    IModelFilterBuilder<T> saveInCache();
+
     T getOne();
 
     Stream<T> getN(int n);

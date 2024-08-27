@@ -226,6 +226,11 @@ public interface Core {
     /**
      * TODO
      * */
+    String instanceHash();
+
+    /**
+     * TODO
+     * */
     boolean isMainThread();
 
     static Core get() {

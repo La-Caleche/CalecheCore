@@ -180,7 +180,7 @@ public class Logger {
      * @since 1.0.0
      */
     public static void customDebug(String message, Object... args) {
-        if (Core.get().inDev()) Core.get().getLogger(AsciiColors.GREEN).info(message.formatted(args));
+        if (Core.get().inDev()) Core.get().getLogger(AsciiColors.GREEN).info("[%s]: %s".formatted(Core.get().instanceHash(), message.formatted(args)));
     }
 
     /**
@@ -191,7 +191,7 @@ public class Logger {
      * @since 1.0.0
      */
     public static void customDebug(Source source, String message, Object... args) {
-        if (Core.get().inDev()) Core.get().getLogger(AsciiColors.GREEN, source.get()).info(message.formatted(args));
+        if (Core.get().inDev()) Core.get().getLogger(AsciiColors.GREEN, source.get()).info("[%s]: %s".formatted(Core.get().instanceHash(), message.formatted(args)));
     }
 
     /**
@@ -201,7 +201,7 @@ public class Logger {
      * @since 1.0.0
      */
     public static void customDebugWCheck(String message, Object... args) {
-        if (Core.get().inDev() && Core.get().debugEnabled()) Core.get().getLogger(AsciiColors.GREEN).info(message.formatted(args));
+        if (Core.get().inDev() && Core.get().debugEnabled()) Core.get().getLogger(AsciiColors.GREEN).info("[%s]: %s".formatted(Core.get().instanceHash(), message.formatted(args)));
     }
 
     /**
@@ -213,7 +213,7 @@ public class Logger {
      */
     public static void customDebugWCheck(Source source, String message, Object... args) {
         if (Core.get().inDev() && Core.get().debugEnabled())
-            Core.get().getLogger(AsciiColors.GREEN, source.get()).info(message.formatted(args));
+            Core.get().getLogger(AsciiColors.GREEN, source.get()).info("[%s]: %s".formatted(Core.get().instanceHash(), message.formatted(args)));
     }
 
     /**

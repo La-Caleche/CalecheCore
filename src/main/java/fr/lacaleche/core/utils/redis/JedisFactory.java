@@ -89,6 +89,7 @@ public class JedisFactory {
 
         executorService.shutdown();
         try {
+            Logger.customDebug("Waiting for Redis executorService to close, 5 seconds timeout...");
             if (!executorService.awaitTermination(5, TimeUnit.SECONDS)) {
                 executorService.shutdownNow();
             }
