@@ -13,6 +13,7 @@ import fr.lacaleche.core.utils.promises.Default;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -112,6 +113,14 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
             return t;
         }
         return null;
+    }
+
+    @Override
+    public <X extends Throwable> T getOneOrThrow(Supplier<? extends X> exceptionSupplier) throws X {
+        T one = getOne();
+        if (one == null)
+            throw exceptionSupplier.get();
+        return one;
     }
 
     @Override

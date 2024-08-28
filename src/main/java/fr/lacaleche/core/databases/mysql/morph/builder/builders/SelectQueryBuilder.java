@@ -18,7 +18,6 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
 
     private final List<Selector> selectors;
     private final List<Where> conditions;
-    private final List<WhereIn> whereIn;
     private final List<Order> orders;
     private final List<Selector> groups;
     private Limit limit;
@@ -28,7 +27,6 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
 
         this.selectors = new ArrayList<>();
         this.conditions = new ArrayList<>();
-        this.whereIn = new ArrayList<>();
         this.orders = new ArrayList<>();
         this.groups = new ArrayList<>();
     }
@@ -88,17 +86,6 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
         return this;
     }
 
-    // In
-
-    public SelectQueryBuilder<T> whereIn(String key, List<String> values) {
-        return this.whereIn(new WhereIn(key, values));
-    }
-
-    public SelectQueryBuilder<T> whereIn(WhereIn whereIn) {
-        this.whereIn.add(whereIn);
-        return this;
-    }
-
     // Limit
 
     public SelectQueryBuilder<T> limit(int limit) {
@@ -110,23 +97,22 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
     public String build() {
         StringBuilder builder = new StringBuilder("SELECT ");
 
-        if (selectors.size() < 1 || this.getTable() == null || this.getTable().isBlank()) {
+        if (selectors.isEmpty() || this.getTable() == null || this.getTable().isBlank()) {
             throw new IllegalArgumentException("Selector, Table, and Where are required");
         }
 
         builder.append(selectors.stream().map(Selector::toQuery).collect(Collectors.joining(", ")));
         builder.append(" FROM ").append(this.getTable());
 
-        if (conditions != null && whereIn != null && (conditions.size() > 0 || whereIn.size() > 0)) {
-            Stream<KeyValue> fullConditions = Stream.concat(conditions.stream(), whereIn.stream());
-            builder.append(" WHERE ").append(fullConditions.map(KeyValue::toQuery).collect(Collectors.joining(" AND ")));
+        if (conditions != null && !conditions.isEmpty()) {
+            builder.append(" WHERE ").append(conditions.stream().map(KeyValue::toQuery).collect(Collectors.joining(" AND ")));
         }
 
-        if (groups != null && groups.size() > 0) {
+        if (groups != null && !groups.isEmpty()) {
             builder.append(" GROUP BY ").append(groups.stream().map(Selector::toQuery).collect(Collectors.joining(", ")));
         }
 
-        if (orders != null && orders.size() > 0) {
+        if (orders != null && !orders.isEmpty()) {
             builder.append(" ORDER BY ").append(orders.stream().map(Order::toQuery).collect(Collectors.joining(", ")));
         }
 
@@ -141,21 +127,22 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
     public PreparedStatement prepare() throws SQLException, IllegalArgumentException {
         PreparedStatement statement = super.prepare();
 
-        if (conditions != null && whereIn != null && (conditions.size() > 0 || whereIn.size() > 0)) {
-            List<KeyValue> fullConditions = Stream.concat(conditions.stream(), whereIn.stream()).toList();
+        if (conditions != null && !conditions.isEmpty()) {
             int index = 1;
 
-            for (KeyValue keyValue : fullConditions) {
-                if (keyValue instanceof WhereIn whereIn && whereIn.getValue() instanceof List list) {
-                    int from = index;
-                    for (Object o : list) {
-                        this.setValue(index++, o.toString(), false);
+            for (Where where : conditions.stream().toList()) {
+                if (where.getValue() == null) continue ;
+                if (where.getValue() instanceof List list) {
+                    if (where instanceof Where.In || where instanceof WhereNot.NotIn) {
+                        int from = index;
+                        for (Object o : list) {
+                            this.setValue(index++, o.toString(), false);
+                        }
+                        this.debugList(from, index - 1, list);
                     }
-                    this.debugList(from, index - 1, list);
-                    continue;
                 }
 
-                this.setValue(index++, keyValue.getValue());
+                this.setValue(index++, where.getValue());
             }
         }
 

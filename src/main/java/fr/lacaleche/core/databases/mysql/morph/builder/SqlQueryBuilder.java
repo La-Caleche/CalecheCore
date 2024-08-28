@@ -16,7 +16,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.*;
 
-public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
+public abstract class SqlQueryBuilder<T> implements QueryBuilder<T>, AutoCloseable{
 
     private Query<T> query;
 

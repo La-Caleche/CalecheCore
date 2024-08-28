@@ -58,7 +58,7 @@ public class CoreImpl implements Core {
     public CoreImpl() {
         core = this;
 
-        this.instanceHash = new Token(8).getToken();
+        this.instanceHash = new Token(8, false).getToken();
 
         this.config = new Config(new File("caleche.yml"));
         this.sentryAPI = new SentryAPIImpl();

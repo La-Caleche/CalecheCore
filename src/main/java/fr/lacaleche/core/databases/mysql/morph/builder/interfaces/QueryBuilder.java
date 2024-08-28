@@ -33,8 +33,6 @@ public interface QueryBuilder<T> {
 
     void setResultSet(ResultSet set);
 
-    void close();
-
     void setTable(String table);
 
     String getTable();

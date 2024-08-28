@@ -6,7 +6,6 @@ import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.*;
 import fr.lacaleche.core.databases.mysql.morph.queries.*;
-import fr.lacaleche.core.utils.CalecheDebug;
 
 import java.util.List;
 
