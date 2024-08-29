@@ -132,9 +132,8 @@ public abstract class AbstractParser<T> implements Parser<T> {
                 .stream().filter(sqlStrategy -> sqlStrategy.supports(value.getClass())).findFirst()
                 .orElse(getDatabase().getSqlStrategyFactory().getDefaultStrategy());
 
-        if (cachedValues != null) {
+        if (cachedValues != null)
             cachedValues.put(name, strategy.fromDatabase(value));
-        }
 
         reflect.set(name, strategy.fromDatabase(value));
     }

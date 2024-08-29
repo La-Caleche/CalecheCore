@@ -5,9 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
-import fr.lacaleche.core.databases.mysql.models.annotations.Entity;
-import fr.lacaleche.core.databases.mysql.models.annotations.Id;
-import fr.lacaleche.core.databases.mysql.models.annotations.Property;
+import fr.lacaleche.core.databases.mysql.models.annotations.*;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
 import fr.lacaleche.core.databases.mysql.models.packets.ModelDestroyedPacket;
 import fr.lacaleche.core.databases.mysql.models.packets.ModelInsertedPacket;
@@ -23,11 +21,11 @@ import fr.lacaleche.core.utils.commons.pairs.Pair;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import org.joor.Reflect;
 
+import java.lang.annotation.Annotation;
+import java.lang.reflect.Field;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Serializer(variables = {"id"})
 public class SqlModel implements ISqlModel {
@@ -36,13 +34,17 @@ public class SqlModel implements ISqlModel {
 
     private Map<String, Object> cachedValues;
 
+    private boolean waitBeforeSave = false;
+
     @Id
     private int id;
 
     @Property
+    @NoCache
     private LocalDateTime createdAt;
 
     @Property
+    @NoCache
     private LocalDateTime updatedAt;
 
     public SqlModel() {
@@ -54,10 +56,17 @@ public class SqlModel implements ISqlModel {
         Core core = Core.get();
         if (core.getModelManager().get(this.getEntityName()).contains(this)) return;
         core.getModelManager().insert(this);
+        this.cacheValues();
+    }
+
+    @Override
+    public void waitBeforeSave() {
+        this.waitBeforeSave = true;
     }
 
     @Override
     public void save() {
+        if (this.waitBeforeSave) return ;
         if (this.getEntity().updateLocked()) return ;
         if (Core.get().isMainThread()) Logger.warn("You are trying to save a model in the main thread, this is not recommended");
 
@@ -70,6 +79,12 @@ public class SqlModel implements ISqlModel {
 
         core.<SqlDatabase>getDatabase().getDatastore().save(this);
         if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelSavedPacket(this), core.getMainRedisChannel());
+    }
+
+    @Override
+    public void save(boolean force) {
+        if (force) waitBeforeSave = false;
+        this.save();
     }
 
     @Override
@@ -113,6 +128,7 @@ public class SqlModel implements ISqlModel {
     public void inserted() {
         if (!this.getEntity().logLocked())
             new LogsImpl("Insert %s".formatted(this.getClass().getSimpleName()), this.buildInsertDestroy().toString());
+        this.refresh();
     }
 
     @Override
@@ -203,6 +219,21 @@ public class SqlModel implements ISqlModel {
         return entity;
     }
 
+    private List<Field> getAnnotatedFields(Class<?> clazz) {
+        List<Class<? extends Annotation>> annotations = List.of(Property.class, BelongsTo.class, HasMany.class, HasOne.class);
+        List<Field> fields = Arrays.stream(clazz.getDeclaredFields()).filter((f) -> annotations.stream().anyMatch(f::isAnnotationPresent)).filter(f -> !f.isAnnotationPresent(NoCache.class)).collect(Collectors.toList());
+
+        if (clazz.getSuperclass() != null) {
+            fields.addAll(this.getAnnotatedFields(clazz.getSuperclass()));
+        }
+
+        for (Class<?> i : clazz.getInterfaces()) {
+            fields.addAll(this.getAnnotatedFields(i));
+        }
+
+        return fields;
+    }
+
     private Map<String, IPair<Object, Object>> getUpdatedValues() {
         Map<String, IPair<Object, Object>> updatedValues = new HashMap<>();
 
@@ -211,7 +242,9 @@ public class SqlModel implements ISqlModel {
 
         cachedValues.forEach((s, o) -> {
             if (s.equals("id")) return ;
-            if (!reflect.get(s).equals(o)) {
+            Object value = reflect.get(s);
+            if (value == null && o == null) return ;
+            if (value == null || o == null || !reflect.get(s).equals(o)) {
                 updatedValues.put(s, new Pair<>(o, reflect.get(s)));
             }
         });
@@ -225,8 +258,8 @@ public class SqlModel implements ISqlModel {
         node.put("id", this.getId());
         updatedValues.forEach((s, pair) -> {
             ObjectNode pairNode = new ObjectMapper().createObjectNode();
-            pairNode.put("before", pair.getLeft().toString());
-            pairNode.put("after", pair.getRight().toString());
+            pairNode.put("before", pair.getLeft() == null ? "NULL" : pair.getLeft().toString());
+            pairNode.put("after", pair.getRight() == null ? "NULL" : pair.getRight().toString());
             node.set(s, pairNode);
         });
 
@@ -242,6 +275,11 @@ public class SqlModel implements ISqlModel {
     private void refreshCachedValues() {
         Map<String, IPair<Object, Object>> updatedValues = this.getUpdatedValues();
         updatedValues.forEach((s, pair) -> this.cachedValues.put(s, pair.getRight()));
+    }
+
+    private void cacheValues() {
+        Reflect reflect = Reflect.on(this);
+        this.getAnnotatedFields(this.getClass()).forEach((f) -> cachedValues.put(f.getName(), reflect.get(f.getName())));
     }
 
     @Override
