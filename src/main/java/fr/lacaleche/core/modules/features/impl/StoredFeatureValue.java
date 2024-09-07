@@ -29,7 +29,6 @@ public class StoredFeatureValue<T> extends SqlModel implements IStoredFeatureVal
         this.value = value;
 
         this.insertOrSave();
-        this.cache();
     }
 
 

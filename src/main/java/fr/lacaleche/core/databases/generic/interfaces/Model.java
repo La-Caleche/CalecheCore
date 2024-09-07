@@ -2,6 +2,8 @@ package fr.lacaleche.core.databases.generic.interfaces;
 
 import fr.lacaleche.core.utils.Token;
 
+import java.sql.SQLIntegrityConstraintViolationException;
+
 public interface Model {
 
     String getEntityName();

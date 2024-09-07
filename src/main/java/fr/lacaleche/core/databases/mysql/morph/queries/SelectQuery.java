@@ -9,6 +9,7 @@ import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
+import io.vavr.control.Try;
 
 import java.lang.reflect.InvocationTargetException;
 import java.sql.PreparedStatement;
@@ -44,7 +45,9 @@ public class SelectQuery<T> extends QueryImpl<T> implements ISelectQuery<T> {
         this.builder = new SelectQueryBuilder<>(this);
 
         this.buildQuery();
-        this.execute();
+        Try.run(this::execute).onFailure(e -> {
+            throw new RuntimeException(e);
+        });
     }
 
     private void buildQuery() {
@@ -84,18 +87,16 @@ public class SelectQuery<T> extends QueryImpl<T> implements ISelectQuery<T> {
     }
 
     @Override
-    public void execute() {
+    public void execute() throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException {
         try (
-                PreparedStatement statement = this.getBuilder().prepare();
-                ResultSet set = this.getBuilder().execute();
+                final PreparedStatement statement = this.getBuilder().prepare();
+                final ResultSet set = this.getBuilder().execute();
         ) {
             while (set.next()) {
                 this.getParser().apply(set);
                 this.set.add(this.getParser().get());
             }
             this.set = this.set.stream().filter(Objects::nonNull).collect(Collectors.toSet());
-        } catch (SQLException | InvocationTargetException | NoSuchMethodException | IllegalAccessException exception) {
-            SentryAPIImpl.getInstance().captureException(exception);
         }
     }
 }

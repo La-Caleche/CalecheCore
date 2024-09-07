@@ -25,6 +25,8 @@ dependencies {
     api project.jackson_databind
     api project.jackson_core
 
+    api project.vavr
+
     testImplementation project.joor
     testImplementation project.reflections
     testImplementation project.ok_http

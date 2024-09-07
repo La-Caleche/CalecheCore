@@ -8,6 +8,7 @@ import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.IUpdateQuery;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
+import io.vavr.control.Try;
 import org.joor.Reflect;
 
 import java.sql.PreparedStatement;
@@ -29,9 +30,9 @@ public class UpdateQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
         this.builder = new UpdateQueryBuilder<>(this);
 
         this.buildQuery();
-        this.execute();
-
-        Reflect.on(this.object).call("saved");
+        Try.run(this::execute).onFailure(e -> {
+            throw new RuntimeException(e);
+        }).onSuccess(t -> Reflect.on(this.object).call("saved"));
     }
 
     private void buildQuery() {
@@ -60,13 +61,11 @@ public class UpdateQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
     }
 
     @Override
-    public void execute() {
+    public void execute() throws SQLException {
         try (
-                PreparedStatement preparedStatement = this.getBuilder().prepare();
-                ResultSet set = this.getBuilder().execute();
-        ) {} catch (SQLException e) {
-            SentryAPIImpl.getInstance().captureException(e);
-        }
+                final PreparedStatement preparedStatement = this.getBuilder().prepare();
+                final ResultSet set = this.getBuilder().execute();
+        ) {}
     }
 
 }

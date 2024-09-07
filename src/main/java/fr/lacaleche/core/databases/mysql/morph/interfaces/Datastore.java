@@ -6,6 +6,7 @@ import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
 
 public interface Datastore {

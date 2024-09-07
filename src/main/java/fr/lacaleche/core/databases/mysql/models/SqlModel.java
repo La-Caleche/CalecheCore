@@ -13,7 +13,6 @@ import fr.lacaleche.core.databases.mysql.models.packets.ModelSavedPacket;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.queries.RefreshModelQuery;
 import fr.lacaleche.core.logs.LogsImpl;
-import fr.lacaleche.core.utils.CalecheDebug;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.commons.pairs.IPair;
@@ -23,6 +22,7 @@ import org.joor.Reflect;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -122,6 +122,7 @@ public class SqlModel implements ISqlModel {
             new LogsImpl("Update %s".formatted(this.getClass().getSimpleName()), this.buildUpdatedValues(this.getUpdatedValues()).toString());
 
         this.refreshCachedValues();
+        this.cache();
     }
 
     @Override
@@ -129,6 +130,7 @@ public class SqlModel implements ISqlModel {
         if (!this.getEntity().logLocked())
             new LogsImpl("Insert %s".formatted(this.getClass().getSimpleName()), this.buildInsertDestroy().toString());
         this.refresh();
+        this.cache();
     }
 
     @Override
