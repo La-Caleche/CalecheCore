@@ -1,8 +1,11 @@
 package fr.lacaleche.core.utils.seripet.strategy.strategies;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.BaseJsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import fr.lacaleche.core.Core;
+import fr.lacaleche.core.utils.logger.Logger;
+import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
 import fr.lacaleche.core.utils.seripet.strategy.SeripetStrategyFactory;
@@ -14,19 +17,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public abstract class AbstractStrategy<T> implements SeripetStrategy<T> {
+public abstract class AbstractStrategy<S extends BaseJsonNode, T> implements SeripetStrategy<S, T> {
 
     @Override
     public void serialize(String field, Object value, ObjectNode node) {}
 
     @Override
-    public ObjectNode serialize(Object value) { return null; }
-
-    @Override
     public void deserialize(Reflect reflect, String fieldName, JsonNode jsonNode) {}
-
-    @Override
-    public T deserialize(JsonNode jsonNode) { return null; }
 
     protected SeripetStrategyFactory getStrategyFactory() {
         return CoreSerializer.get().getFactory();
@@ -40,6 +37,16 @@ public abstract class AbstractStrategy<T> implements SeripetStrategy<T> {
             clazz = clazz.getSuperclass();
         }
         return serializers;
+    }
+
+    protected Class<?> getClazz(JsonNode jsonNode) {
+        try {
+            if (!jsonNode.has("__class")) return null;
+            return this.getStrategyFactory().getClass(jsonNode.get("__class").asText());
+        } catch (ClassNotFoundException exception) {
+            Logger.customDebugWCheck(Source.at("DefaultStrategy"), "Unable to find class %s for %s", jsonNode.get("__class").asText(), jsonNode.toString());
+        }
+        return null;
     }
 
 }

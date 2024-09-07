@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import fr.lacaleche.core.utils.logger.Logger;
 import org.joor.Reflect;
 
-public class JsonStrategy extends AbstractStrategy<JsonNode> {
+public class JsonStrategy extends AbstractStrategy<ObjectNode, JsonNode> {
 
     @Override
     public boolean supports(Class<?> clazz) {

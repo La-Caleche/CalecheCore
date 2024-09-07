@@ -139,6 +139,7 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
                             this.setValue(index++, o.toString(), false);
                         }
                         this.debugList(from, index - 1, list);
+                        continue ;
                     }
                 }
 

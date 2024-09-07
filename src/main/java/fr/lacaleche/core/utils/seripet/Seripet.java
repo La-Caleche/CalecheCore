@@ -3,6 +3,8 @@ package fr.lacaleche.core.utils.seripet;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.lacaleche.core.utils.logger.Logger;
+import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import fr.lacaleche.core.utils.seripet.impl.DeserializerImpl;
 import fr.lacaleche.core.utils.seripet.impl.SerializerImpl;
@@ -40,7 +42,13 @@ public class Seripet implements CoreSerializer {
     }
 
     @Override
+    public DeserializedResult<Class<?>> deserializeClass(String json) {
+        return new DeserializerImpl().deserializeClass(this.toJson(json));
+    }
+
+    @Override
     public JsonNode toJson(String json) {
+        if (json.isBlank()) return null;
         try {
             return new ObjectMapper().readValue(json, JsonNode.class);
         } catch (JsonProcessingException exception) {

@@ -3,12 +3,13 @@ package fr.lacaleche.core.utils.seripet.strategy.strategies;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.TextNode;
 import fr.lacaleche.core.utils.seripet.strategy.interfaces.SeripetStrategy;
 import org.joor.Reflect;
 
 import java.lang.reflect.Field;
 
-public class StringStrategy extends AbstractStrategy<String> {
+public class StringStrategy extends AbstractStrategy<TextNode, String> {
 
     @Override
     public boolean supports(Class<?> clazz) {
@@ -16,8 +17,8 @@ public class StringStrategy extends AbstractStrategy<String> {
     }
 
     @Override
-    public void serialize(String field, Object value, ObjectNode node) {
-        node.put(field, (String) value);
+    public TextNode serialize(Object value) {
+        return new TextNode((String) value);
     }
 
     @Override
@@ -30,4 +31,8 @@ public class StringStrategy extends AbstractStrategy<String> {
         reflect.set(fieldName, jsonNode.asText());
     }
 
+    @Override
+    public String deserialize(JsonNode jsonNode) {
+        return jsonNode.asText();
+    }
 }

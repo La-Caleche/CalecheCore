@@ -3,15 +3,19 @@ package fr.lacaleche.core.utils.seripet.strategy.strategies;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.BaseJsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeType;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Iterables;
 import fr.lacaleche.core.utils.logger.Logger;
+import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.seripet.None;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import fr.lacaleche.core.utils.seripet.exceptions.DeserializationException;
 import fr.lacaleche.core.utils.seripet.exceptions.SerializationException;
+import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
+import fr.lacaleche.core.utils.seripet.interfaces.SerializedResult;
 import fr.lacaleche.core.utils.seripet.strategy.interfaces.SeripetStrategy;
 import org.joor.Reflect;
 import org.objenesis.Objenesis;
@@ -23,7 +27,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-public class DefaultStrategy<T> extends AbstractStrategy<T> {
+public class DefaultStrategy<S extends BaseJsonNode, T> extends AbstractStrategy<S, T> {
 
     @Override
     public boolean supports(Class<?> clazz) {
@@ -31,16 +35,25 @@ public class DefaultStrategy<T> extends AbstractStrategy<T> {
     }
 
     @Override
-    public void insert(Object value, ArrayNode node) {}
+    public void insert(Object value, ArrayNode node) {
+        SerializedResult result = CoreSerializer.get().serialize(value);
+        if (result.failed()) return;
+        node.add(result.getJsonNode());
+    }
 
     @Override
-    public ObjectNode serialize(Object object) {
+    public void serialize(String field, Object value, ObjectNode node) {
+        node.set(field, this.serialize(value));
+    }
+
+    @Override
+    public S serialize(Object object) {
         final ObjectMapper mapper = new ObjectMapper();
 
         List<Serializer> serializers = this.getSerializers(object.getClass());
         if (serializers.isEmpty()) return null;
 
-        ObjectNode objectNode = mapper.createObjectNode();
+        ObjectNode returnNode = mapper.createObjectNode();
         Reflect reflect = Reflect.on(object);
         List<String> vars = serializers.stream()
                 .flatMap(anno -> Arrays.stream(anno.variables()))
@@ -53,62 +66,71 @@ public class DefaultStrategy<T> extends AbstractStrategy<T> {
             Object fieldValue = reflect.fields().containsKey(fieldName) ? reflect.field(fieldName).get() : reflect.call(fieldName).get();
 
             if (fieldValue == null) {
-                objectNode.set(fieldName, null);
+                returnNode.set(fieldName, null);
                 return;
             }
 
-            SeripetStrategy<?> strategy = this.getStrategyFactory().getStrategies().stream().filter(seripetStrategy -> seripetStrategy.supports(fieldValue.getClass())).findFirst().orElse(null);
-            Logger.customDebugWCheck("Strategy for %s is %s (%s)", fieldName, strategy == null ? "null" : strategy.getClass().getName(), fieldValue.getClass().getName());
+            SeripetStrategy<? extends BaseJsonNode, ?> strategy = this.getStrategyFactory().getStrategies().stream().filter(seripetStrategy -> seripetStrategy.supports(fieldValue.getClass())).findFirst().orElse(null);
+            Logger.customDebugWCheck(Source.at("DefaultStrategy:Serialize"), "Strategy for %s is %s (%s)", fieldName, strategy == null ? "null" : strategy.getClass().getName(), fieldValue.getClass().getName());
             if (strategy == null) {
-                objectNode.set(fieldName, this.serialize(fieldValue));
+                returnNode.set(fieldName, this.serialize(fieldValue));
                 return;
             }
 
-            ObjectNode serializedValue = strategy.serialize(fieldValue);
+            BaseJsonNode serializedValue = strategy.serialize(fieldValue);
             if (serializedValue == null) {
-                strategy.serialize(fieldName, fieldValue, objectNode);
+                strategy.serialize(fieldName, fieldValue, returnNode);
                 return;
             }
 
-            serializedValue.put("__strategy", strategy.getClass().getName());
-            serializedValue.put("__class", fieldValue.getClass().getName());
-            objectNode.set(fieldName, serializedValue);
+            if (serializedValue instanceof ObjectNode objectNode) {
+                objectNode.put("__strategy", strategy.getClass().getName());
+                objectNode.put("__class", fieldValue.getClass().getName());
+            }
+
+            returnNode.set(fieldName, serializedValue);
         });
 
-        serializers.stream().filter(se -> se.as() != None.class).findFirst().ifPresent(serializer -> objectNode.put("__class", serializer.as().getName()));
+        serializers.stream().filter(se -> se.as() != None.class).findFirst().ifPresent(serializer -> returnNode.put("__class", serializer.as().getName()));
 
-        return objectNode;
+        return (S) returnNode;
     }
 
     @Override
     public T deserialize(JsonNode jsonNode) {
         if (jsonNode == null) return null;
-
-        Class<T> tClazz = getClazz(jsonNode);
+        Class<T> tClazz = (Class<T>) getClazz(jsonNode);
         if (tClazz == null) return null;
-
         return this.deserialize(jsonNode, tClazz);
     }
 
-    private <S> S deserialize(JsonNode jsonNode, Class<S> tClazz) {
+    private <U> U deserializeWithAsOrDefault(JsonNode jsonNode, Class<U> defaultTClazz) {
+        Class<U> tClazz = (Class<U>) getClazz(jsonNode);
+        if (tClazz == null) tClazz = defaultTClazz;
+        return this.deserialize(jsonNode, tClazz);
+    }
+
+    private <U> U deserialize(JsonNode jsonNode, Class<U> tClazz) {
+        Logger.customDebugWCheck(Source.at("DefaultStrategy:Deserialize"), "Deserializing %s", tClazz.getName());
         StringStrategy stringStrategy = (StringStrategy) this.getStrategyFactory().getStrategies().stream().filter(seripetStrategy -> seripetStrategy.supports(String.class)).findFirst().orElse(null);
         Objenesis objenesis = new ObjenesisStd();
 
         if (this.getStrategyFactory().getInterfacedMapping().containsKey(tClazz)) {
-            SeripetStrategy<?> strategy = this.getStrategyFactory().getStrategies().stream().filter(seripetStrategy -> seripetStrategy.supports(tClazz)).findFirst().orElse(null);
+            SeripetStrategy<? extends BaseJsonNode, ?> strategy = this.getStrategyFactory().getStrategies().stream().filter(seripetStrategy -> seripetStrategy.supports(tClazz)).findFirst().orElse(null);
             if (strategy == null) return null;
-            return (S) strategy.deserialize(jsonNode);
+            return (U) strategy.deserialize(jsonNode);
         } else if (jsonNode.has("__strategy")) {
-            SeripetStrategy<?> strategy = this.getStrategyFactory().getStrategies().stream()
+            SeripetStrategy<? extends BaseJsonNode, ?> strategy = this.getStrategyFactory().getStrategies().stream()
                     .filter(seripetStrategy -> seripetStrategy.getClass().getName().equals(jsonNode.get("__strategy").asText())).findFirst()
                     .orElse(this.getStrategyFactory().getDefaultStrategy());
             if (strategy == null) throw new DeserializationException("Unable to find strategy " + jsonNode.get("__strategy").asText() + " " + jsonNode.toString());
-            if (strategy.getClass() != this.getClass())
-                return (S) strategy.deserialize(jsonNode);
+            if (strategy.getClass() != this.getClass()) {
+                return (U) strategy.deserialize(jsonNode);
+            }
         }
 
-        ObjectInstantiator<S> instantiator = objenesis.getInstantiatorOf(tClazz);
-        S objectOutput = instantiator.newInstance();
+        ObjectInstantiator<U> instantiator = objenesis.getInstantiatorOf(tClazz);
+        U objectOutput = instantiator.newInstance();
         if (objectOutput == null) throw new DeserializationException("Unable to create instance of " + tClazz.getName());
 
         Reflect reflect = Reflect.on(objectOutput);
@@ -125,12 +147,12 @@ public class DefaultStrategy<T> extends AbstractStrategy<T> {
             if (field == null) throw new DeserializationException("Unable to find field " + fieldName + " in " + tClazz.getName());
 
             if (nodeType == JsonNodeType.OBJECT) {
-                Object subObject = this.deserialize(jsonNode.get(fieldName), field.type());
+                Object subObject = this.deserializeWithAsOrDefault(jsonNode.get(fieldName), field.type());
                 if (subObject == null) return;
 
                 reflect.set(fieldName, subObject);
             } else {
-                SeripetStrategy<?> strategy = this.getStrategyFactory().getStrategies().stream().filter(seripetStrategy -> seripetStrategy.supports(field.type())).findFirst().orElse(stringStrategy);
+                SeripetStrategy<? extends BaseJsonNode, ?> strategy = this.getStrategyFactory().getStrategies().stream().filter(seripetStrategy -> seripetStrategy.supports(field.type())).findFirst().orElse(stringStrategy);
                 if (strategy == null)
                     return;
 
@@ -141,18 +163,9 @@ public class DefaultStrategy<T> extends AbstractStrategy<T> {
         return objectOutput;
     }
 
-    private Class<T> getClazz(JsonNode jsonNode) {
-        try {
-            return (Class<T>) this.getStrategyFactory().getClass(jsonNode.get("__class").asText());
-        } catch (ClassNotFoundException exception) {
-            Logger.customDebugWCheck("Unable to find class %s for %s", jsonNode.get("__class").asText(), jsonNode.toString());
-        }
-        return null;
-    }
-
     private boolean methodExists(Object object, String name) {
         Class<?> t = object.getClass();
-        boolean result = false;
+        boolean result;
 
         do {
             result = Arrays.stream(t.getDeclaredMethods()).anyMatch(method -> method.getName().equals(name));

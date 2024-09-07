@@ -15,6 +15,8 @@ public interface CoreSerializer {
 
     <T> DeserializedResult<T> deserialize(String json);
 
+    DeserializedResult<Class<?>> deserializeClass(String json);
+
     JsonNode toJson(String json);
 
     SeripetStrategyFactory getFactory();

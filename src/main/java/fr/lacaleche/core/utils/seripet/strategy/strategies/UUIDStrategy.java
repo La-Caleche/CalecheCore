@@ -3,12 +3,14 @@ package fr.lacaleche.core.utils.seripet.strategy.strategies;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.TextNode;
 import fr.lacaleche.core.utils.logger.Logger;
+import fr.lacaleche.core.utils.logger.Source;
 import org.joor.Reflect;
 
 import java.util.UUID;
 
-public class UUIDStrategy extends AbstractStrategy<UUID> {
+public class UUIDStrategy extends AbstractStrategy<TextNode, UUID> {
 
     @Override
     public boolean supports(Class<?> clazz) {
@@ -16,18 +18,26 @@ public class UUIDStrategy extends AbstractStrategy<UUID> {
     }
 
     @Override
-    public void serialize(String field, Object value, ObjectNode node) {
-        node.put(field, ((UUID) value).toString());
+    public TextNode serialize(Object value) {
+        return new TextNode(value.toString());
     }
 
     @Override
     public void insert(Object value, ArrayNode node) {
-        node.add(((UUID) value).toString());
+        node.add(value.toString());
     }
 
     @Override
     public void deserialize(Reflect reflect, String fieldName, JsonNode jsonNode) {
-        reflect.set(fieldName, UUID.fromString(jsonNode.asText()));
+        try {
+            reflect.set(fieldName, UUID.fromString(jsonNode.asText()));
+        } catch (IllegalArgumentException ignored) {
+            Logger.customDebugWCheck(Source.at("UUIDStrategy"), "The UUID is not valid : %s", jsonNode.asText());
+        }
     }
 
+    @Override
+    public UUID deserialize(JsonNode jsonNode) {
+        return UUID.fromString(jsonNode.asText());
+    }
 }

@@ -4,7 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.TextNode;
 import fr.lacaleche.core.utils.logger.Logger;
+import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
 import fr.lacaleche.core.utils.seripet.strategy.SeripetStrategyFactory;
 import fr.lacaleche.core.utils.seripet.strategy.interfaces.SeripetStrategy;
@@ -14,7 +16,7 @@ import org.joor.Reflect;
 
 import java.util.Map;
 
-public class EnumStrategy extends AbstractStrategy<Map<?, ?>> {
+public class EnumStrategy extends AbstractStrategy<TextNode, Enum<?>> {
 
     @Override
     public boolean supports(Class<?> clazz) {
@@ -22,8 +24,8 @@ public class EnumStrategy extends AbstractStrategy<Map<?, ?>> {
     }
 
     @Override
-    public void serialize(String field, Object value, ObjectNode node) {
-        node.put(field, ((Enum<?>) value).name());
+    public TextNode serialize(Object value) {
+        return new TextNode(((Enum<?>) value).name());
     }
 
     @Override
@@ -36,10 +38,13 @@ public class EnumStrategy extends AbstractStrategy<Map<?, ?>> {
         try {
             reflect.set(fieldName, Enum.valueOf((Class<? extends Enum>) reflect.field(fieldName).type(), jsonNode.asText()));
         } catch (IllegalArgumentException exception) {
-            Logger.customDebugWCheck("Enum %s does not have a value named %s", reflect.field(fieldName).type().getSimpleName(), jsonNode.asText());
+            Logger.customDebugWCheck(Source.at("EnumStrategy"), "Enum %s does not have a value named %s", reflect.field(fieldName).type().getSimpleName(), jsonNode.asText());
             reflect.set(fieldName, null);
         }
-
     }
 
+    @Override
+    public Enum<?> deserialize(JsonNode jsonNode) {
+        return null;
+    }
 }

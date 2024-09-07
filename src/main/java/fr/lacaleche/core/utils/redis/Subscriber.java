@@ -44,6 +44,24 @@ public class Subscriber extends JedisPubSub {
                 return;
             }
 
+            DeserializedResult<Class<?>> packetClass = CoreSerializer.get().deserializeClass(message);
+            if (packetClass.failed()) {
+                SentryAPIImpl.getInstance().captureException(packetClass.getException());
+                Logger.customDebugWCheck("Failed to deserialize packet class %s", message);
+                return;
+            } else {
+                Class<?> clazz = packetClass.get();
+                if (!PacketImpl.class.isAssignableFrom(clazz)) {
+                    Logger.customDebugWCheck("Received a packet with a class that is not a packet %s", clazz);
+                    return;
+                }
+
+                if (!Core.get().getPacketManager().getProtocolManager().packetRegistered((Class<? extends PacketImpl>) clazz)) {
+                    Logger.customDebugWCheck("Received a packet with a class that is not registered %s", clazz);
+                    return;
+                }
+            }
+
             DeserializedResult<? extends PacketImpl> deserialization = CoreSerializer.get().deserialize(message);
             if (deserialization.failed()) {
                 SentryAPIImpl.getInstance().captureException(deserialization.getException());

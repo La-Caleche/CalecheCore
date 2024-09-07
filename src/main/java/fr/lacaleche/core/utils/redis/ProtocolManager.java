@@ -23,6 +23,11 @@ public class ProtocolManager {
         else throw new BadPacketException(packetId);
     }
 
+    public boolean packetRegistered(Class<? extends PacketImpl> packet) {
+        return this.getPackets().containsKey(this.packetNameForClass(packet))
+                || this.getPackets().inverse().containsKey(packet);
+    }
+
     public String getPacketNameFor(PacketImpl packet) throws BadPacketException {
         Class<? extends PacketImpl> packetClass = packet.getClass();
         if (this.getPackets().inverse().containsKey(packetClass))
@@ -31,7 +36,7 @@ public class ProtocolManager {
     }
 
     public boolean registerPacket(Class<? extends PacketImpl> packet) {
-        if (this.getPackets().containsKey(this.packetNameForClass(packet)) || this.getPackets().inverse().containsKey(packet))
+        if (this.packetRegistered(packet))
             return false;
         this.getPackets().put(this.packetNameForClass(packet), packet);
         return true;

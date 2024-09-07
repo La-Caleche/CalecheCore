@@ -41,7 +41,7 @@ public abstract class CoreEvent {
         DEFAULT,
         ALLOW;
 
-        private Result() {
+        Result() {
         }
     }
 }

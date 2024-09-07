@@ -3,9 +3,11 @@ package fr.lacaleche.core.utils.seripet.strategy.strategies;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.BaseJsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.logger.Logger;
+import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.seripet.None;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
@@ -22,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class ListStrategy extends AbstractStrategy<List<?>> {
+public class ListStrategy extends DefaultStrategy<ObjectNode, List<?>> {
 
     @Override
     public boolean supports(Class<?> clazz) {
@@ -30,22 +32,21 @@ public class ListStrategy extends AbstractStrategy<List<?>> {
     }
 
     @Override
-    public void serialize(String field, Object value, ObjectNode node) {
-        List<?> list = (List<?>) value;
+    public ObjectNode serialize(Object object) {
+        List<?> list = (List<?>) object;
 
         SeripetStrategyFactory factory = CoreSerializer.get().getFactory();
         if (list.isEmpty()) {
             ObjectNode obj = new ObjectMapper().createObjectNode();
             obj.put("valueType", "null");
             obj.set("values", new ObjectMapper().createArrayNode());
-            node.set(field, obj);
-            return;
+            return obj;
         }
 
         Object first = list.iterator().next();
         Class<?> valueType = this.getValueType(first);
         ArrayNode valuesNode = new ObjectMapper().createArrayNode();
-        SeripetStrategy<?> valueStrategy = factory.getStrategies().stream().filter(s -> s.supports(valueType)).findFirst().orElse(null);
+        SeripetStrategy<? extends BaseJsonNode, ?> valueStrategy = factory.getStrategies().stream().filter(s -> s.supports(valueType)).findFirst().orElse(null);
 
         list.forEach((o) -> {
             if (valueStrategy == null) {
@@ -61,14 +62,8 @@ public class ListStrategy extends AbstractStrategy<List<?>> {
         obj.put("__strategy", this.getClass().getName());
         obj.put("__class", valueType.getName());
         obj.set("values", valuesNode);
-        node.set(field, obj);
-    }
 
-    @Override
-    public void insert(Object value, ArrayNode node) {
-        SerializedResult result = CoreSerializer.get().serialize(value);
-        if (result.failed()) return;
-        node.add(result.getJsonNode());
+        return obj;
     }
 
     @Override
@@ -92,7 +87,7 @@ public class ListStrategy extends AbstractStrategy<List<?>> {
                 }
             });
         } catch (ClassNotFoundException exception) {
-            Logger.customDebugWCheck("Their is no class for the map key or value: %s", exception.getMessage());
+            Logger.customDebugWCheck(Source.at("ListStrategy"), "Their is no class for the map key or value: %s", exception.getMessage());
         }
 
         return list;

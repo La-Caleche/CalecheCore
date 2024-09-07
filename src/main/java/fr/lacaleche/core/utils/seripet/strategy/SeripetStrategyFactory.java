@@ -1,5 +1,6 @@
 package fr.lacaleche.core.utils.seripet.strategy;
 
+import com.fasterxml.jackson.databind.node.BaseJsonNode;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.seripet.strategy.interfaces.SeripetFactory;
 import fr.lacaleche.core.utils.seripet.strategy.interfaces.SeripetStrategy;
@@ -12,8 +13,8 @@ import java.util.Map;
 
 public class SeripetStrategyFactory implements SeripetFactory {
 
-    private final SeripetStrategy<?> defaultStrategy;
-    private final List<SeripetStrategy<?>> strategies;
+    private final SeripetStrategy<? extends BaseJsonNode, ?> defaultStrategy;
+    private final List<SeripetStrategy<? extends BaseJsonNode, ?>> strategies;
     private final Map<Class<?> , Class<?>> interfacedMapping;
     private final Map<String, Class<?>> relocatedMapping;
 
@@ -26,6 +27,7 @@ public class SeripetStrategyFactory implements SeripetFactory {
         strategies.add(new JsonStrategy());
         strategies.add(new StringStrategy());
         strategies.add(new IntegerStrategy());
+        strategies.add(new LongStrategy());
         strategies.add(new DoubleStrategy());
         strategies.add(new BooleanStrategy());
         strategies.add(new EnumStrategy());
@@ -33,18 +35,19 @@ public class SeripetStrategyFactory implements SeripetFactory {
         strategies.add(new UUIDStrategy());
         strategies.add(new ListStrategy());
         strategies.add(new MapStrategy());
+        strategies.add(new PairStrategy());
 
         interfacedMapping.put(Map.class, HashMap.class);
         interfacedMapping.put(List.class, ArrayList.class);
     }
 
     @Override
-    public SeripetStrategy<?> getDefaultStrategy() {
+    public SeripetStrategy<? extends BaseJsonNode, ?> getDefaultStrategy() {
         return defaultStrategy;
     }
 
     @Override
-    public List<SeripetStrategy<?>> getStrategies() {
+    public List<SeripetStrategy<? extends BaseJsonNode, ?>> getStrategies() {
         return strategies;
     }
 
