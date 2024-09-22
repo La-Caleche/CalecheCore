@@ -4,6 +4,7 @@ import fr.lacaleche.core.databases.generic.interfaces.Database;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
 import fr.lacaleche.core.modules.interfaces.ICentralModuleManager;
+import fr.lacaleche.core.utils.DebugFlag;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.redis.packet.PacketManager;
@@ -42,6 +43,16 @@ public interface Core {
      * TODO
      * */
     boolean debugEnabled();
+
+    /**
+     * TODO
+     */
+    boolean debugFlagEnabled(DebugFlag flag);
+
+    /**
+     * TODO
+     */
+    void setDebugFlag(DebugFlag flag, boolean enabled);
 
     /**
      * TODO

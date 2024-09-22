@@ -7,6 +7,7 @@ import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.modules.CentralModuleManager;
 import fr.lacaleche.core.modules.interfaces.ICentralModuleManager;
 import fr.lacaleche.core.utils.CalecheDebug;
+import fr.lacaleche.core.utils.DebugFlag;
 import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.colors.AsciiColors;
 import fr.lacaleche.core.utils.jyaml.Config;
@@ -34,9 +35,11 @@ public class CoreImpl implements Core {
     private final Config config;
     private final SentryAPI sentryAPI;
     private Database database;
-    private boolean debugEnabled = false;
     private boolean disabling = false;
     private String instanceHash;
+
+    private boolean debugEnabled = false;
+    private List<DebugFlag> debugFlags = new ArrayList<>();
 
     private IListenerManager listenerManager;
     private ITransactionManager transactionManager;
@@ -110,6 +113,20 @@ public class CoreImpl implements Core {
     @Override
     public void setDebugEnabled(boolean debugEnabled) {
         this.debugEnabled = debugEnabled;
+    }
+
+    @Override
+    public boolean debugFlagEnabled(DebugFlag flag) {
+        return this.debugFlags.contains(flag);
+    }
+
+    @Override
+    public void setDebugFlag(DebugFlag flag, boolean enabled) {
+        if (enabled) {
+            if (!this.debugFlags.contains(flag)) this.debugFlags.add(flag);
+        } else {
+            this.debugFlags.remove(flag);
+        }
     }
 
     @Override

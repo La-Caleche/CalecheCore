@@ -8,9 +8,11 @@ import com.fasterxml.jackson.databind.node.JsonNodeType;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Iterables;
+import fr.lacaleche.core.utils.commons.pairs.Pair;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.seripet.None;
+import fr.lacaleche.core.utils.seripet.Seripet;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import fr.lacaleche.core.utils.seripet.exceptions.DeserializationException;
 import fr.lacaleche.core.utils.seripet.exceptions.SerializationException;
@@ -62,7 +64,8 @@ public class DefaultStrategy<S extends BaseJsonNode, T> extends AbstractStrategy
         if (vars.isEmpty()) throw new SerializationException("Their is no variables defined in your serializers for " + object.getClass().getName());
 
         vars.forEach(var -> {
-            String fieldName = Iterables.get(Splitter.on('.').split(var), 0);
+            Iterable<String> splitter = Splitter.on('.').split(var);
+            String fieldName = Iterables.get(splitter, 0);
             Object fieldValue = reflect.fields().containsKey(fieldName) ? reflect.field(fieldName).get() : reflect.call(fieldName).get();
 
             if (fieldValue == null) {
@@ -70,8 +73,14 @@ public class DefaultStrategy<S extends BaseJsonNode, T> extends AbstractStrategy
                 return;
             }
 
+            if (Iterables.size(splitter) > 1) {
+                RecursedValueStrategy recursedValueStrategy = this.getStrategyFactory().getStrategy(RecursedValueStrategy.class);
+                returnNode.set(fieldName, recursedValueStrategy.serialize(new Pair<>(var.substring(fieldName.length() + 1), fieldValue)));
+                return;
+            }
+
             SeripetStrategy<? extends BaseJsonNode, ?> strategy = this.getStrategyFactory().getStrategies().stream().filter(seripetStrategy -> seripetStrategy.supports(fieldValue.getClass())).findFirst().orElse(null);
-            Logger.customDebugWCheck(Source.at("DefaultStrategy:Serialize"), "Strategy for %s is %s (%s)", fieldName, strategy == null ? "null" : strategy.getClass().getName(), fieldValue.getClass().getName());
+            Seripet.debug(Source.at("DefaultStrategy:Serialize"), "Strategy for %s is %s (%s)", fieldName, strategy == null ? "null" : strategy.getClass().getName(), fieldValue.getClass().getName());
             if (strategy == null) {
                 returnNode.set(fieldName, this.serialize(fieldValue));
                 return;
@@ -111,7 +120,7 @@ public class DefaultStrategy<S extends BaseJsonNode, T> extends AbstractStrategy
     }
 
     private <U> U deserialize(JsonNode jsonNode, Class<U> tClazz) {
-        Logger.customDebugWCheck(Source.at("DefaultStrategy:Deserialize"), "Deserializing %s", tClazz.getName());
+        Seripet.debug(Source.at("DefaultStrategy:Deserialize"), "Deserializing %s", tClazz.getName());
         StringStrategy stringStrategy = (StringStrategy) this.getStrategyFactory().getStrategies().stream().filter(seripetStrategy -> seripetStrategy.supports(String.class)).findFirst().orElse(null);
         Objenesis objenesis = new ObjenesisStd();
 

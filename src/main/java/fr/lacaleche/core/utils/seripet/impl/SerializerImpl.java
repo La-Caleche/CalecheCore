@@ -42,7 +42,7 @@ public class SerializerImpl implements ISerializer {
         SeripetStrategy<? extends BaseJsonNode, ?> strategy = this.strategyFactory.getStrategies().stream()
                 .filter(seripetStrategy -> seripetStrategy.supports(object.getClass())).findFirst()
                 .orElse(this.strategyFactory.getDefaultStrategy());
-        Logger.customDebugWCheck(Source.at("Serializer Processing Object"), "Strategy for %s is %s", object.getClass().getName(), strategy.getClass().getName());
+        Seripet.debug(Source.at("Serializer Processing Object"), "Strategy for %s is %s", object.getClass().getName(), strategy.getClass().getName());
         BaseJsonNode node = strategy.serialize(object);
 
         if (!(node instanceof ObjectNode objectNode)) {

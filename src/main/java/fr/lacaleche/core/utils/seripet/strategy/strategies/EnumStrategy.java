@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.TextNode;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.logger.Source;
+import fr.lacaleche.core.utils.seripet.Seripet;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
 import fr.lacaleche.core.utils.seripet.strategy.SeripetStrategyFactory;
 import fr.lacaleche.core.utils.seripet.strategy.interfaces.SeripetStrategy;
@@ -38,7 +39,7 @@ public class EnumStrategy extends AbstractStrategy<TextNode, Enum<?>> {
         try {
             reflect.set(fieldName, Enum.valueOf((Class<? extends Enum>) reflect.field(fieldName).type(), jsonNode.asText()));
         } catch (IllegalArgumentException exception) {
-            Logger.customDebugWCheck(Source.at("EnumStrategy"), "Enum %s does not have a value named %s", reflect.field(fieldName).type().getSimpleName(), jsonNode.asText());
+            Seripet.debug(Source.at("EnumStrategy"), "Enum %s does not have a value named %s", reflect.field(fieldName).type().getSimpleName(), jsonNode.asText());
             reflect.set(fieldName, null);
         }
     }

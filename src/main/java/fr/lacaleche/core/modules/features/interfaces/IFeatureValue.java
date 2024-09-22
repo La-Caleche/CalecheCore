@@ -1,7 +1,5 @@
 package fr.lacaleche.core.modules.features.interfaces;
 
-import java.util.List;
-
 public interface IFeatureValue<T> {
 
     IFeature<T> getFeature();
@@ -13,5 +11,7 @@ public interface IFeatureValue<T> {
     Class<?> type();
 
     void setType(Class<?> type);
+
+    IFeature<T> clone();
 
 }

@@ -11,6 +11,8 @@ public interface SeripetFactory {
 
     List<SeripetStrategy<? extends BaseJsonNode, ?>> getStrategies();
 
+    <T extends SeripetStrategy<? extends BaseJsonNode, ?>> T getStrategy(Class<? extends T> clazz);
+
     Map<Class<?>, Class<?>> getInterfacedMapping();
 
     Map<String, Class<?>> getRelocatedMapping();

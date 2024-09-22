@@ -9,6 +9,7 @@ import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.seripet.None;
+import fr.lacaleche.core.utils.seripet.Seripet;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
 import fr.lacaleche.core.utils.seripet.interfaces.DeserializedResult;
@@ -87,7 +88,7 @@ public class ListStrategy extends DefaultStrategy<ObjectNode, List<?>> {
                 }
             });
         } catch (ClassNotFoundException exception) {
-            Logger.customDebugWCheck(Source.at("ListStrategy"), "Their is no class for the map key or value: %s", exception.getMessage());
+            Seripet.debug(Source.at("ListStrategy"), "Their is no class for the map key or value: %s", exception.getMessage());
         }
 
         return list;

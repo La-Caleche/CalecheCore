@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.logger.Source;
+import fr.lacaleche.core.utils.seripet.Seripet;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
 import fr.lacaleche.core.utils.seripet.strategy.SeripetStrategyFactory;
@@ -44,7 +45,7 @@ public abstract class AbstractStrategy<S extends BaseJsonNode, T> implements Ser
             if (!jsonNode.has("__class")) return null;
             return this.getStrategyFactory().getClass(jsonNode.get("__class").asText());
         } catch (ClassNotFoundException exception) {
-            Logger.customDebugWCheck(Source.at("DefaultStrategy"), "Unable to find class %s for %s", jsonNode.get("__class").asText(), jsonNode.toString());
+            Seripet.debug(Source.at("DefaultStrategy"), "Unable to find class %s for %s", jsonNode.get("__class").asText(), jsonNode.toString());
         }
         return null;
     }

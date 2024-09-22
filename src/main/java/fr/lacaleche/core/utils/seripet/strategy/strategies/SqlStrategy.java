@@ -10,6 +10,7 @@ import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.logger.Source;
+import fr.lacaleche.core.utils.seripet.Seripet;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
 import fr.lacaleche.core.utils.seripet.interfaces.DeserializedResult;
 import fr.lacaleche.core.utils.seripet.interfaces.SerializedResult;
@@ -50,7 +51,7 @@ public class SqlStrategy extends AbstractStrategy<BaseJsonNode, SqlModel> {
             int id = jsonNode.get("id").asInt();
             return new ModelFilter<SqlModel>().model(valueType).cache(model1 -> model1.getId() == id).sql(sqlBuilder -> sqlBuilder.where(new Where("id", id))).getOne();
         } catch (ClassNotFoundException exception) {
-            Logger.customDebugWCheck(Source.at("SqlStrategy"), "Their is no class for the map key or value : %s", exception.getMessage());
+            Seripet.debug(Source.at("SqlStrategy"), "Their is no class for the map key or value : %s", exception.getMessage());
         }
 
         return null;

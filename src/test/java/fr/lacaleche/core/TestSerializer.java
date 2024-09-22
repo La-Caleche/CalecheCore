@@ -33,7 +33,7 @@ public class TestSerializer {
         deserializedResult.log();
     }
 
-    @Serializer(variables = {"text", "uuid", "objectList", "stringObject", "i", "d", "b", "map", "classB", "classC"})
+    @Serializer(variables = {"text", "uuid", "objectList", "stringObject", "i", "d", "b", "map", "classB", "classC", "classD"})
     private static class TestClass {
 
         private String text;
@@ -49,6 +49,7 @@ public class TestSerializer {
 
         private ClassB classB;
         private ClassC classC;
+        private ClassD classD;
 
         public TestClass(String text, int i, double d, boolean b) {
             this.text = text;
@@ -71,6 +72,8 @@ public class TestSerializer {
 
             this.classB = new ClassB(this.text + " " + this.i + " " + this.d + " " + this.b, TestEnum.TEST_3);
             this.classC = new ClassC(42, "This is a test");
+
+            this.classD = new ClassD();
         }
 
     }
@@ -125,6 +128,26 @@ public class TestSerializer {
             return new Token(8, false).getToken();
         }
 
+    }
+
+    @Serializer(variables = {"classE", "i"})
+    private static class ClassD {
+        private ClassE classE;
+        private int i;
+
+        public ClassD() {
+            this.i = 42;
+            this.classE = new ClassE(this);
+        }
+    }
+
+    @Serializer(variables = {"classD.i"})
+    private static class ClassE {
+        private ClassD classD;
+
+        public ClassE(ClassD classD) {
+            this.classD = classD;
+        }
     }
 
     private static enum TestEnum {

@@ -9,6 +9,7 @@ import fr.lacaleche.core.utils.commons.pairs.Pair;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.seripet.None;
+import fr.lacaleche.core.utils.seripet.Seripet;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
 import fr.lacaleche.core.utils.seripet.interfaces.DeserializedResult;
@@ -58,7 +59,7 @@ public class PairStrategy extends AbstractStrategy<ObjectNode, Pair<?, ?>> {
     }
 
     private Object deserializeSide(JsonNode jsonNode) {
-        Logger.customDebugWCheck(Source.at("PairStrategy:deserializeSide"), "Deserializing side: %s", jsonNode.toString());
+        Seripet.debug(Source.at("PairStrategy:deserializeSide"), "Deserializing side: %s", jsonNode.toString());
 
         SeripetStrategyFactory factory = CoreSerializer.get().getFactory();
         SeripetStrategy<? extends BaseJsonNode, ?> strategy = factory.getStrategies().stream()
@@ -68,7 +69,7 @@ public class PairStrategy extends AbstractStrategy<ObjectNode, Pair<?, ?>> {
         if (strategy == null)
             throw new RuntimeException("No strategy found for " + jsonNode.get("__strategy").asText());
 
-        Logger.customDebugWCheck(Source.at("PairStrategy:deserializeSide"), "Deserializing value: %s with strategy %s", jsonNode.get("value").toString(), strategy.getClass().getName());
+        Seripet.debug(Source.at("PairStrategy:deserializeSide"), "Deserializing value: %s with strategy %s", jsonNode.get("value").toString(), strategy.getClass().getName());
 
         return strategy.deserialize(jsonNode.get("value"));
     }

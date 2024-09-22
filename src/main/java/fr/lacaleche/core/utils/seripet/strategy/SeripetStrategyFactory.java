@@ -36,6 +36,7 @@ public class SeripetStrategyFactory implements SeripetFactory {
         strategies.add(new ListStrategy());
         strategies.add(new MapStrategy());
         strategies.add(new PairStrategy());
+        strategies.add(new RecursedValueStrategy());
 
         interfacedMapping.put(Map.class, HashMap.class);
         interfacedMapping.put(List.class, ArrayList.class);
@@ -49,6 +50,11 @@ public class SeripetStrategyFactory implements SeripetFactory {
     @Override
     public List<SeripetStrategy<? extends BaseJsonNode, ?>> getStrategies() {
         return strategies;
+    }
+
+    @Override
+    public <T extends SeripetStrategy<? extends BaseJsonNode, ?>> T getStrategy(Class<? extends T> clazz) {
+        return (T) this.getStrategies().stream().filter(strategy -> clazz.isAssignableFrom(strategy.getClass())).findFirst().orElse(null);
     }
 
     @Override

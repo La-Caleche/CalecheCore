@@ -45,7 +45,7 @@ public class InsertQueryBuilder<T> extends SqlQueryBuilder<T> {
     public String build() {
         StringBuilder builder = new StringBuilder("INSERT INTO ");
 
-        if (this.getTable() == null || this.getTable().isBlank() || inserts == null || inserts.size() < 1) {
+        if (this.getTable() == null || this.getTable().isBlank() || inserts == null || inserts.isEmpty()) {
             throw new IllegalArgumentException("Table and Inserts are required");
         }
 

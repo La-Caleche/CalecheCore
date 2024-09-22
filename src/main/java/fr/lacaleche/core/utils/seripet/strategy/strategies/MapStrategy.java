@@ -73,7 +73,7 @@ public class MapStrategy extends DefaultStrategy<ObjectNode, Map<?, ?>> {
 
             node.fieldNames().forEachRemaining(s -> map.put(keyConverter.convert(s), valueConverter.convert(node.get(s))));
         } catch (ClassNotFoundException exception) {
-            Logger.customDebugWCheck(Source.at("MapStrategy"), "Their is no class for the map key or value : %s", exception.getMessage());
+            Seripet.debug(Source.at("MapStrategy"), "Their is no class for the map key or value : %s", exception.getMessage());
         }
 
         return map;

@@ -6,7 +6,6 @@ import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.modules.features.impl.StoredFeature;
 import fr.lacaleche.core.modules.interfaces.IFeatureManager;
 import fr.lacaleche.core.modules.interfaces.FeaturePredicate;
-import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.modules.features.interfaces.IFeature;
 
 import java.util.ArrayList;

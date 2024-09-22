@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.TextNode;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.logger.Source;
+import fr.lacaleche.core.utils.seripet.Seripet;
 import org.joor.Reflect;
 
 import java.util.UUID;
@@ -32,7 +33,7 @@ public class UUIDStrategy extends AbstractStrategy<TextNode, UUID> {
         try {
             reflect.set(fieldName, UUID.fromString(jsonNode.asText()));
         } catch (IllegalArgumentException ignored) {
-            Logger.customDebugWCheck(Source.at("UUIDStrategy"), "The UUID is not valid : %s", jsonNode.asText());
+            Seripet.debug(Source.at("UUIDStrategy"), "The UUID is not valid : %s", jsonNode.asText());
         }
     }
 

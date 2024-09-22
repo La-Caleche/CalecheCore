@@ -3,6 +3,8 @@ package fr.lacaleche.core.utils.seripet;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.lacaleche.core.Core;
+import fr.lacaleche.core.utils.DebugFlag;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
@@ -65,6 +67,11 @@ public class Seripet implements CoreSerializer {
     @Override
     public TypeConverterFactory getTypeConverterFactory() {
         return typeConverterFactory;
+    }
+
+    public static void debug(Source source, String message, Object... args) {
+        if (!Core.get().debugFlagEnabled(DebugFlag.SERIPET)) return ;
+        Logger.customDebugWCheck(source, message, args);
     }
 
 }
