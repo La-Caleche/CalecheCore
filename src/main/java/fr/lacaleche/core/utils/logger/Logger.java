@@ -158,7 +158,7 @@ public class Logger {
      * @param message message to log as debug.
      * @since 1.0.0
      */
-    public static void debug(String message, Object... args) {
+    public static void nativeDebug(String message, Object... args) {
         Core.get().getLogger(AsciiColors.GREEN).debug(message.formatted(args));
     }
 
@@ -169,7 +169,7 @@ public class Logger {
      * @param message message to log as debug.
      * @since 1.0.0
      */
-    public static void debug(Source source, String message, Object... args) {
+    public static void nativeDebug(Source source, String message, Object... args) {
         Core.get().getLogger(AsciiColors.GREEN, source.get()).debug(message.formatted(args));
     }
 
@@ -179,8 +179,8 @@ public class Logger {
      * @param message message to log as debug.
      * @since 1.0.0
      */
-    public static void customDebug(String message, Object... args) {
-        if (Core.get().inDev()) Core.get().getLogger(AsciiColors.GREEN).info("[%s]: %s".formatted(Core.get().instanceHash(), message.formatted(args)));
+    public static void debug(String message, Object... args) {
+        if (Core.get().conf().inDev()) Core.get().getLogger(AsciiColors.GREEN).info("[%s]: %s".formatted(Core.get().conf().instanceHash(), message.formatted(args)));
     }
 
     /**
@@ -190,8 +190,8 @@ public class Logger {
      * @param message message to log as debug.
      * @since 1.0.0
      */
-    public static void customDebug(Source source, String message, Object... args) {
-        if (Core.get().inDev()) Core.get().getLogger(AsciiColors.GREEN, source.get()).info("[%s]: %s".formatted(Core.get().instanceHash(), message.formatted(args)));
+    public static void debug(Source source, String message, Object... args) {
+        if (Core.get().conf().inDev()) Core.get().getLogger(AsciiColors.GREEN, source.get()).info("[%s]: %s".formatted(Core.get().conf().instanceHash(), message.formatted(args)));
     }
 
     /**
@@ -200,8 +200,8 @@ public class Logger {
      * @param message message to log as debug.
      * @since 1.0.0
      */
-    public static void customDebugWCheck(String message, Object... args) {
-        if (Core.get().inDev() && Core.get().debugEnabled()) Core.get().getLogger(AsciiColors.GREEN).info("[%s]: %s".formatted(Core.get().instanceHash(), message.formatted(args)));
+    public static void debugDev(String message, Object... args) {
+        if (Core.get().conf().inDev() && Core.get().conf().debugEnabled()) Core.get().getLogger(AsciiColors.GREEN).info("[%s]: %s".formatted(Core.get().conf().instanceHash(), message.formatted(args)));
     }
 
     /**
@@ -211,9 +211,9 @@ public class Logger {
      * @param message message to log as debug.
      * @since 1.0.0
      */
-    public static void customDebugWCheck(Source source, String message, Object... args) {
-        if (Core.get().inDev() && Core.get().debugEnabled())
-            Core.get().getLogger(AsciiColors.GREEN, source.get()).info("[%s]: %s".formatted(Core.get().instanceHash(), message.formatted(args)));
+    public static void debugDev(Source source, String message, Object... args) {
+        if (Core.get().conf().inDev() && Core.get().conf().debugEnabled())
+            Core.get().getLogger(AsciiColors.GREEN, source.get()).info("[%s]: %s".formatted(Core.get().conf().instanceHash(), message.formatted(args)));
     }
 
     /**

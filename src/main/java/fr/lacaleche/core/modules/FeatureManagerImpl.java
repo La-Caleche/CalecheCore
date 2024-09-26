@@ -131,7 +131,7 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
                 .cache(storedFeature -> storedFeature.name().equals(featureName))
                 .sql(sql -> {
                     sql.where(new Where("name", featureName));
-                    if (!global) sql.where(new Where("host", Core.get().getHost()));
+                    if (!global) sql.where(new Where("host", Core.get().conf().getHost()));
                 })
                 .def(() -> new StoredFeature<>(featureName, defaultValue, type, global)).getOne();
         feature.setType(type);

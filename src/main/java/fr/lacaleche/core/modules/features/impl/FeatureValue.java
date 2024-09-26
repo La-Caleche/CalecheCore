@@ -47,7 +47,7 @@ public class FeatureValue<T> implements IFeatureValue<T> {
     }
 
     @Override
-    public IFeature<T> clone() {
-        return (IFeature<T>) new FeatureValue<>(this.value, this.type);
+    public IFeatureValue<T> copyWith(T value) {
+        return new FeatureValue<>(value, this.type);
     }
 }

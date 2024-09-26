@@ -27,6 +27,9 @@ dependencies {
 
     api project.vavr
 
+    api project.cloud_core
+    api project.cloud_annotations
+
     testImplementation project.joor
     testImplementation project.reflections
     testImplementation project.ok_http

@@ -183,13 +183,15 @@ public class CentralModuleManager implements ICentralModuleManager {
 
             Set<Class<? extends IModule>> set = reflections.getSubTypesOf(IModule.class);
             this.availableModules = set.stream().map(aClass -> {
+                final Core.AppType appType = Core.get().conf().getAppType();
+
                 if (!aClass.isAnnotationPresent(AModule.class)) return null;
 
                 AModule annotation = aClass.getAnnotation(AModule.class);
                 if (annotation.target() == ModuleTarget.ALL) return aClass;
-                else if (annotation.target() == ModuleTarget.BUKKIT && Core.get().getAppType() == Core.AppType.BUKKIT) return aClass;
-                else if (annotation.target() == ModuleTarget.PROXY && Core.get().getAppType() == Core.AppType.BUNGEE) return aClass;
-                else if (annotation.target() == ModuleTarget.OTHER && Core.get().getAppType() == Core.AppType.OTHER) return aClass;
+                else if (annotation.target() == ModuleTarget.BUKKIT && appType == Core.AppType.BUKKIT) return aClass;
+                else if (annotation.target() == ModuleTarget.PROXY && appType == Core.AppType.BUNGEE) return aClass;
+                else if (annotation.target() == ModuleTarget.OTHER && appType == Core.AppType.OTHER) return aClass;
 
                 return null;
             }).filter(Objects::nonNull).collect(Collectors.toSet());

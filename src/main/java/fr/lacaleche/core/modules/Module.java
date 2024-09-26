@@ -5,14 +5,12 @@ import fr.lacaleche.core.modules.interfaces.*;
 
 public class Module implements IModule {
 
-    private final IModuleHandler handler;
+    private IModuleHandler handler;
     private IFeatureManager featureManager;
 
     private boolean enabled;
 
-    public Module(IModuleHandler handler) {
-        this.handler = handler;
-
+    public Module() {
         this.enabled = false;
     }
 
@@ -153,5 +151,14 @@ public class Module implements IModule {
     @Override
     public IModuleHandler getHandler() {
         return this.handler;
+    }
+
+    /**
+     * {@inheritDoc}
+     * */
+    @Override
+    public void setHandler(IModuleHandler handler) {
+        if (this.handler != null) throw new IllegalStateException("Handler already set");
+        this.handler = handler;
     }
 }

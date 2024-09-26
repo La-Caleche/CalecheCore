@@ -1,8 +1,5 @@
 package fr.lacaleche.core.modules.interfaces;
 
-import java.util.List;
-import java.util.Map;
-
 /**
  * Interface containing all default module functions
  *
@@ -118,5 +115,10 @@ public interface IModule {
      * TODO
      * */
     IModuleHandler getHandler();
+
+    /**
+     * TODO
+     * */
+    void setHandler(IModuleHandler handler);
 
 }

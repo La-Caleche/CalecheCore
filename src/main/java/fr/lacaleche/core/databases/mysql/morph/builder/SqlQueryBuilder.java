@@ -91,7 +91,7 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T>, AutoCloseab
             query = SqlFormatter.format(query);
         }
 
-        if (Core.get().inDev())
+        if (Core.get().conf().inDev())
             this.debugBuilder.append(AsciiColors.CYAN).append(this.reduceQuery(query)).append(AsciiColors.RESET).append(" (");
 
         this.statement = this.query.getConnection().prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
@@ -101,7 +101,7 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T>, AutoCloseab
 
     @Override
     public ResultSet execute() throws SQLException, IllegalArgumentException {
-        if (Core.get().inDev()) {
+        if (Core.get().conf().inDev()) {
             if (statement != null) {
                 if (this.debugBuilder.toString().endsWith(", ")) {
                     this.debugBuilder.delete(this.debugBuilder.lastIndexOf(", "), this.debugBuilder.length());
@@ -111,7 +111,7 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T>, AutoCloseab
 
             String from = WordUtils.capitalizeFully(this.getTable().replace("_", " ")).replace(" ", "");
             String query = this.debugBuilder.toString();
-            Arrays.stream(query.split("\n")).forEach(line -> Logger.customDebug(Source.at(from), "%s%s%s", AsciiColors.CYAN, line, AsciiColors.RESET));
+            Arrays.stream(query.split("\n")).forEach(line -> Logger.debug(Source.at(from), "%s%s%s", AsciiColors.CYAN, line, AsciiColors.RESET));
         }
 
         return null;
@@ -136,7 +136,7 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T>, AutoCloseab
     @Override
     public void debugList(int from, int to, Object value) {
         String printableValue = value.toString();
-        if (printableValue.length() > 25 && !Core.get().debugEnabled()) printableValue = "[.. debug mode to expand ..]";
+        if (printableValue.length() > 25 && !Core.get().conf().debugEnabled()) printableValue = "[.. debug mode to expand ..]";
         this.debugBuilder.append(AsciiColors.GREEN).append("[%d..%d, %s]".formatted(from, to, printableValue)).append(AsciiColors.RESET).append(", ");
     }
 }

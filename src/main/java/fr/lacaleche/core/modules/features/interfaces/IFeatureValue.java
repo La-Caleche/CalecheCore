@@ -12,6 +12,6 @@ public interface IFeatureValue<T> {
 
     void setType(Class<?> type);
 
-    IFeature<T> clone();
+    IFeatureValue<T> copyWith(T value);
 
 }

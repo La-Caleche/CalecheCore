@@ -15,7 +15,7 @@ public interface IModuleHandler {
     /**
      * TODO
      * */
-    public void shutdown();
+    void shutdown();
 
     /**
      * Store instance of a specific module
@@ -152,5 +152,7 @@ public interface IModuleHandler {
      * @return module stored in the enabled modules map
      * */
     IModule getAnyModule(String module);
+
+    <T> T getParent();
 
 }

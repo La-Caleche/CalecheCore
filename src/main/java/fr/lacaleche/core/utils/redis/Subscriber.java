@@ -40,24 +40,24 @@ public class Subscriber extends JedisPubSub {
 
         try {
             if (!data.has("id")) {
-                Logger.customDebugWCheck("Received a JSON message without an id. Ignoring. %s", message);
+                Logger.debugDev("Received a JSON message without an id. Ignoring. %s", message);
                 return;
             }
 
             DeserializedResult<Class<?>> packetClass = CoreSerializer.get().deserializeClass(message);
             if (packetClass.failed()) {
                 SentryAPIImpl.getInstance().captureException(packetClass.getException());
-                Logger.customDebugWCheck("Failed to deserialize packet class %s", message);
+                Logger.debugDev("Failed to deserialize packet class %s", message);
                 return;
             } else {
                 Class<?> clazz = packetClass.get();
                 if (!PacketImpl.class.isAssignableFrom(clazz)) {
-                    Logger.customDebugWCheck("Received a packet with a class that is not a packet %s", clazz);
+                    Logger.debugDev("Received a packet with a class that is not a packet %s", clazz);
                     return;
                 }
 
                 if (!Core.get().getPacketManager().getProtocolManager().packetRegistered((Class<? extends PacketImpl>) clazz)) {
-                    Logger.customDebugWCheck("Received a packet with a class that is not registered %s", clazz);
+                    Logger.debugDev("Received a packet with a class that is not registered %s", clazz);
                     return;
                 }
             }
@@ -75,7 +75,7 @@ public class Subscriber extends JedisPubSub {
     }
 
     private void logMessage(String channel, String message) {
-        Logger.customDebugWCheck("Received message on channel %s (Logged in jedis.log)", channel);
+        Logger.debugDev("Received message on channel %s (Logged in jedis.log)", channel);
         File jedisLog = new File("jedis.log");
         try (BufferedWriter writer = Files.newBufferedWriter(jedisLog.toPath(), UTF_8, CREATE, APPEND)) {
             writer.write(String.format("[%s] [%s] %s", LocalDateTime.now(), channel, message));
@@ -90,7 +90,7 @@ public class Subscriber extends JedisPubSub {
     }
 
     public void close() {
-        Logger.customDebugWCheck("Closing subscriber");
+        Logger.debugDev("Closing subscriber");
         if (jedis != null) {
             jedis.close();
             this.jedis = null;

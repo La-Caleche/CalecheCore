@@ -1,5 +1,6 @@
 package fr.lacaleche.core.databases.mysql.morph.parser.parsers;
 
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.generic.ModelFilter;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
@@ -11,11 +12,10 @@ import fr.lacaleche.core.databases.mysql.morph.builder.sql.Update;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
-import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.ClassMatcher;
+import fr.lacaleche.core.utils.logger.Logger;
 import org.joor.Reflect;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -37,13 +37,8 @@ public class BelongsToParser<T> extends AbstractParser<T> {
             if (columnName.isBlank() || columnName.equals("."))
                 columnName = f.getName();
 
-            Class<?> modelClazz = f.getType();
-
-            Class<? extends ClassMatcher> classMatcher = belongs.classMatcher();
-            if (classMatcher != ClassMatcher.class) {
-                ClassMatcher<?> matcher = buildMatcher(classMatcher);
-                if (matcher != null) modelClazz = (Class<?>) matcher.match(modelClazz);
-            }
+            Class<?> modelClazz = Core.matchClass(f.getType());
+            Logger.info("Belongs to match %s for %s", modelClazz.getName(), f.getType().getName());
 
             Field idField = this.getIdField(f.getType());
             Id idAnnotation = idField.getAnnotation(Id.class);
@@ -103,13 +98,6 @@ public class BelongsToParser<T> extends AbstractParser<T> {
 
     public List<Field> getBelongs() {
         return this.getAnnotatedFields(BelongsTo.class);
-    }
-
-    private ClassMatcher<?> buildMatcher(Class<? extends ClassMatcher> clazz) {
-        try {
-            return clazz.getConstructor().newInstance();
-        } catch (NoSuchMethodException | InstantiationException | IllegalAccessException | InvocationTargetException ignored) {}
-        return null;
     }
 
 }

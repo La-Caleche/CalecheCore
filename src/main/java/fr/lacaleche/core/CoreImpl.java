@@ -1,132 +1,88 @@
 package fr.lacaleche.core;
 
+import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
+import fr.lacaleche.core.databases.mysql.morph.parser.ClassMatcherImpl;
+import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.ClassMatcher;
+import fr.lacaleche.core.models.clients.CoreClient;
+import fr.lacaleche.core.models.clients.AbstractCoreClient;
+import fr.lacaleche.core.commands.interfaces.CoreCommandManager;
+import fr.lacaleche.core.databases.generic.ModelFilter;
 import fr.lacaleche.core.databases.generic.interfaces.Database;
 import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
 import fr.lacaleche.core.databases.generic.ModelManagerImpl;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
+import fr.lacaleche.core.models.i18n.LocaleImpl;
+import fr.lacaleche.core.models.i18n.builder.TranslationBuilder;
+import fr.lacaleche.core.models.i18n.interfaces.Locale;
 import fr.lacaleche.core.modules.CentralModuleManager;
 import fr.lacaleche.core.modules.interfaces.ICentralModuleManager;
+import fr.lacaleche.core.tasks.interfaces.TaskManager;
 import fr.lacaleche.core.utils.CalecheDebug;
-import fr.lacaleche.core.utils.DebugFlag;
-import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.colors.AsciiColors;
-import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.redis.packet.PacketManager;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
+import fr.lacaleche.core.utils.settings.CoreSettings;
+import fr.lacaleche.core.utils.settings.CoreSettingsImpl;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
+import org.joor.Reflect;
+import org.joor.ReflectException;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class CoreImpl implements Core {
 
     private static Core core;
+    private final CoreSettings coreSettings;
 
-    private final Config config;
     private final SentryAPI sentryAPI;
     private Database database;
     private boolean disabling = false;
-    private String instanceHash;
-
-    private boolean debugEnabled = false;
-    private List<DebugFlag> debugFlags = new ArrayList<>();
 
     private IListenerManager listenerManager;
     private ITransactionManager transactionManager;
     private JedisFactory factory;
     private final ModelManager modelManager;
     private final ICentralModuleManager centralModuleManager;
-    private AppType appType;
-    private String prefixFormat;
 
     private String appArtifact;
     private String version;
+
+    private CoreCommandManager<?> commandManager;
+    private Runnable shutdownHook;
+    private TaskManager taskManager;
+
+    private Locale<? extends TranslationBuilder<?>> defaultLocale;
+
+    private final Map<Object, CoreClient<?, ?>> recipientsCache = new HashMap<>();
+    private final ClassMatcher classMatcher;
 
     private final Thread mainThread;
 
     private final List<Object> childs;
 
-    private final Map<String, String> confValues;
-
     public CoreImpl() {
         core = this;
 
-        this.instanceHash = new Token(8, false).getToken();
+        this.coreSettings = new CoreSettingsImpl();
 
-        this.config = new Config(new File("caleche.yml"));
         this.sentryAPI = new SentryAPIImpl();
         this.modelManager = new ModelManagerImpl();
         this.centralModuleManager = new CentralModuleManager();
-        this.childs = new ArrayList<>();
-        this.prefixFormat = "{{from}} ➤";
+        this.classMatcher = new ClassMatcherImpl();
 
-        this.confValues = new HashMap<>();
-        this.confValues.put("app_name", getConfig().getString("app_name", "42"));
-        this.confValues.put("host", getConfig().getString("host", new Token(8).getToken()));
-        this.confValues.put("main_redis_channel", getConfig().getString("redis.main-channel", "nymbis"));
-        this.confValues.put("dev", getConfig().getString("dev", "false"));
-        this.confValues.put("logPackage", getConfig().getString("logPackage", "false"));
+        this.childs = new ArrayList<>();
 
         this.mainThread = Thread.currentThread();
-    }
-
-    @Override
-    public Config getConfig() {
-        return config;
-    }
-
-    @Override
-    public String getAppName() {
-        return this.confValues.get("app_name");
-    }
-
-    @Override
-    public String getHost() {
-        return this.confValues.get("host");
-    }
-
-    @Override
-    public String getMainRedisChannel() {
-        return this.confValues.get("main_redis_channel");
-    }
-
-    @Override
-    public boolean inDev() {
-        return Boolean.parseBoolean(this.confValues.get("dev"));
-    }
-
-    @Override
-    public boolean debugEnabled() {
-        return this.debugEnabled;
-    }
-
-    @Override
-    public void setDebugEnabled(boolean debugEnabled) {
-        this.debugEnabled = debugEnabled;
-    }
-
-    @Override
-    public boolean debugFlagEnabled(DebugFlag flag) {
-        return this.debugFlags.contains(flag);
-    }
-
-    @Override
-    public void setDebugFlag(DebugFlag flag, boolean enabled) {
-        if (enabled) {
-            if (!this.debugFlags.contains(flag)) this.debugFlags.add(flag);
-        } else {
-            this.debugFlags.remove(flag);
-        }
     }
 
     @Override
@@ -188,7 +144,7 @@ public class CoreImpl implements Core {
     @Override
     public Logger getLogger(String color) {
         String source = Source.searchClass().get();
-        if (Boolean.parseBoolean(this.confValues.get("logPackage"))) {
+        if (Boolean.parseBoolean(this.conf().confValues().get("logPackage"))) {
             source = Source.searchFullPackage().get();
             return this.getLogger(color, source.length() >= 40 ? CalecheDebug.shortPackage(source) : source);
         }
@@ -197,12 +153,118 @@ public class CoreImpl implements Core {
     }
 
     @Override
+    public CoreCommandManager<?> getCommandManager() {
+        return commandManager;
+    }
+
+    /**
+     * Get the client from a generic recipient
+     * <p>
+     * Exception ignored because the sender is not a player
+     * and we don't want to crash the server or show any error message
+     *
+     * @param recipient the recipient
+     * @param <C>       the type of the recipient
+     * @return the client
+     */
+    @Override
+    public <C> @Nullable CoreClient<?, ?> getClient(C recipient) {
+        CoreClient<?, ?> coreClient = this.recipientsCache.getOrDefault(recipient, null);
+        if (coreClient != null) return coreClient;
+
+        Reflect reflect = Reflect.on(recipient);
+        try {
+            UUID uuid = reflect.call("getUniqueId").get();
+            if (uuid != null) {
+                coreClient = this.getClient(uuid);
+                if (coreClient != null) this.recipientsCache.put(recipient, coreClient);
+            }
+        } catch (ReflectException ignored) {}
+        return coreClient;
+    }
+
+    @Override
+    public @Nullable CoreClient<?, ?> getClient(UUID uuid) {
+        return new ModelFilter<AbstractCoreClient>().model((Class<AbstractCoreClient>) Core.matchClass(CoreClient.class)).cache((client) -> client.getUUID().equals(uuid)).disableSql().getOne();
+    }
+
+    @Override
+    public @Nullable CoreClient<?, ?> getClientById(int id) {
+        return new ModelFilter<AbstractCoreClient>().model((Class<AbstractCoreClient>) Core.matchClass(CoreClient.class)).cache((client) -> client.getId() == id).disableSql().getOne();
+    }
+
+    @Override
+    public @Nullable CoreClient<?, ?> instanciateClient(UUID uuid, String username) {
+        try {
+            return (CoreClient<?, ?>) Core.matchClass(CoreClient.class).getConstructor(UUID.class, String.class).newInstance(uuid, username);
+        } catch (Exception exception) {
+            throw new RuntimeException(exception);
+        }
+    }
+
+    @Override
+    public ClassMatcher getClassMatcher() {
+        return classMatcher;
+    }
+
+    @Override
+    public void setShutdownHook(Runnable shutdownHook) {
+        this.shutdownHook = shutdownHook;
+    }
+
+    @Override
+    public Runnable getShutdownHook() {
+        return shutdownHook;
+    }
+
+    @Override
+    public TaskManager getTaskManager() {
+        return taskManager;
+    }
+
+    @Override
+    public void setTaskManager(TaskManager taskManager) {
+        this.taskManager = taskManager;
+    }
+
+    @Override
+    public <C> void setCommandManager(CoreCommandManager<C> commandManager) {
+        this.commandManager = commandManager;
+    }
+
+    @Override
+    public Locale<? extends TranslationBuilder<?>> getDefaultLocale() {
+        if (this.defaultLocale == null)
+            this.defaultLocale = new ModelFilter<LocaleImpl>().model(LocaleImpl.class).sql(sql -> sql.where(new Where("is_default", true))).cache(LocaleImpl::isDefault).getOne();
+        return this.defaultLocale;
+    }
+
+    @Override
+    public <C> @NonNull Locale<? extends TranslationBuilder<?>> getLocale(C recipient) {
+        final CoreClient<?, ?> coreClient = this.getClient(recipient);
+        return coreClient == null ? this.getDefaultLocale() : coreClient.getLocale();
+    }
+
+    @Override
+    public void shutdown() {
+        this.shutdown("Shutdown hook manually called. Please check what's happening.");
+    }
+
+    @Override
+    public void shutdown(String reason) {
+        if (shutdownHook != null) {
+            fr.lacaleche.core.utils.logger.Logger.err(reason);
+            shutdownHook.run();
+        }
+    }
+
+    @Override
     public SentryAPI getSentry() {
         return this.sentryAPI;
     }
 
     @Override
-    public <T> T getListenerManager() {
+    public <T extends IListenerManager> T getListenerManager() {
         return (T) listenerManager;
     }
 
@@ -237,26 +299,6 @@ public class CoreImpl implements Core {
     }
 
     @Override
-    public AppType getAppType() {
-        return appType;
-    }
-
-    @Override
-    public void setAppType(AppType appType) {
-        this.appType = appType;
-    }
-
-    @Override
-    public String getPrefixFormat() {
-        return prefixFormat;
-    }
-
-    @Override
-    public void setPrefixFormat(String prefixFormat) {
-        this.prefixFormat = prefixFormat;
-    }
-
-    @Override
     public boolean isDisabling() {
         return disabling;
     }
@@ -265,6 +307,17 @@ public class CoreImpl implements Core {
     public void setDisabling(boolean disabling) {
         this.disabling = disabling;
     }
+
+    @Override
+    public boolean isMainThread() {
+        return Thread.currentThread().equals(this.mainThread);
+    }
+
+    @Override
+    public CoreSettings conf() {
+        return this.coreSettings;
+    }
+
 
     @Override
     public File getDirectory(String path) {
@@ -297,21 +350,6 @@ public class CoreImpl implements Core {
             SentryAPIImpl.getInstance().captureException(exception);
         }
         return directory;
-    }
-
-    @Override
-    public String instanceHash() {
-        return this.instanceHash;
-    }
-
-    @Override
-    public File overwriteDirectory(File directory, String path) {
-        return this.overwriteDirectory(new File(directory, path).getAbsolutePath());
-    }
-
-    @Override
-    public boolean isMainThread() {
-        return Thread.currentThread().equals(this.mainThread);
     }
 
     public static Core getCore() {

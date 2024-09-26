@@ -70,8 +70,8 @@ public class Seripet implements CoreSerializer {
     }
 
     public static void debug(Source source, String message, Object... args) {
-        if (!Core.get().debugFlagEnabled(DebugFlag.SERIPET)) return ;
-        Logger.customDebugWCheck(source, message, args);
+        if (!Core.get().conf().debugFlagEnabled(DebugFlag.SERIPET)) return ;
+        Logger.debugDev(source, message, args);
     }
 
 }

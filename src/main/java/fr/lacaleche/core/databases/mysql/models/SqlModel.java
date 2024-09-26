@@ -72,12 +72,12 @@ public class SqlModel implements ISqlModel {
         Core core = Core.get();
 
         if (this.getUpdatedValues().isEmpty()) {
-            Logger.customDebugWCheck("Nothing to update for " + this.getClass().getSimpleName() + " #" + this.getId());
+            Logger.debugDev("Nothing to update for " + this.getClass().getSimpleName() + " #" + this.getId());
             return;
         }
 
         core.<SqlDatabase>getDatabase().getDatastore().save(this);
-        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelSavedPacket(this), core.getMainRedisChannel());
+        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelSavedPacket(this), core.conf().getMainRedisChannel());
     }
 
     @Override
@@ -92,7 +92,7 @@ public class SqlModel implements ISqlModel {
 
         Core core = Core.get();
         core.<SqlDatabase>getDatabase().getDatastore().insert(List.of(this));
-        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelInsertedPacket(this), core.getMainRedisChannel());
+        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelInsertedPacket(this), core.conf().getMainRedisChannel());
     }
 
     @Override
@@ -112,7 +112,7 @@ public class SqlModel implements ISqlModel {
         Core core = Core.get();
         core.<SqlDatabase>getDatabase().getDatastore().delete(this);
         core.getModelManager().delete(this);
-        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelDestroyedPacket(this), core.getMainRedisChannel());
+        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelDestroyedPacket(this), core.conf().getMainRedisChannel());
     }
 
     @Override

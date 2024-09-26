@@ -24,7 +24,7 @@ public class JedisFactory {
 
     public JedisFactory() {
         instance = this;
-        Config apiConfig = Core.get().getConfig();
+        Config apiConfig = Core.get().conf().getConfig();
         JedisPoolConfig config = new JedisPoolConfig();
         config.setTestOnBorrow(true);
         config.setMaxWaitMillis(1000);
@@ -39,7 +39,7 @@ public class JedisFactory {
 
         this.executorService = Executors.newFixedThreadPool(10);
         this.packetManager = new PacketManagerImpl(this);
-        this.subscribe(Core.get().getMainRedisChannel());
+        this.subscribe(Core.get().conf().getMainRedisChannel());
     }
 
     public JedisPool getPool() {
@@ -58,7 +58,7 @@ public class JedisFactory {
         final Subscriber subscriber = this.getPacketManager().getSubscriber();
         Future<?> future = executorService.submit(() -> {
             try (Jedis jedis = this.getPool().getResource()) {
-                jedis.clientSetname(Core.get().getAppName() + "-" + Core.get().getHost() + "-" + channel + "-subscriber");
+                jedis.clientSetname(Core.get().conf().getAppName() + "-" + Core.get().conf().getHost() + "-" + channel + "-subscriber");
                 subscriber.setJedis(jedis);
                 jedis.subscribe(subscriber, channel);
             }
@@ -89,7 +89,7 @@ public class JedisFactory {
 
         executorService.shutdown();
         try {
-            Logger.customDebug("Waiting for Redis executorService to close, 5 seconds timeout...");
+            Logger.debug("Waiting for Redis executorService to close, 5 seconds timeout...");
             if (!executorService.awaitTermination(5, TimeUnit.SECONDS)) {
                 executorService.shutdownNow();
             }

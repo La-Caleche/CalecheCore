@@ -1,19 +1,32 @@
 package fr.lacaleche.core;
 
+import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.ClassMatcher;
+import fr.lacaleche.core.models.clients.CoreClient;
+import fr.lacaleche.core.commands.interfaces.CoreCommandManager;
 import fr.lacaleche.core.databases.generic.interfaces.Database;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
+import fr.lacaleche.core.models.clients.ranks.interfaces.CoreRank;
+import fr.lacaleche.core.models.i18n.builder.TranslationBuilder;
+import fr.lacaleche.core.models.i18n.interfaces.Locale;
 import fr.lacaleche.core.modules.interfaces.ICentralModuleManager;
+import fr.lacaleche.core.tasks.interfaces.Task;
+import fr.lacaleche.core.tasks.interfaces.TaskManager;
+import fr.lacaleche.core.utils.Callback;
 import fr.lacaleche.core.utils.DebugFlag;
 import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.redis.packet.PacketManager;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
+import fr.lacaleche.core.utils.settings.CoreSettings;
 import org.apache.logging.log4j.Logger;
+import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.io.File;
 import java.util.List;
+import java.util.UUID;
 
 public interface Core {
 
@@ -22,62 +35,12 @@ public interface Core {
     /**
      * TODO
      * */
-    JedisFactory getJedisFactory();
-
-    /**
-     * TODO
-     * */
-    PacketManager getPacketManager();
-
-    /**
-     * TODO
-     * */
-    Config getConfig();
-
-    /**
-     * TODO
-     * */
-    boolean inDev();
-
-    /**
-     * TODO
-     * */
-    boolean debugEnabled();
-
-    /**
-     * TODO
-     */
-    boolean debugFlagEnabled(DebugFlag flag);
-
-    /**
-     * TODO
-     */
-    void setDebugFlag(DebugFlag flag, boolean enabled);
-
-    /**
-     * TODO
-     * */
-    void setDebugEnabled(boolean debugEnabled);
-
-    /**
-     * TODO
-     * */
-    String getAppName();
-
-    /**
-     * TODO
-     * */
-    String getHost();
-
-    /**
-     * TODO
-     * */
-    String getMainRedisChannel();
-
-    /**
-     * TODO
-     * */
     String getVersion();
+
+    /**
+     * TODO
+     * */
+    void setVersion(String version);
 
     /**
      * TODO
@@ -92,12 +55,106 @@ public interface Core {
     /**
      * TODO
      * */
-    void setVersion(String version);
+    JedisFactory getJedisFactory();
+
+    /**
+     * TODO
+     * */
+    void registerJedisFactory(JedisFactory factory);
+
+    /**
+     * TODO
+     * */
+    PacketManager getPacketManager();
 
     /**
      * TODO
      * */
     ModelManager getModelManager();
+
+    /**
+     * TODO
+     * */
+    <T> T getDatabase();
+
+    /**
+     * TODO
+     * */
+    void setDatabase(Database dbManager);
+
+    /**
+     * Get listener manager that manage modules listeners
+     *
+     * @since 1.0.0
+     *
+     * */
+    <T extends IListenerManager> T getListenerManager();
+
+    /**
+     * TODO
+     * */
+    void setListenerManager(IListenerManager manager);
+
+    /**
+     * Get transaction manager that manage transactions
+     *
+     * @since 1.0.0
+     *
+     * */
+    ITransactionManager getTransactionManager();
+
+    /**
+     * TODO
+     * */
+    void setTransactionManager(ITransactionManager manager);
+
+    /**
+     * TODO
+     * */
+    ICentralModuleManager getCentralModuleManager();
+
+    /**
+     * TODO
+     */
+    TaskManager getTaskManager();
+
+    /**
+     * TODO
+     */
+    void setTaskManager(TaskManager taskManager);
+
+    /**
+     * Get command manager that manager modules commands
+     *
+     * @return a Cloud 2 Command Manager
+     * @since 1.0.0
+     */
+    CoreCommandManager<?> getCommandManager();
+
+    /**
+     * TODO
+     */
+    <C> void setCommandManager(CoreCommandManager<C> commandManager);
+
+    /**
+     * TODO
+     */
+    ClassMatcher getClassMatcher();
+
+    /**
+     * TODO
+     * */
+    void registerChild(Object child);
+
+    /**
+     * TODO
+     * */
+    List<Object> getChilds();
+
+    /**
+     * TODO
+     * */
+    SentryAPI getSentry();
 
     /**
      * Get logger
@@ -121,82 +178,6 @@ public interface Core {
     /**
      * TODO
      * */
-    <T> T getDatabase();
-
-    /**
-     * TODO
-     * */
-    void setDatabase(Database dbManager);
-
-    /**
-     * TODO
-     * */
-    void registerJedisFactory(JedisFactory factory);
-
-    /**
-     * Get listener manager that manage modules listeners
-     *
-     * @since 1.0.0
-     *
-     * */
-    <T> T getListenerManager();
-
-    /**
-     * TODO
-     * */
-    void setListenerManager(IListenerManager manager);
-
-    /**
-     * Get transaction manager that manage transactions
-     *
-     * @since 1.0.0
-     *
-     * */
-    ITransactionManager getTransactionManager();
-
-    /**
-     * TODO
-     * */
-    void setTransactionManager(ITransactionManager manager);
-
-    /**
-     * TODO
-     * */
-    void registerChild(Object child);
-
-    /**
-     * TODO
-     * */
-    List<Object> getChilds();
-
-    /**
-     * TODO
-     * */
-    SentryAPI getSentry();
-
-    /**
-     * TODO
-     * */
-    ICentralModuleManager getCentralModuleManager();
-
-    /**
-     * TODO
-     * */
-    AppType getAppType();
-
-    /**
-     * TODO
-     * */
-    void setAppType(AppType appType);
-
-    /**
-     * TODO
-     * */
-    String getPrefixFormat();
-
-    /**
-     * TODO
-     * */
     boolean isDisabling();
 
     /**
@@ -206,8 +187,63 @@ public interface Core {
 
     /**
      * TODO
+     */
+    Locale<? extends TranslationBuilder<?>> getDefaultLocale();
+
+    /**
+     * TODO
+     */
+    @NonNull
+    <C> Locale<? extends TranslationBuilder<?>> getLocale(C recipient);
+
+    /**
+     * TODO
+     */
+    @Nullable
+    <C> CoreClient<?, ?> getClient(C recipient);
+
+    /**
+     * TODO
+     */
+    @Nullable
+    CoreClient<?, ?> getClient(UUID uuid);
+
+    /**
+     * TODO
+     */
+    @Nullable
+    CoreClient<?, ?> getClientById(int id);
+
+    /**
+     * TODO
+     */
+    @Nullable
+    CoreClient<?, ?> instanciateClient(UUID uuid, String username);
+
+    /**
+     * TODO
+     */
+    void setShutdownHook(Runnable hook);
+
+    /**
+     * TODO
+     */
+    Runnable getShutdownHook();
+
+    /**
+     * TODO
+     */
+    void shutdown();
+
+    /**
+     * TODO
+     */
+    void shutdown(String reason);
+
+    /**
+     * TODO
      * */
-    void setPrefixFormat(String prefixFormat);
+    CoreSettings conf();
 
     /**
      * TODO
@@ -232,24 +268,30 @@ public interface Core {
     /**
      * TODO
      * */
-    File overwriteDirectory(File directory, String path);
-
-    /**
-     * TODO
-     * */
-    String instanceHash();
-
-    /**
-     * TODO
-     * */
     boolean isMainThread();
-
-    static Core get() {
-        return CoreImpl.getCore();
-    }
 
     static <T> T getModule(Class<T> module) {
         return CoreImpl.getCore().getCentralModuleManager().getModule(module);
+    }
+
+    static Task runAsync(Callback<Task> callback) {
+        return get().getTaskManager().newTask(builder -> builder.run(callback::done).async(true));
+    }
+
+    static Task runSync(Callback<Task> callback) {
+        return get().getTaskManager().newTask(builder -> builder.run(callback::done));
+    }
+
+    static Task runAsyncNow(Callback<Task> callback) {
+        return get().getTaskManager().newTask(builder -> builder.run(callback::done).async(true).executeNow(true));
+    }
+
+    static <T> Class<? extends T> matchClass(Class<T> clazz) {
+        return get().getClassMatcher().match(clazz);
+    }
+
+    static Core get() {
+        return CoreImpl.getCore();
     }
 
     /**
@@ -259,11 +301,7 @@ public interface Core {
 
         BUKKIT,
         BUNGEE,
-        OTHER,
-        ARCANE_CLIENT,
-        ARCANE_SERVER,
-        CREATIVE_SERVER,
-        CREATIVE_CLIENT
+        OTHER
 
     }
 

@@ -25,7 +25,7 @@ public class CalecheDebug {
     }
 
     public static void printStack() {
-        Logger.customDebug("Stack called at %s",
+        Logger.debug("Stack called at %s",
                 new SimpleDateFormat().format(LocalDateTime.now(ZoneId.systemDefault())));
         Arrays.stream(CalecheDebug.getStack()).forEach(System.out::println);
     }
@@ -53,7 +53,7 @@ public class CalecheDebug {
     }
 
     public static void endMillis(String name) {
-        Logger.customDebug("Time for %s: %dms", name, System.currentTimeMillis() - millis.get(name));
+        Logger.debug("Time for %s: %dms", name, System.currentTimeMillis() - millis.get(name));
     }
 
 }

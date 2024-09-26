@@ -47,7 +47,7 @@ public class SqlDatabaseImpl implements SqlDatabase {
     @Override
     public String getName() {
         Core core = Core.get();
-        Config config = core.getConfig();
+        Config config = core.conf().getConfig();
         return config.getString("sql.database");
     }
 
@@ -74,7 +74,7 @@ public class SqlDatabaseImpl implements SqlDatabase {
             scheduler.scheduleAtFixedRate(this::refreshConnection, REFRESH_TIME, REFRESH_TIME, TimeUnit.MILLISECONDS);
         }
 
-        Logger.customDebugWCheck("SQL Connection opened!");
+        Logger.debugDev("SQL Connection opened!");
         return true;
     }
 
@@ -90,7 +90,7 @@ public class SqlDatabaseImpl implements SqlDatabase {
             if (systemExit) {
                 scheduler.shutdown();
                 try {
-                    Logger.customDebug("Waiting for SQL scheduler to close, 5 seconds timeout...");
+                    Logger.debug("Waiting for SQL scheduler to close, 5 seconds timeout...");
                     if (!scheduler.awaitTermination(5, TimeUnit.SECONDS))
                         scheduler.shutdownNow();
                 } catch (InterruptedException e) {
@@ -105,7 +105,7 @@ public class SqlDatabaseImpl implements SqlDatabase {
             SentryAPIImpl.getInstance().captureException(e);
             return false;
         }
-        Logger.customDebugWCheck("SQL Connection closed!");
+        Logger.debugDev("SQL Connection closed!");
         return true;
     }
 
@@ -143,7 +143,7 @@ public class SqlDatabaseImpl implements SqlDatabase {
 
     private boolean connect() {
         Core core = Core.get();
-        Config config = core.getConfig();
+        Config config = core.conf().getConfig();
 
         try {
             Class.forName("com.mysql.cj.jdbc.Driver"); // Manually load the driver to avoid class not found exception.. (I don't know why it's not working without this line)

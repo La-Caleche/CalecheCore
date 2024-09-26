@@ -23,7 +23,7 @@ public class Source {
                 return new Source(Iterables.get(Splitter.on('.').split(elems[i].getClassName()), 2));
             }
         }
-        return new Source(Core.get().getAppName());
+        return new Source(Core.get().conf().getAppName());
     }
 
     public static Source searchFullPackage() {
@@ -33,7 +33,7 @@ public class Source {
                 return new Source(elems[i].getClassName());
             }
         }
-        return new Source(Core.get().getAppName());
+        return new Source(Core.get().conf().getAppName());
     }
 
 
@@ -44,7 +44,7 @@ public class Source {
                 return new Source(Iterables.get(Splitter.on('.').split(elems[i].getClassName()), 2));
             }
         }
-        return new Source(Core.get().getAppName());
+        return new Source(Core.get().conf().getAppName());
     }
 
     public String get() {

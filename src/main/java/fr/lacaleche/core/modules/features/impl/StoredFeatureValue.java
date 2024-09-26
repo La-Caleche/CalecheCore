@@ -4,6 +4,7 @@ import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
 import fr.lacaleche.core.databases.mysql.models.annotations.Property;
 import fr.lacaleche.core.modules.features.interfaces.IFeature;
+import fr.lacaleche.core.modules.features.interfaces.IFeatureValue;
 import fr.lacaleche.core.modules.features.interfaces.IStoredFeatureValue;
 
 public class StoredFeatureValue<T> extends SqlModel implements IStoredFeatureValue<T> {
@@ -68,7 +69,7 @@ public class StoredFeatureValue<T> extends SqlModel implements IStoredFeatureVal
     }
 
     @Override
-    public IFeature<T> clone() {
-        return (IFeature<T>) new StoredFeatureValue<>(this.value, this.type);
+    public IFeatureValue<T> copyWith(T value) {
+        return new StoredFeatureValue<>(value, this.type);
     }
 }
