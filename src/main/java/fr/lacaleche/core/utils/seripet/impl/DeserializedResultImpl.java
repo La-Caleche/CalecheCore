@@ -1,8 +1,5 @@
 package fr.lacaleche.core.utils.seripet.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.seripet.exceptions.DeserializationException;
 import fr.lacaleche.core.utils.seripet.interfaces.DeserializedResult;
@@ -10,7 +7,6 @@ import org.apache.commons.lang3.builder.MultilineRecursiveToStringStyle;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 
 import java.util.Arrays;
-import java.util.stream.Collectors;
 
 public class DeserializedResultImpl<T> implements DeserializedResult<T> {
 

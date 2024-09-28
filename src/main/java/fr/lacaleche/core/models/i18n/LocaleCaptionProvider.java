@@ -4,7 +4,10 @@ import fr.lacaleche.core.Core;
 import fr.lacaleche.core.models.i18n.interfaces.Locale;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
-import org.incendo.cloud.caption.*;
+import org.incendo.cloud.caption.Caption;
+import org.incendo.cloud.caption.CaptionProvider;
+import org.incendo.cloud.caption.ConstantCaptionProvider;
+import org.incendo.cloud.caption.ImmutableConstantCaptionProvider;
 
 import java.util.*;
 

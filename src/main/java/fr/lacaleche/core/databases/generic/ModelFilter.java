@@ -6,11 +6,9 @@ import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
-import fr.lacaleche.core.utils.CalecheDebug;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.promises.Default;
 
-import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -71,21 +69,21 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
 
     @Override
     public Stream<T> getAll() {
-        Core core = Core.get();
+        final Core core = Core.get();
 
         if (cache != null) {
-            Set<T> cached = Core.get().getModelManager().get(model).stream().filter(cache).collect(Collectors.toUnmodifiableSet());
+            final Set<T> cached = Core.get().getModelManager().get(model).stream().filter(cache).collect(Collectors.toUnmodifiableSet());
             if (!cached.isEmpty()) {
                 return cached.stream();
             }
         }
 
-        if (disableSql && sql != null) Logger.warn("You are trying to disable sql but you have defined an sql predicate");
+        if (disableSql && sql != null) Logger.warning("You are trying to disable sql but you have defined an sql predicate");
 
         if (!disableSql) {
-            ISelectQuery<T> query = core.<SqlDatabase>getDatabase().getDatastore().find(model, parent, sql);
-            Stream<T> streamResult = query.stream();
-            Set<T> result = cache != null ?
+            final ISelectQuery<T> query = core.<SqlDatabase>getDatabase().getDatastore().find(model, parent, sql);
+            final Stream<T> streamResult = query.stream();
+            final Set<T> result = cache != null ?
                     streamResult.filter(cache).collect(Collectors.toUnmodifiableSet()) :
                     streamResult.collect(Collectors.toUnmodifiableSet());
 
@@ -100,15 +98,15 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
 
     @Override
     public T getOne() {
-        Set<T> all = this.getAll().collect(Collectors.toUnmodifiableSet());
+        final Set<T> all = this.getAll().collect(Collectors.toUnmodifiableSet());
         if (!all.isEmpty()) {
-            T t = all.iterator().next();
+            final T t = all.iterator().next();
             if (this.saveInCache) t.cache();
             return t;
         }
 
         if (def != null) {
-            T t = def.resolve();
+            final T t = def.resolve();
             if (this.saveInCache) t.cache();
             return t;
         }
@@ -117,7 +115,7 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
 
     @Override
     public <X extends Throwable> T getOneOrThrow(Supplier<? extends X> exceptionSupplier) throws X {
-        T one = getOne();
+        final T one = getOne();
         if (one == null)
             throw exceptionSupplier.get();
         return one;

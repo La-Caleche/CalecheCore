@@ -18,19 +18,16 @@ import fr.lacaleche.core.utils.seripet.typesconverter.TypeConverterFactory;
 
 public class Seripet implements CoreSerializer {
     
-    private static CoreSerializer instance;
     private final SeripetStrategyFactory strategyFactory;
     private final TypeConverterFactory typeConverterFactory;
     
     public Seripet() {
-        instance = this;
         this.strategyFactory = new SeripetStrategyFactory();
         this.typeConverterFactory = new TypeConverterFactory();
     }
     
     public static CoreSerializer getInstance() {
-        if (instance == null) return new Seripet();
-        return instance;
+        return SerializerSingletonHelper.INSTANCE;
     }
     
     @Override
@@ -72,6 +69,10 @@ public class Seripet implements CoreSerializer {
     public static void debug(Source source, String message, Object... args) {
         if (!Core.get().conf().debugFlagEnabled(DebugFlag.SERIPET)) return ;
         Logger.debugDev(source, message, args);
+    }
+
+    private static class SerializerSingletonHelper {
+        private static final CoreSerializer INSTANCE = new Seripet();
     }
 
 }

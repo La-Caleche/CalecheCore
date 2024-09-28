@@ -1,12 +1,12 @@
 package fr.lacaleche.core.tasks.impl;
 
 import fr.lacaleche.core.Core;
+import fr.lacaleche.core.tasks.interfaces.ErrorCallback;
+import fr.lacaleche.core.tasks.interfaces.SimpleCallback;
+import fr.lacaleche.core.tasks.interfaces.Task;
+import fr.lacaleche.core.tasks.interfaces.TaskCallback;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
-import fr.lacaleche.core.tasks.interfaces.ErrorCallback;
-import fr.lacaleche.core.tasks.interfaces.Task;
-import fr.lacaleche.core.tasks.interfaces.SimpleCallback;
-import fr.lacaleche.core.tasks.interfaces.TaskCallback;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -147,15 +147,14 @@ public class TaskImpl implements Task {
                 this.getErrorCallback().execute((RuntimeException) throwable);
                 return null;
             });
-        }
-        else this.getCallback().execute(this);
+        } else this.getCallback().execute(this);
     }
 
     @Override
     public void crash(RuntimeException exception) {
         if (this.getErrorCallback() == null) {
             Logger.catchThrowable("Task %s crashed without an error callback.", exception, this.uuid);
-            return ;
+            return;
         }
         this.getErrorCallback().execute(exception);
     }

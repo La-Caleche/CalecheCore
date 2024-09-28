@@ -1,7 +1,5 @@
 package fr.lacaleche.core.databases.mysql.morph.parser.interfaces;
 
-import fr.lacaleche.core.databases.generic.interfaces.Model;
-import fr.lacaleche.core.databases.mysql.models.annotations.Entity;
 import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
 
 import java.lang.reflect.InvocationTargetException;

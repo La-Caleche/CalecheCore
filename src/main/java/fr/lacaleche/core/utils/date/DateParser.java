@@ -3,14 +3,13 @@ package fr.lacaleche.core.utils.date;
 import fr.lacaleche.core.utils.date.interfaces.IParser;
 import fr.lacaleche.core.utils.date.parsers.*;
 
-import java.time.LocalDateTime;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Map;
 
 public class DateParser {
 
-    public static final Map<Formats, IParser> DATE_PARSERS = new HashMap<>();
+    public static final Map<Formats, IParser> DATE_PARSERS = new EnumMap<>(Formats.class);
 
     static {
         DATE_PARSERS.putIfAbsent(Formats.DAYS, new DayParser());

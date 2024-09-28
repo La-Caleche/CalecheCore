@@ -1,9 +1,9 @@
 package fr.lacaleche.core.commands.parsers;
 
 import fr.lacaleche.core.Core;
+import fr.lacaleche.core.commands.interfaces.ArgumentsCommandManager;
 import fr.lacaleche.core.modules.features.interfaces.IFeature;
 import fr.lacaleche.core.modules.features.interfaces.IFeatureValue;
-import fr.lacaleche.core.commands.interfaces.ArgumentsCommandManager;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.incendo.cloud.caption.CaptionVariable;
 import org.incendo.cloud.context.CommandContext;
@@ -46,7 +46,7 @@ public class FeatureValueParser<C> implements ArgumentParser<C, IFeatureValue>, 
             final IFeature<Object> feature = commandContext.get("feature");
             final Class<?> type = feature.value().type();
 
-            BiFunction<Class<?>, String, ?> parser = getArgumentCommandManager().getArgumentParser(type);
+            final BiFunction<Class<?>, String, ?> parser = getArgumentCommandManager().getArgumentParser(type);
             if (parser == null)
                 return ArgumentParseResult.failure(exception(input, commandContext, "feature_value.no_parser"));
 

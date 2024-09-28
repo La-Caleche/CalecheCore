@@ -31,6 +31,7 @@ public class StoredFeatureValue<T> extends SqlModel implements IStoredFeatureVal
     }
 
     public StoredFeatureValue(T value, Class<?> type) {
+        super();
         this.type = type;
         if (value.getClass() != type)
             throw new IllegalArgumentException("Incompatible value type for feature " + feature.name() + " : " + value.getClass().getSimpleName() + " != " + type.getSimpleName());

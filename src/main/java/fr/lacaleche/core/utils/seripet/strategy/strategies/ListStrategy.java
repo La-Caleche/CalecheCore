@@ -5,8 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.BaseJsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import fr.lacaleche.core.Core;
-import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.seripet.None;
 import fr.lacaleche.core.utils.seripet.Seripet;
@@ -18,12 +16,9 @@ import fr.lacaleche.core.utils.seripet.strategy.SeripetStrategyFactory;
 import fr.lacaleche.core.utils.seripet.strategy.interfaces.SeripetStrategy;
 import fr.lacaleche.core.utils.seripet.typesconverter.TypeConverterFactory;
 import fr.lacaleche.core.utils.seripet.typesconverter.interfaces.TypeConverter;
-import org.joor.Reflect;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class ListStrategy extends DefaultStrategy<ObjectNode, List<?>> {
 

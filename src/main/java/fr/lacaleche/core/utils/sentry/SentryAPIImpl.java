@@ -20,12 +20,13 @@ public class SentryAPIImpl implements SentryAPI {
     @Override
     public void init() {
         Sentry.init(options -> {
-            options.setDsn(Core.get().conf().getConfig().getString("sentry_dsn"));
+            options.setDsn(Core.get().conf().getConfig().root().node("sentryDsn").getString());
             options.setEnvironment(Core.get().conf().inDev() ? "development" : "production");
         });
     }
     
     @Override
+
     public void captureException(Throwable exception) {
         Sentry.captureException(exception);
         if (Core.get().conf().inDev()) exception.printStackTrace();

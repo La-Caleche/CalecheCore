@@ -6,8 +6,8 @@ import java.util.stream.Stream;
 
 public interface ISelectQuery<T> extends Query<T> {
 
-    public SqlPredicate<T> getPredicate();
+    SqlPredicate<T> getPredicate();
 
-    public Stream<T> stream();
+    Stream<T> stream();
     
 }

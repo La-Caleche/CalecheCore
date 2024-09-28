@@ -1,11 +1,11 @@
 package fr.lacaleche.core.utils.settings;
 
 import fr.lacaleche.core.Core;
+import fr.lacaleche.core.utils.CoreConfig;
 import fr.lacaleche.core.utils.DebugFlag;
 import fr.lacaleche.core.utils.Token;
-import fr.lacaleche.core.utils.jyaml.Config;
+import org.spongepowered.configurate.ConfigurationNode;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -13,7 +13,7 @@ import java.util.Map;
 
 public class CoreSettingsImpl implements CoreSettings {
 
-    private final Config config;
+    private final CoreConfig coreConfig;
 
     private final String instanceHash;
     private final List<DebugFlag> debugFlags = new ArrayList<>();
@@ -26,27 +26,31 @@ public class CoreSettingsImpl implements CoreSettings {
     private final Map<String, String> confValues;
 
     public CoreSettingsImpl() {
-        this.config = new Config(new File("caleche.yml"));
-
         this.instanceHash = new Token(8, false).getToken();
         this.prefixFormat = "{{from}} ➤";
 
         this.confValues = new HashMap<>();
-        this.confValues.put("app_name", getConfig().getString("app_name", "42"));
-        this.confValues.put("host", getConfig().getString("host", new Token(8).getToken()));
-        this.confValues.put("main_redis_channel", getConfig().getString("redis.main-channel", "nymbis"));
-        this.confValues.put("dev", getConfig().getString("dev", "false"));
-        this.confValues.put("logPackage", getConfig().getString("logPackage", "false"));
+
+        this.coreConfig = new CoreConfig();
+        if (coreConfig.root() == null) return ;
+
+        final ConfigurationNode root = coreConfig.root();
+
+        this.confValues.put("appName", root.node("appName").getString("42"));
+        this.confValues.put("host", root.node("host").getString(new Token(8).getToken()));
+        this.confValues.put("mainRedisChannel", root.node("redis").node("mainChannel").getString("nymbis"));
+        this.confValues.put("dev", root.node("dev").getString("false"));
+        this.confValues.put("logPackage", root.node("logPackage").getString("false"));
     }
 
     @Override
-    public Config getConfig() {
-        return config;
+    public CoreConfig getConfig() {
+        return this.coreConfig;
     }
 
     @Override
     public String getAppName() {
-        return this.confValues.get("app_name");
+        return this.confValues.get("appName");
     }
 
     @Override
@@ -56,7 +60,7 @@ public class CoreSettingsImpl implements CoreSettings {
 
     @Override
     public String getMainRedisChannel() {
-        return this.confValues.get("main_redis_channel");
+        return this.confValues.get("mainRedisChannel");
     }
 
     @Override

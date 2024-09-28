@@ -27,6 +27,7 @@ public class TranslationImpl extends SqlModel implements Translation {
     }
 
     public TranslationImpl(String error) {
+        super();
         this.translation = error;
     }
 

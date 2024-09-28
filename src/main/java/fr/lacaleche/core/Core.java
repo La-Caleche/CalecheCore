@@ -1,24 +1,21 @@
 package fr.lacaleche.core;
 
-import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.ClassMatcher;
-import fr.lacaleche.core.models.clients.CoreClient;
 import fr.lacaleche.core.commands.interfaces.CoreCommandManager;
 import fr.lacaleche.core.databases.generic.interfaces.Database;
-import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
-import fr.lacaleche.core.models.clients.ranks.interfaces.CoreRank;
+import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.ClassMatcher;
+import fr.lacaleche.core.events.interfaces.IListenerManager;
+import fr.lacaleche.core.models.clients.CoreClient;
 import fr.lacaleche.core.models.i18n.builder.TranslationBuilder;
 import fr.lacaleche.core.models.i18n.interfaces.Locale;
 import fr.lacaleche.core.modules.interfaces.ICentralModuleManager;
 import fr.lacaleche.core.tasks.interfaces.Task;
 import fr.lacaleche.core.tasks.interfaces.TaskManager;
 import fr.lacaleche.core.utils.Callback;
-import fr.lacaleche.core.utils.DebugFlag;
-import fr.lacaleche.core.utils.jyaml.Config;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.redis.packet.PacketManager;
-import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
+import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.settings.CoreSettings;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -30,27 +27,7 @@ import java.util.UUID;
 
 public interface Core {
 
-    String version = "@VERSION@";
-
-    /**
-     * TODO
-     * */
-    String getVersion();
-
-    /**
-     * TODO
-     * */
-    void setVersion(String version);
-
-    /**
-     * TODO
-     * */
-    String getAppArtifact();
-
-    /**
-     * TODO
-     * */
-    void setAppArtifact(String appArtifact);
+    String VERSION = "@VERSION@";
 
     /**
      * TODO

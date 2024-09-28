@@ -27,5 +27,4 @@ public interface ISqlServer {
 
     String parseObject(Object object);
 
-
 }

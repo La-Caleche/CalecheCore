@@ -4,7 +4,6 @@ import fr.lacaleche.core.Core;
 import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.utils.CalecheDebug;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.incendo.cloud.caption.Caption;
 import org.incendo.cloud.caption.CaptionVariable;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;

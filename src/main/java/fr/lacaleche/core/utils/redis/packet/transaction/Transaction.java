@@ -39,7 +39,7 @@ public class Transaction implements ITransaction {
     @Override
     public void timedOut() {
         if (isResolved) return;
-        Promise<Object> promise = new Promise<Object>() {
+        Promise<Object> promise = new Promise<>() {
             @Override
             public void run() {
                 this.reject(false);
@@ -50,7 +50,7 @@ public class Transaction implements ITransaction {
 
     private Promise<Object> getPromise() {
         ITransaction transaction = this;
-        return new Promise<Object>() {
+        return new Promise<>() {
             @Override
             public void run() {
                 if (token.equals(transaction.getToken())) {

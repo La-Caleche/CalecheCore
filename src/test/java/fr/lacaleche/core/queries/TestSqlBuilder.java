@@ -1,7 +1,6 @@
-package fr.lacaleche.core.testQueries;
+package fr.lacaleche.core.queries;
 
 import fr.lacaleche.core.Core;
-import fr.lacaleche.core.databases.generic.ModelFilter;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.SqlDatabaseImpl;
 import fr.lacaleche.core.utils.logger.Logger;
@@ -22,13 +21,13 @@ public class TestSqlBuilder {
     }
 
     private void start() {
-        Core core = Core.get();
+        final Core core = Core.get();
         core.setDatabase(new SqlDatabaseImpl());
 
         if (core.<SqlDatabase>getDatabase().openConnection()) {
             Logger.info("Mysql connection initialized");
         } else {
-            Logger.err("Mysql connection failed");
+            Logger.error("Mysql connection failed");
         }
     }
 
@@ -36,7 +35,7 @@ public class TestSqlBuilder {
         if (Core.get().<SqlDatabase>getDatabase().closeConnection(true)) {
             Logger.info("Mysql connection closed");
         } else {
-            Logger.err("Mysql connection failed");
+            Logger.error("Mysql connection failed");
         }
     }
 

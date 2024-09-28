@@ -3,7 +3,6 @@ package fr.lacaleche.core.utils.seripet.impl;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.BaseJsonNode;
 import fr.lacaleche.core.utils.logger.Logger;
-import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.seripet.exceptions.DeserializationException;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
 import fr.lacaleche.core.utils.seripet.interfaces.DeserializedResult;

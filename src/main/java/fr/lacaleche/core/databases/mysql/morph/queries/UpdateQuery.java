@@ -1,13 +1,12 @@
 package fr.lacaleche.core.databases.mysql.morph.queries;
 
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
-import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.UpdateQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Update;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.IUpdateQuery;
-import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
+import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
 import io.vavr.control.Try;
 import org.joor.Reflect;
 
@@ -62,10 +61,11 @@ public class UpdateQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
 
     @Override
     public void execute() throws SQLException {
-        try (
-                final PreparedStatement preparedStatement = this.getBuilder().prepare();
-                final ResultSet set = this.getBuilder().execute();
-        ) {}
+        try ( //NOPMD - suppressed EmptyControlStatement - No need to have a body here
+              PreparedStatement preparedStatement = this.getBuilder().prepare();
+              ResultSet set = this.getBuilder().execute();
+        ) {
+        }
     }
 
 }

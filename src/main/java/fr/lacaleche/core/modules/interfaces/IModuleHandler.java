@@ -1,9 +1,7 @@
 package fr.lacaleche.core.modules.interfaces;
 
-import fr.lacaleche.core.utils.CalecheDebug;
 import fr.lacaleche.core.utils.commons.pairs.IPair;
 
-import java.util.List;
 import java.util.Map;
 
 /**

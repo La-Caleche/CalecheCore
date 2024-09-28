@@ -16,9 +16,6 @@ public interface ITriple<L, M, R> {
 
     void set(L left, M middle, R right);
 
-    boolean equals(ITriple<L, M, R> triple);
-
     boolean equals(L left, M middle, R right);
-
 
 }

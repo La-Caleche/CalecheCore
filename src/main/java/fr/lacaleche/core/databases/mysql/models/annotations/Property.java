@@ -9,6 +9,6 @@ import java.lang.annotation.Target;
 @Target({ElementType.FIELD, ElementType.METHOD})
 public @interface Property {
 
-    public String column() default ".";
+    String column() default ".";
 
 }

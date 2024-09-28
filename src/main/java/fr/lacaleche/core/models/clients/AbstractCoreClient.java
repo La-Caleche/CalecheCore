@@ -1,20 +1,22 @@
 package fr.lacaleche.core.models.clients;
 
+import fr.lacaleche.core.databases.generic.ModelFilter;
+import fr.lacaleche.core.databases.mysql.models.SqlModel;
+import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
 import fr.lacaleche.core.databases.mysql.models.annotations.HasMany;
+import fr.lacaleche.core.databases.mysql.models.annotations.Property;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
+import fr.lacaleche.core.models.clients.ranks.AbstractCoreRank;
+import fr.lacaleche.core.models.clients.ranks.PermissionImpl;
+import fr.lacaleche.core.models.clients.ranks.interfaces.CoreRank;
+import fr.lacaleche.core.models.clients.ranks.interfaces.Permission;
 import fr.lacaleche.core.models.i18n.LocaleImpl;
 import fr.lacaleche.core.models.i18n.builder.TranslationBuilder;
 import fr.lacaleche.core.models.i18n.interfaces.Locale;
-import fr.lacaleche.core.models.clients.ranks.PermissionImpl;
-import fr.lacaleche.core.models.clients.ranks.interfaces.Permission;
-import fr.lacaleche.core.models.clients.ranks.interfaces.CoreRank;
-import fr.lacaleche.core.models.clients.ranks.AbstractCoreRank;
-import fr.lacaleche.core.databases.generic.ModelFilter;
-import fr.lacaleche.core.databases.mysql.models.SqlModel;
-import fr.lacaleche.core.databases.mysql.models.annotations.Property;
-import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 public abstract class AbstractCoreClient<L extends Locale<? extends TranslationBuilder<?>>, R extends CoreRank> extends SqlModel implements CoreClient<L, R> {
@@ -59,6 +61,7 @@ public abstract class AbstractCoreClient<L extends Locale<? extends TranslationB
     public UUID getUUID() {
         return UUID.fromString(this.uuid);
     }
+
     @Override
     public String getUsername() {
         return this.username;

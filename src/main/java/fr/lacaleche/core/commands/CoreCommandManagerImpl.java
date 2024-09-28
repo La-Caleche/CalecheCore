@@ -2,24 +2,24 @@ package fr.lacaleche.core.commands;
 
 import com.google.common.base.Splitter;
 import fr.lacaleche.core.Core;
-import fr.lacaleche.core.commands.interfaces.CoreCommandManager;
-import fr.lacaleche.core.commands.parsers.*;
-import fr.lacaleche.core.databases.generic.ModelFilter;
-import fr.lacaleche.core.models.clients.CoreClient;
-import fr.lacaleche.core.modules.ModuleClass;
-import fr.lacaleche.core.modules.interfaces.IModule;
-import fr.lacaleche.core.modules.interfaces.IModuleHandler;
-import fr.lacaleche.core.utils.commons.pairs.Pair;
-import fr.lacaleche.core.models.clients.ranks.PermissionImpl;
 import fr.lacaleche.core.commands.annotations.DisabledOnly;
 import fr.lacaleche.core.commands.annotations.Locked;
 import fr.lacaleche.core.commands.annotations.Permissions;
 import fr.lacaleche.core.commands.annotations.mappers.DisabledOnlyAnnotationMapper;
 import fr.lacaleche.core.commands.annotations.mappers.LockedAnnotationMapper;
-import fr.lacaleche.core.commands.interfaces.CloudCommand;
 import fr.lacaleche.core.commands.interfaces.ArgumentsCommandManager;
+import fr.lacaleche.core.commands.interfaces.CloudCommand;
+import fr.lacaleche.core.commands.interfaces.CoreCommandManager;
+import fr.lacaleche.core.commands.parsers.*;
+import fr.lacaleche.core.databases.generic.ModelFilter;
+import fr.lacaleche.core.models.clients.CoreClient;
+import fr.lacaleche.core.models.clients.ranks.PermissionImpl;
 import fr.lacaleche.core.models.i18n.LocaleCaptionProvider;
 import fr.lacaleche.core.models.i18n.interfaces.Locale;
+import fr.lacaleche.core.modules.ModuleClass;
+import fr.lacaleche.core.modules.interfaces.IModule;
+import fr.lacaleche.core.modules.interfaces.IModuleHandler;
+import fr.lacaleche.core.utils.commons.pairs.Pair;
 import io.leangen.geantyref.TypeToken;
 import org.incendo.cloud.CloudCapability;
 import org.incendo.cloud.Command;
@@ -100,8 +100,8 @@ public abstract class CoreCommandManagerImpl<C> implements CoreCommandManager<C>
         this.cloudAnnotationParser.registerBuilderModifier(
                 Permissions.class,
                 (permissions, builder) -> {
-                    String stringPermissions = String.join(",", permissions.permissions());
-                    String formattedPermission = String.format("lc_perms:perms=%s;strictPermLevel=%d;minPermLevel=%d", stringPermissions, permissions.strictPermLevel(), permissions.minPermLevel());
+                    final String stringPermissions = String.join(",", permissions.permissions());
+                    final String formattedPermission = String.format("lc_perms:perms=%s;strictPermLevel=%d;minPermLevel=%d", stringPermissions, permissions.strictPermLevel(), permissions.minPermLevel());
                     return builder.permission(Permission.of(formattedPermission));
                 }
         );
@@ -197,7 +197,7 @@ public abstract class CoreCommandManagerImpl<C> implements CoreCommandManager<C>
 
         return this.getCloudCommandManager().rootCommands().stream().anyMatch(s -> {
             if (s.contains(":")) {
-                List<String> split = Splitter.on(':').splitToList(s);
+                final List<String> split = Splitter.on(':').splitToList(s);
                 return split.get(1).equalsIgnoreCase(rootCommand);
             }
             return s.equalsIgnoreCase(rootCommand);
@@ -211,25 +211,25 @@ public abstract class CoreCommandManagerImpl<C> implements CoreCommandManager<C>
                 java.util.stream.Collectors.toMap(strings -> strings[0], strings -> strings.length > 1 ? strings[1] : ""));
         if (coreClient.isAdmin()) return PermissionResult.allowed(cloudPermission);
 
-        int minPermLevel = getInt(permissionsMap.get("minPermLevel"));
-        int strictPermLevel = getInt(permissionsMap.get("strictPermLevel"));
-        List<String> permissions = Splitter.on(',').splitToList(permissionsMap.get("perms"));
-        boolean allowed = false;
+        final int minPermLevel = getInt(permissionsMap.get("minPermLevel"));
+        final int strictPermLevel = getInt(permissionsMap.get("strictPermLevel"));
+        final List<String> permissions = Splitter.on(',').splitToList(permissionsMap.get("perms"));
 
         if (minPermLevel == 0 && strictPermLevel == 0 && permissions.isEmpty())
             return PermissionResult.allowed(cloudPermission);
 
+        boolean allowed = false;
         if (minPermLevel > 0 && coreClient.getRank().getPermissionLevel() >= minPermLevel)
             allowed = true;
         else if (strictPermLevel > 0 && coreClient.getRank().getPermissionLevel() == strictPermLevel)
             allowed = true;
 
-        for (String permName : permissions) {
-            fr.lacaleche.core.models.clients.ranks.interfaces.Permission permission = new ModelFilter<PermissionImpl>().model(PermissionImpl.class)
+        for (final String permName : permissions) {
+            final fr.lacaleche.core.models.clients.ranks.interfaces.Permission permission = new ModelFilter<PermissionImpl>().model(PermissionImpl.class)
                     .cache(perm -> perm.getSlug().equalsIgnoreCase(permName))
                     .sql(sql -> sql.where("slug", permName)).saveInCache()
                     .def(() -> {
-                        PermissionImpl newPermission = new PermissionImpl(permName);
+                        final PermissionImpl newPermission = new PermissionImpl(permName);
                         newPermission.save();
                         return newPermission;
                     })

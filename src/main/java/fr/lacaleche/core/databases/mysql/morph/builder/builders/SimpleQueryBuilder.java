@@ -9,7 +9,9 @@ import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class SimpleQueryBuilder<T> extends SqlQueryBuilder<T> {
 
@@ -20,7 +22,7 @@ public class SimpleQueryBuilder<T> extends SqlQueryBuilder<T> {
         super(query);
         this.stringQuery = stringQuery;
 
-        List<String> split = Splitter.on(' ').splitToList(stringQuery);
+        final List<String> split = Splitter.on(' ').splitToList(stringQuery);
         for (int i = 0; i < split.size(); i++) {
             if (split.get(i).equalsIgnoreCase("FROM") ||
                     split.get(i).equalsIgnoreCase("UPDATE") ||
@@ -48,9 +50,9 @@ public class SimpleQueryBuilder<T> extends SqlQueryBuilder<T> {
 
     @Override
     public PreparedStatement prepare() throws SQLException, IllegalArgumentException {
-        PreparedStatement statement = super.prepare();
+        final PreparedStatement statement = super.prepare();
 
-        if (parameters != null && parameters.size() > 0) {
+        if (parameters != null && !parameters.isEmpty()) {
             for (int i = 0; i < parameters.size(); i++) {
                 this.setValue(i + 1, parameters.get(i));
             }
@@ -66,12 +68,12 @@ public class SimpleQueryBuilder<T> extends SqlQueryBuilder<T> {
         }
         super.execute();
 
-        ClientPreparedStatement statement = (ClientPreparedStatement) this.getStatement();
-        QueryReturnType type = statement.getQueryInfo().getQueryReturnType();
-        if (type != QueryReturnType.PRODUCES_RESULT_SET && type != QueryReturnType.MAY_PRODUCE_RESULT_SET) {
-            statement.executeUpdate();
-        } else {
+        final ClientPreparedStatement statement = (ClientPreparedStatement) this.getStatement();
+        final QueryReturnType type = statement.getQueryInfo().getQueryReturnType();
+        if (type == QueryReturnType.PRODUCES_RESULT_SET || type == QueryReturnType.MAY_PRODUCE_RESULT_SET) {
             this.setResultSet(statement.executeQuery());
+        } else {
+            statement.executeUpdate();
         }
         return this.getResultSet();
     }

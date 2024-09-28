@@ -3,7 +3,6 @@ package fr.lacaleche.core.utils.seripet.strategy.strategies;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.LongNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.joor.Reflect;
 
 public class LongStrategy extends AbstractStrategy<LongNode, Long> {

@@ -4,7 +4,10 @@ import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.generic.ModelFilter;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
-import fr.lacaleche.core.databases.mysql.models.annotations.*;
+import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
+import fr.lacaleche.core.databases.mysql.models.annotations.HasMany;
+import fr.lacaleche.core.databases.mysql.models.annotations.Id;
+import fr.lacaleche.core.databases.mysql.models.annotations.Property;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
@@ -40,7 +43,7 @@ public class HasManyParser<T> extends AbstractParser<T> {
             Class<?> clazz = f.getType();
 
             if (!(clazz.isAssignableFrom(List.class) || clazz.isAssignableFrom(Set.class) || clazz.isAssignableFrom(Stream.class) || clazz.isAssignableFrom(Collection.class))) {
-                Logger.warn("%s is not supported yet. Please use List, Set, Stream or Collection", clazz.getName());
+                Logger.warning("%s is not supported yet. Please use List, Set, Stream or Collection", clazz.getName());
                 continue;
             }
 
@@ -115,7 +118,8 @@ public class HasManyParser<T> extends AbstractParser<T> {
     }
 
     private String searchField(String dbName, Object object) {
-        Class<?> clazz = (Class<?>) object.getClass();
+        Class<?> clazz = object.getClass();
+
         if (!this.getAnnotatedFields(clazz, BelongsTo.class).isEmpty()) {
             for (Field bField : this.getAnnotatedFields(clazz, BelongsTo.class)) {
                 BelongsTo belongsTo = bField.getAnnotation(BelongsTo.class);
@@ -137,7 +141,7 @@ public class HasManyParser<T> extends AbstractParser<T> {
     }
 
     private List<Integer> getHasManyIds(String table, String field, String targetField, int tId) throws SQLException {
-        Core core = Core.get();
+        final Core core = Core.get();
         SimpleQuery<SqlModel> simpleQuery = new SimpleQuery<>(core.<SqlDatabase>getDatabase().getDatastore());
         SelectQueryBuilder<SqlModel> queryBuilder = new SelectQueryBuilder<>(simpleQuery);
         List<Integer> ids = new ArrayList<>();
@@ -156,6 +160,5 @@ public class HasManyParser<T> extends AbstractParser<T> {
     public List<Field> getHasMany() {
         return this.getAnnotatedFields(HasMany.class);
     }
-
 
 }

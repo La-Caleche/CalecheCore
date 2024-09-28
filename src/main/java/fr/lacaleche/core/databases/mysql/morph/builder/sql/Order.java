@@ -25,7 +25,7 @@ public class Order implements Query {
         return "%s %s".formatted(this.getValue(), this.getDirection().toString());
     }
 
-    public static enum Direction {
+    public enum Direction {
         ASC, DESC
     }
 

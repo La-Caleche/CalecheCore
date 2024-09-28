@@ -1,16 +1,16 @@
 package fr.lacaleche.core;
 
+import fr.lacaleche.core.commands.interfaces.CoreCommandManager;
+import fr.lacaleche.core.databases.generic.ModelFilter;
+import fr.lacaleche.core.databases.generic.ModelManagerImpl;
+import fr.lacaleche.core.databases.generic.interfaces.Database;
+import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.parser.ClassMatcherImpl;
 import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.ClassMatcher;
-import fr.lacaleche.core.models.clients.CoreClient;
-import fr.lacaleche.core.models.clients.AbstractCoreClient;
-import fr.lacaleche.core.commands.interfaces.CoreCommandManager;
-import fr.lacaleche.core.databases.generic.ModelFilter;
-import fr.lacaleche.core.databases.generic.interfaces.Database;
-import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
-import fr.lacaleche.core.databases.generic.ModelManagerImpl;
 import fr.lacaleche.core.events.interfaces.IListenerManager;
+import fr.lacaleche.core.models.clients.AbstractCoreClient;
+import fr.lacaleche.core.models.clients.CoreClient;
 import fr.lacaleche.core.models.i18n.LocaleImpl;
 import fr.lacaleche.core.models.i18n.builder.TranslationBuilder;
 import fr.lacaleche.core.models.i18n.interfaces.Locale;
@@ -22,9 +22,9 @@ import fr.lacaleche.core.utils.colors.AsciiColors;
 import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.redis.JedisFactory;
 import fr.lacaleche.core.utils.redis.packet.PacketManager;
+import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
 import fr.lacaleche.core.utils.sentry.SentryAPI;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
-import fr.lacaleche.core.utils.redis.packet.transaction.interfaces.ITransactionManager;
 import fr.lacaleche.core.utils.settings.CoreSettings;
 import fr.lacaleche.core.utils.settings.CoreSettingsImpl;
 import org.apache.commons.io.FileUtils;
@@ -41,7 +41,6 @@ import java.util.*;
 
 public class CoreImpl implements Core {
 
-    private static Core core;
     private final CoreSettings coreSettings;
 
     private final SentryAPI sentryAPI;
@@ -53,9 +52,6 @@ public class CoreImpl implements Core {
     private JedisFactory factory;
     private final ModelManager modelManager;
     private final ICentralModuleManager centralModuleManager;
-
-    private String appArtifact;
-    private String version;
 
     private CoreCommandManager<?> commandManager;
     private Runnable shutdownHook;
@@ -71,8 +67,6 @@ public class CoreImpl implements Core {
     private final List<Object> childs;
 
     public CoreImpl() {
-        core = this;
-
         this.coreSettings = new CoreSettingsImpl();
 
         this.sentryAPI = new SentryAPIImpl();
@@ -83,26 +77,6 @@ public class CoreImpl implements Core {
         this.childs = new ArrayList<>();
 
         this.mainThread = Thread.currentThread();
-    }
-
-    @Override
-    public String getVersion() {
-        return this.version;
-    }
-
-    @Override
-    public String getAppArtifact() {
-        return this.appArtifact;
-    }
-
-    @Override
-    public void setAppArtifact(String appArtifact) {
-        this.appArtifact = appArtifact;
-    }
-
-    @Override
-    public void setVersion(String version) {
-        this.version = version;
     }
 
     @Override
@@ -172,14 +146,15 @@ public class CoreImpl implements Core {
         CoreClient<?, ?> coreClient = this.recipientsCache.getOrDefault(recipient, null);
         if (coreClient != null) return coreClient;
 
-        Reflect reflect = Reflect.on(recipient);
+        final Reflect reflect = Reflect.on(recipient);
         try {
-            UUID uuid = reflect.call("getUniqueId").get();
+            final UUID uuid = reflect.call("getUniqueId").get();
             if (uuid != null) {
                 coreClient = this.getClient(uuid);
                 if (coreClient != null) this.recipientsCache.put(recipient, coreClient);
             }
-        } catch (ReflectException ignored) {}
+        } catch (ReflectException ignored) {
+        }
         return coreClient;
     }
 
@@ -253,7 +228,7 @@ public class CoreImpl implements Core {
     @Override
     public void shutdown(String reason) {
         if (shutdownHook != null) {
-            fr.lacaleche.core.utils.logger.Logger.err(reason);
+            fr.lacaleche.core.utils.logger.Logger.error(reason);
             shutdownHook.run();
         }
     }
@@ -318,31 +293,30 @@ public class CoreImpl implements Core {
         return this.coreSettings;
     }
 
-
     @Override
     public File getDirectory(String path) {
-        File directory = new File(path);
+        final File directory = new File(path);
         if (!directory.exists()) directory.mkdirs();
         return directory;
     }
 
     @Override
     public File getFile(File directory, String path) {
-        File tmp = new File(directory.getAbsolutePath(), path);
-        File parentFolder = this.getDirectory(tmp.getParent());
+        final File tmp = new File(directory.getAbsolutePath(), path);
+        final File parentFolder = this.getDirectory(tmp.getParent());
         return new File(parentFolder, tmp.getName());
     }
 
     @Override
     public File getFile(String path) {
-        File tmp = new File(path);
-        File parentFolder = this.getDirectory(tmp.getParent());
+        final File tmp = new File(path);
+        final File parentFolder = this.getDirectory(tmp.getParent());
         return new File(parentFolder, tmp.getName());
     }
 
     @Override
     public File overwriteDirectory(String path) {
-        File directory = new File(path);
+        final File directory = new File(path);
         try {
             if (directory.exists()) FileUtils.deleteDirectory(directory);
             directory.mkdirs();
@@ -353,13 +327,11 @@ public class CoreImpl implements Core {
     }
 
     public static Core getCore() {
-        if (validateCore())
-            return core;
-        else return new CoreImpl();
+        return CoreSingletonHelper.INSTANCE;
     }
 
-    private static boolean validateCore() {
-        return core != null;
+    private static class CoreSingletonHelper {
+        private static final Core INSTANCE = new CoreImpl();
     }
 
 }

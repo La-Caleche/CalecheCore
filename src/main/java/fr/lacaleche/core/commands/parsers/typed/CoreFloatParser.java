@@ -11,14 +11,14 @@ import java.util.*;
 
 public class CoreFloatParser<C> implements BlockingSuggestionProvider.Strings<C> {
 
+    private static final int MAX_SUGGESTIONS_INCREMENT = 10;
+    private static final int NUMBER_SHIFT_MULTIPLIER = 10;
+
     private final FloatRange range;
 
     public CoreFloatParser() {
         this.range = Range.floatRange(Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY);
     }
-
-    private static final int MAX_SUGGESTIONS_INCREMENT = 10;
-    private static final int NUMBER_SHIFT_MULTIPLIER = 10;
 
     public static @NonNull List<@NonNull String> getSuggestions(final @NonNull FloatRange range, final @NonNull CommandInput input) {
         final Set<Float> numbers = new TreeSet<>();
@@ -54,6 +54,7 @@ public class CoreFloatParser<C> implements BlockingSuggestionProvider.Strings<C>
         }
     }
 
+    @Override
     public @NonNull Iterable<@NonNull String> stringSuggestions(final @NonNull CommandContext<C> commandContext, final @NonNull CommandInput input) {
         return getSuggestions(this.range, input);
     }

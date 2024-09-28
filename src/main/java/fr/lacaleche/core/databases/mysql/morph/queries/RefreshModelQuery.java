@@ -1,10 +1,10 @@
 package fr.lacaleche.core.databases.mysql.morph.queries;
 
-import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
+import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
 import io.vavr.control.Try;
 
 import java.lang.reflect.InvocationTargetException;
@@ -89,8 +89,8 @@ public class RefreshModelQuery<T> extends QueryImpl<T> implements ISelectQuery<T
     @Override
     public void execute() throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException {
         try (
-                final PreparedStatement statement = this.getBuilder().prepare();
-                final ResultSet set = this.getBuilder().execute();
+                PreparedStatement statement = this.getBuilder().prepare();
+                ResultSet set = this.getBuilder().execute();
         ) {
             while (set.next()) {
                 this.getParser().apply(set, this.t);

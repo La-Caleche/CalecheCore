@@ -1,8 +1,8 @@
 package fr.lacaleche.core.models.clients.ranks;
 
-import fr.lacaleche.core.models.clients.ranks.interfaces.Permission;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.Property;
+import fr.lacaleche.core.models.clients.ranks.interfaces.Permission;
 
 public class PermissionImpl extends SqlModel implements Permission {
 

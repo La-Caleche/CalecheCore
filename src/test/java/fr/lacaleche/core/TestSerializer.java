@@ -6,8 +6,6 @@ import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
 import fr.lacaleche.core.utils.seripet.interfaces.DeserializedResult;
 import fr.lacaleche.core.utils.seripet.interfaces.SerializedResult;
-import org.apache.commons.lang3.builder.MultilineRecursiveToStringStyle;
-import org.apache.commons.lang3.builder.ToStringBuilder;
 
 import java.util.*;
 
@@ -150,7 +148,7 @@ public class TestSerializer {
         }
     }
 
-    private static enum TestEnum {
+    private enum TestEnum {
 
         TEST_1("Test 1"),
         TEST_2("Test 2"),

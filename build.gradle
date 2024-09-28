@@ -9,8 +9,6 @@ dependencies {
 
     implementation project.log4j_core
 
-    implementation project.snakeyaml
-
     compileOnlyApi project.common_lang
 
     api project.common_text
@@ -21,6 +19,8 @@ dependencies {
 
     api project.joor
     api project.reflections
+
+    api project.configurate
 
     api project.jackson_databind
     api project.jackson_core
@@ -33,10 +33,4 @@ dependencies {
     testImplementation project.joor
     testImplementation project.reflections
     testImplementation project.ok_http
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.errorprone {
-        excludedPaths = ".*/fr/lacaleche/core/utils/jyaml/.*"
-    }
 }

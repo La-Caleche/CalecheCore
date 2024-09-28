@@ -4,9 +4,9 @@ import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.generic.ModelFilter;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.modules.features.impl.StoredFeature;
-import fr.lacaleche.core.modules.interfaces.IFeatureManager;
-import fr.lacaleche.core.modules.interfaces.FeaturePredicate;
 import fr.lacaleche.core.modules.features.interfaces.IFeature;
+import fr.lacaleche.core.modules.interfaces.FeaturePredicate;
+import fr.lacaleche.core.modules.interfaces.IFeatureManager;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -4,7 +4,9 @@ import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
-import fr.lacaleche.core.databases.mysql.morph.interfaces.*;
+import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
+import fr.lacaleche.core.databases.mysql.morph.interfaces.ICountQuery;
+import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
 import fr.lacaleche.core.databases.mysql.morph.queries.*;
 
 import java.util.List;
@@ -44,7 +46,7 @@ public class DatastoreImpl implements Datastore {
 
     @Override
     public <T extends Model> T save(T entity) {
-        ISqlModel sqlModel = (ISqlModel) entity;
+        final ISqlModel sqlModel = (ISqlModel) entity;
         if (sqlModel.getId() == 0) {
             this.insert(List.of(entity));
             return entity;

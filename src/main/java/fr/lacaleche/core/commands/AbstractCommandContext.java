@@ -1,8 +1,8 @@
 package fr.lacaleche.core.commands;
 
-import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.commands.enums.CommandExecutor;
 import fr.lacaleche.core.commands.interfaces.CommandContext;
+import fr.lacaleche.core.utils.logger.Logger;
 
 import java.lang.reflect.Method;
 
@@ -48,7 +48,8 @@ public abstract class AbstractCommandContext<S, C, L> implements CommandContext<
     private Method getSendMessageMethod(Class<?>... params) {
         try {
             return this.sender.getClass().getMethod("sendMessage", params);
-        } catch (NoSuchMethodException ignored) {}
+        } catch (NoSuchMethodException ignored) {
+        }
         return null;
     }
 

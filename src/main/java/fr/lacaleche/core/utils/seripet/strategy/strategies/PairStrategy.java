@@ -6,22 +6,16 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.BaseJsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import fr.lacaleche.core.utils.commons.pairs.Pair;
-import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.seripet.None;
 import fr.lacaleche.core.utils.seripet.Seripet;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
-import fr.lacaleche.core.utils.seripet.interfaces.DeserializedResult;
 import fr.lacaleche.core.utils.seripet.interfaces.SerializedResult;
 import fr.lacaleche.core.utils.seripet.strategy.SeripetStrategyFactory;
 import fr.lacaleche.core.utils.seripet.strategy.interfaces.SeripetStrategy;
-import fr.lacaleche.core.utils.seripet.typesconverter.TypeConverterFactory;
-import fr.lacaleche.core.utils.seripet.typesconverter.interfaces.TypeConverter;
-import org.joor.Reflect;
 
 import java.util.List;
-import java.util.UUID;
 
 public class PairStrategy extends AbstractStrategy<ObjectNode, Pair<?, ?>> {
 

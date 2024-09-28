@@ -1,13 +1,9 @@
 package fr.lacaleche.core.databases.mysql.morph.queries;
 
-import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.InsertQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.IInsertQuery;
-import fr.lacaleche.core.utils.CalecheDebug;
-import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
-import fr.lacaleche.core.utils.seripet.None;
-import io.vavr.control.Either;
+import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
 import io.vavr.control.Try;
 import org.joor.Reflect;
 
@@ -56,8 +52,8 @@ public class InsertQuery<T> extends QueryImpl<T> implements IInsertQuery<T> {
     @Override
     public void execute() throws SQLException {
         try (
-                final PreparedStatement preparedStatement = this.getBuilder().prepare();
-                final ResultSet resultSet = this.getBuilder().execute();
+                PreparedStatement preparedStatement = this.getBuilder().prepare();
+                ResultSet resultSet = this.getBuilder().execute();
         ) {
             if (resultSet.next()) {
                 Reflect reflect = Reflect.on(this.object);

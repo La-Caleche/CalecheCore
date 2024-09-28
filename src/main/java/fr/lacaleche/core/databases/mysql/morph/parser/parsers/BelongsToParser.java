@@ -12,7 +12,6 @@ import fr.lacaleche.core.databases.mysql.morph.builder.sql.Update;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
-import fr.lacaleche.core.utils.logger.Logger;
 import org.joor.Reflect;
 
 import java.lang.reflect.Field;
@@ -38,7 +37,6 @@ public class BelongsToParser<T> extends AbstractParser<T> {
                 columnName = f.getName();
 
             Class<?> modelClazz = Core.matchClass(f.getType());
-            Logger.info("Belongs to match %s for %s", modelClazz.getName(), f.getType().getName());
 
             Field idField = this.getIdField(f.getType());
             Id idAnnotation = idField.getAnnotation(Id.class);
@@ -54,7 +52,7 @@ public class BelongsToParser<T> extends AbstractParser<T> {
             if (id == 0) continue;
 
             if (this.getParent() != null) {
-                if(f.getType() == this.getParent().getClass()) {
+                if (f.getType() == this.getParent().getClass()) {
                     if (f.getType().isAssignableFrom(SqlModel.class) && this.getParent() instanceof SqlModel parentModel) {
                         if (parentModel.getId() == id) this.setValue(reflect, f.getName(), this.getParent());
                     } else {
@@ -78,7 +76,7 @@ public class BelongsToParser<T> extends AbstractParser<T> {
             BelongsTo belongs = f.getAnnotation(BelongsTo.class);
             String column = belongs.column().isBlank() || belongs.column().equalsIgnoreCase(".") ? f.getName() : belongs.column();
             Object ref = reflect.get(f.getName());
-            if (ref == null) continue ;
+            if (ref == null) continue;
 
             builder.set(new Update(this.toSnakeCase(column), this.getReferenceId(ref)));
         }
@@ -90,7 +88,7 @@ public class BelongsToParser<T> extends AbstractParser<T> {
             BelongsTo belongs = f.getAnnotation(BelongsTo.class);
             String column = belongs.column().isBlank() || belongs.column().equalsIgnoreCase(".") ? f.getName() : belongs.column();
             Object ref = reflect.get(f.getName());
-            if (ref == null) continue ;
+            if (ref == null) continue;
 
             builder.insert(new Insert(this.toSnakeCase(column), this.getReferenceId(ref)));
         }

@@ -9,16 +9,16 @@ public interface ITransactionManager {
      *
      * @since 1.0.0
      * */
-    public void registerTransaction(ITransaction transaction);
+    void registerTransaction(ITransaction transaction);
 
     /**
      * TODO
      * */
-    public void callTransaction(ITransaction transaction);
+    void callTransaction(ITransaction transaction);
 
     /**
      * TODO
      * */
-    public Map<String, ITransaction> getTransactions();
+    Map<String, ITransaction> getTransactions();
 
 }

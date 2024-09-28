@@ -109,7 +109,7 @@ public class CentralModuleManager implements ICentralModuleManager {
 
     @Override
     public Map<Class<? extends IModule>, IModule> getModules() {
-        return this.getHandlersList().stream().flatMap(h -> h.getModules().values().stream()).collect(java.util.stream.Collectors.toMap(IModule::getClass, m -> m));
+        return this.getHandlersList().stream().flatMap(h -> h.getModules().values().stream()).collect(Collectors.toMap(IModule::getClass, m -> m));
     }
 
     @Override
@@ -171,7 +171,7 @@ public class CentralModuleManager implements ICentralModuleManager {
     @Override
     public Set<Class<? extends IModule>> getAvailableModules() {
         if (this.availableModules == null) {
-            List<ClassLoader> classLoadersList = new ArrayList<ClassLoader>();
+            List<ClassLoader> classLoadersList = new ArrayList<>();
             classLoadersList.add(ClasspathHelper.contextClassLoader());
             classLoadersList.add(ClasspathHelper.staticClassLoader());
             Core.get().getChilds().forEach(o -> classLoadersList.add(o.getClass().getClassLoader()));

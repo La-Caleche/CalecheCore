@@ -1,8 +1,8 @@
 package fr.lacaleche.core.commands.parsers;
 
 import fr.lacaleche.core.Core;
-import fr.lacaleche.core.models.clients.CoreClient;
 import fr.lacaleche.core.models.clients.AbstractCoreClient;
+import fr.lacaleche.core.models.clients.CoreClient;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.incendo.cloud.caption.CaptionVariable;
 import org.incendo.cloud.context.CommandContext;

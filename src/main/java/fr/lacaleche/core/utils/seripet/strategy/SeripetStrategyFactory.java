@@ -21,7 +21,7 @@ public class SeripetStrategyFactory implements SeripetFactory {
     public SeripetStrategyFactory() {
         this.strategies = new ArrayList<>();
         this.interfacedMapping = new HashMap<>();
-        this.defaultStrategy = new DefaultStrategy();
+        this.defaultStrategy = new DefaultStrategy<>();
         this.relocatedMapping = new HashMap<>();
 
         strategies.add(new JsonStrategy());
@@ -70,7 +70,7 @@ public class SeripetStrategyFactory implements SeripetFactory {
     @Override
     public void relocate(String from, Class<?> to) {
         if (relocatedMapping.containsKey(from)) {
-            Logger.warn("Relocating %s to %s but it was already relocated to %s", from, to.getName(),
+            Logger.warning("Relocating %s to %s but it was already relocated to %s", from, to.getName(),
                     relocatedMapping.get(from).getName());
             return ;
         }

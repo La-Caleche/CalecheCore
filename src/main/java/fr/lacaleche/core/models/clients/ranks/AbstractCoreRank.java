@@ -1,10 +1,10 @@
 package fr.lacaleche.core.models.clients.ranks;
 
-import fr.lacaleche.core.models.i18n.interfaces.Locale;
-import fr.lacaleche.core.models.clients.ranks.interfaces.CoreRank;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.HasMany;
 import fr.lacaleche.core.databases.mysql.models.annotations.Property;
+import fr.lacaleche.core.models.clients.ranks.interfaces.CoreRank;
+import fr.lacaleche.core.models.i18n.interfaces.Locale;
 
 import java.util.List;
 

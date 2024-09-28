@@ -13,10 +13,10 @@ import fr.lacaleche.core.databases.mysql.models.packets.ModelSavedPacket;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.queries.RefreshModelQuery;
 import fr.lacaleche.core.logs.LogsImpl;
-import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.commons.pairs.IPair;
 import fr.lacaleche.core.utils.commons.pairs.Pair;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import org.joor.Reflect;
 
@@ -52,7 +52,7 @@ public class SqlModel implements ISqlModel {
 
     @Override
     public void cache() {
-        Core core = Core.get();
+        final Core core = Core.get();
         if (core.getModelManager().get(this.getEntityName()).contains(this)) return;
         core.getModelManager().insert(this);
         this.cacheValues();
@@ -65,11 +65,12 @@ public class SqlModel implements ISqlModel {
 
     @Override
     public void save() {
-        if (this.waitBeforeSave) return ;
-        if (this.getEntity().updateLocked()) return ;
-        if (Core.get().isMainThread()) Logger.warn("You are trying to save a model in the main thread, this is not recommended");
+        if (this.waitBeforeSave) return;
+        if (this.getEntity().updateLocked()) return;
+        if (Core.get().isMainThread())
+            Logger.warning("You are trying to save a model in the main thread, this is not recommended");
 
-        Core core = Core.get();
+        final Core core = Core.get();
 
         if (this.getUpdatedValues().isEmpty()) {
             Logger.debugDev("Nothing to update for " + this.getClass().getSimpleName() + " #" + this.getId());
@@ -77,7 +78,8 @@ public class SqlModel implements ISqlModel {
         }
 
         core.<SqlDatabase>getDatabase().getDatastore().save(this);
-        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelSavedPacket(this), core.conf().getMainRedisChannel());
+        if (core.getPacketManager() != null)
+            core.getPacketManager().publish(new ModelSavedPacket(this), core.conf().getMainRedisChannel());
     }
 
     @Override
@@ -88,11 +90,13 @@ public class SqlModel implements ISqlModel {
 
     @Override
     public void insert() {
-        if (Core.get().isMainThread()) Logger.warn("You are trying to insert a model in the main thread, this is not recommended");
+        if (Core.get().isMainThread())
+            Logger.warning("You are trying to insert a model in the main thread, this is not recommended");
 
-        Core core = Core.get();
+        final Core core = Core.get();
         core.<SqlDatabase>getDatabase().getDatastore().insert(List.of(this));
-        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelInsertedPacket(this), core.conf().getMainRedisChannel());
+        if (core.getPacketManager() != null)
+            core.getPacketManager().publish(new ModelInsertedPacket(this), core.conf().getMainRedisChannel());
     }
 
     @Override
@@ -106,13 +110,15 @@ public class SqlModel implements ISqlModel {
 
     @Override
     public void delete() {
-        if (this.getEntity().deleteLocked()) return ;
-        if (Core.get().isMainThread()) Logger.warn("You are trying to delete a model in the main thread, this is not recommended");
+        if (this.getEntity().deleteLocked()) return;
+        if (Core.get().isMainThread())
+            Logger.warning("You are trying to delete a model in the main thread, this is not recommended");
 
-        Core core = Core.get();
+        final Core core = Core.get();
         core.<SqlDatabase>getDatabase().getDatastore().delete(this);
         core.getModelManager().delete(this);
-        if (core.getPacketManager() != null) core.getPacketManager().publish(new ModelDestroyedPacket(this), core.conf().getMainRedisChannel());
+        if (core.getPacketManager() != null)
+            core.getPacketManager().publish(new ModelDestroyedPacket(this), core.conf().getMainRedisChannel());
     }
 
     @Override
@@ -144,10 +150,13 @@ public class SqlModel implements ISqlModel {
     }
 
     @Override
-    public void loaded() {}
+    public void loaded() {
+    }
 
     @Override
-    public boolean valid() { return true; }
+    public boolean valid() {
+        return true;
+    }
 
     @Override
     public void setCacheExpirationToken(Token token) {
@@ -211,7 +220,7 @@ public class SqlModel implements ISqlModel {
         }
 
         if (entity == null) {
-            for (Class<?> i : clazz.getInterfaces()) {
+            for (final Class<?> i : clazz.getInterfaces()) {
                 entity = this.getEntity(i);
                 if (entity != null) break;
             }
@@ -221,14 +230,14 @@ public class SqlModel implements ISqlModel {
     }
 
     private List<Field> getAnnotatedFields(Class<?> clazz) {
-        List<Class<? extends Annotation>> annotations = List.of(Property.class, BelongsTo.class, HasMany.class, HasOne.class);
-        List<Field> fields = Arrays.stream(clazz.getDeclaredFields()).filter((f) -> annotations.stream().anyMatch(f::isAnnotationPresent)).filter(f -> !f.isAnnotationPresent(NoCache.class)).collect(Collectors.toList());
+        final List<Class<? extends Annotation>> annotations = List.of(Property.class, BelongsTo.class, HasMany.class, HasOne.class);
+        final List<Field> fields = Arrays.stream(clazz.getDeclaredFields()).filter((f) -> annotations.stream().anyMatch(f::isAnnotationPresent)).filter(f -> !f.isAnnotationPresent(NoCache.class)).collect(Collectors.toList());
 
         if (clazz.getSuperclass() != null) {
             fields.addAll(this.getAnnotatedFields(clazz.getSuperclass()));
         }
 
-        for (Class<?> i : clazz.getInterfaces()) {
+        for (final Class<?> i : clazz.getInterfaces()) {
             fields.addAll(this.getAnnotatedFields(i));
         }
 
@@ -236,15 +245,15 @@ public class SqlModel implements ISqlModel {
     }
 
     private Map<String, IPair<Object, Object>> getUpdatedValues() {
-        Map<String, IPair<Object, Object>> updatedValues = new HashMap<>();
+        final Map<String, IPair<Object, Object>> updatedValues = new HashMap<>();
 
-        Reflect reflect = Reflect.on(this);
-        Map<String, Object> cachedValues = this.cachedValues;
+        final Reflect reflect = Reflect.on(this);
+        final Map<String, Object> cachedValues = this.cachedValues;
 
         cachedValues.forEach((s, o) -> {
-            if (s.equals("id")) return ;
-            Object value = reflect.get(s);
-            if (value == null && o == null) return ;
+            if (s.equals("id")) return;
+            final Object value = reflect.get(s);
+            if (value == null && o == null) return;
             if (value == null || o == null || !reflect.get(s).equals(o)) {
                 updatedValues.put(s, new Pair<>(o, reflect.get(s)));
             }
@@ -254,11 +263,11 @@ public class SqlModel implements ISqlModel {
     }
 
     private JsonNode buildUpdatedValues(Map<String, IPair<Object, Object>> updatedValues) {
-        ObjectNode node = new ObjectMapper().createObjectNode();
+        final ObjectNode node = new ObjectMapper().createObjectNode();
 
         node.put("id", this.getId());
         updatedValues.forEach((s, pair) -> {
-            ObjectNode pairNode = new ObjectMapper().createObjectNode();
+            final ObjectNode pairNode = new ObjectMapper().createObjectNode();
             pairNode.put("before", pair.getLeft() == null ? "NULL" : pair.getLeft().toString());
             pairNode.put("after", pair.getRight() == null ? "NULL" : pair.getRight().toString());
             node.set(s, pairNode);
@@ -268,18 +277,18 @@ public class SqlModel implements ISqlModel {
     }
 
     private JsonNode buildInsertDestroy() {
-        ObjectNode node = new ObjectMapper().createObjectNode();
+        final ObjectNode node = new ObjectMapper().createObjectNode();
         node.put("id", this.getId());
         return node;
     }
 
     private void refreshCachedValues() {
-        Map<String, IPair<Object, Object>> updatedValues = this.getUpdatedValues();
+        final Map<String, IPair<Object, Object>> updatedValues = this.getUpdatedValues();
         updatedValues.forEach((s, pair) -> this.cachedValues.put(s, pair.getRight()));
     }
 
     private void cacheValues() {
-        Reflect reflect = Reflect.on(this);
+        final Reflect reflect = Reflect.on(this);
         this.getAnnotatedFields(this.getClass()).forEach((f) -> cachedValues.put(f.getName(), reflect.get(f.getName())));
     }
 

@@ -1,12 +1,9 @@
 package fr.lacaleche.core.databases.mysql.morph.interfaces;
 
-import fr.lacaleche.core.databases.generic.interfaces.Database;
 import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
-import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 
-import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
 
 public interface Datastore {
@@ -29,6 +26,6 @@ public interface Datastore {
 
     <T extends Model> ICountQuery<T> count(Class<T> clazz, SqlPredicate<T> sqlPredicate);
 
-    public SqlDatabase getDatabase();
+    SqlDatabase getDatabase();
 
 }

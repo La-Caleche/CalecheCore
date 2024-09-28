@@ -3,10 +3,8 @@ package fr.lacaleche.core.utils.redis;
 import com.fasterxml.jackson.databind.JsonNode;
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.logger.Logger;
-import fr.lacaleche.core.utils.redis.exceptions.BadPacketException;
 import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 import fr.lacaleche.core.utils.redis.packet.events.PacketReadEvent;
-import fr.lacaleche.core.utils.redis.packet.interfaces.IPacket;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
 import fr.lacaleche.core.utils.seripet.interfaces.DeserializedResult;
@@ -15,13 +13,12 @@ import redis.clients.jedis.JedisPubSub;
 
 import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileInputStream;
-import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Files;
 import java.time.LocalDateTime;
 
-import static java.nio.charset.StandardCharsets.*;
-import static java.nio.file.StandardOpenOption.*;
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.nio.file.StandardOpenOption.APPEND;
+import static java.nio.file.StandardOpenOption.CREATE;
 
 public class Subscriber extends JedisPubSub {
 
@@ -34,7 +31,7 @@ public class Subscriber extends JedisPubSub {
 
         JsonNode data = CoreSerializer.get().toJson(message);
         if (data == null) {
-            Logger.err("Failed to convert message to JSON %s. Maybe we didn't receive a valid JSON message.", message);
+            Logger.error("Failed to convert message to JSON %s. Maybe we didn't receive a valid JSON message.", message);
             return;
         }
 

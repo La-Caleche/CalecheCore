@@ -1,9 +1,9 @@
 package fr.lacaleche.core.tasks.impl;
 
-import fr.lacaleche.core.tasks.interfaces.TaskManager;
 import fr.lacaleche.core.tasks.events.TickEvent;
 import fr.lacaleche.core.tasks.interfaces.BuilderPredicate;
 import fr.lacaleche.core.tasks.interfaces.Task;
+import fr.lacaleche.core.tasks.interfaces.TaskManager;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -52,14 +52,14 @@ public class TaskManagerImpl implements TaskManager {
             Task task = entry.getValue();
 
             task.tick(event.getTick());
-            if (!task.canBeExecuted()) return ;
+            if (!task.canBeExecuted()) return;
 
             try {
                 task.run();
             } catch (RuntimeException exception) {
                 task.crash(exception);
                 toRemove.add(name);
-                return ;
+                return;
             }
 
             if (!task.isLoop() && !task.retry())
@@ -121,6 +121,5 @@ public class TaskManagerImpl implements TaskManager {
     public void tick() {
         this.appTick++;
     }
-
 
 }

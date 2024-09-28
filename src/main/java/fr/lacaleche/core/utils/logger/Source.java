@@ -6,14 +6,14 @@ import fr.lacaleche.core.Core;
 
 public class Source {
 
-    private final String AT;
+    private final String at;
 
-    public Source(String AT) {
-        this.AT = AT;
+    public Source(String at) {
+        this.at = at;
     }
 
-    public static Source at(String AT) {
-        return new Source(AT);
+    public static Source at(String at) {
+        return new Source(at);
     }
 
     public static Source searchPackage() {
@@ -36,7 +36,6 @@ public class Source {
         return new Source(Core.get().conf().getAppName());
     }
 
-
     public static Source searchClass() {
         StackTraceElement[] elems = Thread.currentThread().getStackTrace();
         for (int i = elems.length - 1; i >= 0; i--) {
@@ -48,7 +47,7 @@ public class Source {
     }
 
     public String get() {
-        return AT;
+        return at;
     }
 
 }

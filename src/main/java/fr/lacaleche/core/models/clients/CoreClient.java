@@ -2,21 +2,22 @@ package fr.lacaleche.core.models.clients;
 
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
-import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.WhereNot;
-import fr.lacaleche.core.databases.mysql.morph.queries.SimpleQuery;
-import fr.lacaleche.core.models.i18n.builder.TranslationBuilder;
-import fr.lacaleche.core.models.i18n.interfaces.Locale;
-import fr.lacaleche.core.models.i18n.interfaces.Translation;
-import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
-import fr.lacaleche.core.models.clients.ranks.interfaces.Permission;
-import fr.lacaleche.core.models.clients.ranks.interfaces.CoreRank;
 import fr.lacaleche.core.databases.mysql.models.annotations.Entity;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
+import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
+import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
+import fr.lacaleche.core.databases.mysql.morph.queries.SimpleQuery;
+import fr.lacaleche.core.models.clients.ranks.interfaces.CoreRank;
+import fr.lacaleche.core.models.clients.ranks.interfaces.Permission;
+import fr.lacaleche.core.models.i18n.builder.TranslationBuilder;
+import fr.lacaleche.core.models.i18n.interfaces.Locale;
+import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 @Entity("clients")
@@ -53,7 +54,7 @@ public interface CoreClient<L extends Locale<? extends TranslationBuilder<?>>, R
     static Stream<String> allClientUsernames() {
         Collection<String> usernames = new ArrayList<>();
         SimpleQuery<String> query = new SimpleQuery<>(Core.get().<SqlDatabase>getDatabase().getDatastore());
-        try (SelectQueryBuilder<String> queryBuilder = new SelectQueryBuilder<>(query).select("username").from("clients").where(new WhereNot.NotNull("username"))) {
+        try (SelectQueryBuilder<String> queryBuilder = new SelectQueryBuilder<>(query).select("username").from("clients").where(new Where.NotNull("username"))) {
             ResultSet set = queryBuilder.execute();
             while (set.next())
                 usernames.add(set.getString("username"));

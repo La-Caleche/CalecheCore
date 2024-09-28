@@ -1,11 +1,11 @@
 package fr.lacaleche.core.commands.interfaces;
 
-import fr.lacaleche.core.modules.interfaces.IModuleHandler;
-import fr.lacaleche.core.utils.commons.pairs.Pair;
-import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.models.clients.CoreClient;
 import fr.lacaleche.core.models.i18n.LocaleCaptionProvider;
 import fr.lacaleche.core.models.i18n.interfaces.Locale;
+import fr.lacaleche.core.modules.interfaces.IModule;
+import fr.lacaleche.core.modules.interfaces.IModuleHandler;
+import fr.lacaleche.core.utils.commons.pairs.Pair;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.annotations.AnnotationParser;

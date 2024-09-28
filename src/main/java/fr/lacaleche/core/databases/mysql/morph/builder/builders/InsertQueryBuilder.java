@@ -1,9 +1,8 @@
 package fr.lacaleche.core.databases.mysql.morph.builder.builders;
 
 import fr.lacaleche.core.databases.mysql.morph.builder.SqlQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.*;
+import fr.lacaleche.core.databases.mysql.morph.builder.sql.Insert;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
-import fr.lacaleche.core.utils.CalecheDebug;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -43,7 +42,7 @@ public class InsertQueryBuilder<T> extends SqlQueryBuilder<T> {
 
     @Override
     public String build() {
-        StringBuilder builder = new StringBuilder("INSERT INTO ");
+        final StringBuilder builder = new StringBuilder("INSERT INTO ");
 
         if (this.getTable() == null || this.getTable().isBlank() || inserts == null || inserts.isEmpty()) {
             throw new IllegalArgumentException("Table and Inserts are required");
@@ -64,9 +63,9 @@ public class InsertQueryBuilder<T> extends SqlQueryBuilder<T> {
 
     @Override
     public PreparedStatement prepare() throws SQLException, IllegalArgumentException {
-        PreparedStatement statement = super.prepare();
+        final PreparedStatement statement = super.prepare();
 
-        if (inserts != null && inserts.size() > 0) {
+        if (inserts != null && !inserts.isEmpty()) {
             for (int i = 0; i < inserts.size(); i++) {
                 if (inserts.get(i).getValue() == null) continue;
 

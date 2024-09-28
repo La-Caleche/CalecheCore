@@ -12,8 +12,6 @@ public interface IPair<L, R> {
 
     void set(L left, R right);
 
-    boolean equals(IPair<L, R> pair);
-
     boolean equals(L left, R right);
 
 }

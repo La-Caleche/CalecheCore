@@ -29,7 +29,6 @@ public class StoredFeature<T> extends SqlModel implements IStoredFeature<T> {
         this.value = new StoredFeatureValue<>(this, defaultValue, type);
     }
 
-
     @Override
     public String name() {
         return this.name;

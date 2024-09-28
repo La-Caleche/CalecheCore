@@ -1,8 +1,8 @@
 package fr.lacaleche.core.utils.settings;
 
 import fr.lacaleche.core.Core;
+import fr.lacaleche.core.utils.CoreConfig;
 import fr.lacaleche.core.utils.DebugFlag;
-import fr.lacaleche.core.utils.jyaml.Config;
 
 import java.util.Map;
 
@@ -11,7 +11,7 @@ public interface CoreSettings {
     /**
      * TODO
      * */
-    Config getConfig();
+    CoreConfig getConfig();
 
     /**
      * TODO

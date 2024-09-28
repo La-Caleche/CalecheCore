@@ -52,7 +52,7 @@ public class AvailableModulesParser<C> implements ArgumentParser<C, ModuleClass>
             final ModuleClass moduleClass = ModuleClass.of(Core.get().getCentralModuleManager()
                     .getAnyAvailableModule(input));
 
-            if ((moduleClass.locked() && this.moduleLocked)) {
+            if (moduleClass.locked() && this.moduleLocked) {
                 return ArgumentParseResult.failure(exception(input, commandContext, "module.not_allowed"));
             }
 

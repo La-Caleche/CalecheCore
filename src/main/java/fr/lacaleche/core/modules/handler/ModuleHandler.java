@@ -11,9 +11,7 @@ import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.logger.Source;
 
 import java.util.*;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
 
 /**
  * Handler for all modules used in applications
@@ -42,7 +40,7 @@ public abstract class ModuleHandler implements IModuleHandler {
         String name = module.getClass().getSimpleName().replace("Module", "");
 
         if (Core.get().getCentralModuleManager().moduleEnabled(module.getClass()) || modules.values().stream().anyMatch(m -> m.getLeft() == module.getClass())) {
-            Logger.warn(Source.searchClass(), "Module %s is already enabled", name);
+            Logger.warning(Source.searchClass(), "Module %s is already enabled", name);
             return false;
         }
 

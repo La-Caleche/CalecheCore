@@ -3,7 +3,6 @@ package fr.lacaleche.core.databases.mysql.models.packets;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
-import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
 
 @Serializer(variables = {"resourceClass", "resourceId"})
 public abstract class AbstractModelPacket extends PacketImpl {
@@ -12,9 +11,11 @@ public abstract class AbstractModelPacket extends PacketImpl {
     private int resourceId;
 
     public AbstractModelPacket() {
+        super();
     }
 
     public AbstractModelPacket(SqlModel resource) {
+        super();
         this.resourceClass = resource.getClass().getName();
         this.resourceId = resource.getId();
     }

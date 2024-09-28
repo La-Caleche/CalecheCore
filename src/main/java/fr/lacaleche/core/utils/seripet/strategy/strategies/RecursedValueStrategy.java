@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Iterables;
 import fr.lacaleche.core.utils.commons.pairs.Pair;
-import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.seripet.Seripet;
 import fr.lacaleche.core.utils.seripet.exceptions.SerializationException;
@@ -17,10 +16,9 @@ import fr.lacaleche.core.utils.seripet.interfaces.SerializedResult;
 import fr.lacaleche.core.utils.seripet.strategy.interfaces.SeripetStrategy;
 import org.joor.Reflect;
 
-import java.util.List;
 import java.util.Map;
 
-public class RecursedValueStrategy extends AbstractStrategy<ObjectNode, Map<String, ?>>{
+public class RecursedValueStrategy extends AbstractStrategy<ObjectNode, Map<String, ?>> {
 
     /**
      * We don't want this serialiser to be used using strategy factory,
@@ -53,7 +51,8 @@ public class RecursedValueStrategy extends AbstractStrategy<ObjectNode, Map<Stri
 
         SeripetStrategy<? extends BaseJsonNode, ?> strategy = this.getStrategyFactory().getStrategies().stream().filter(seripetStrategy -> seripetStrategy.supports(fieldValue.getClass())).findFirst().orElse(null);
         Seripet.debug(Source.at("RecursedValueStrategy:Serialize"), "Strategy for %s is %s (%s)", fieldName, strategy == null ? "null" : strategy.getClass().getName(), fieldValue.getClass().getName());
-        if (strategy == null) throw new SerializationException("No strategy found for " + fieldValue.getClass().getName());
+        if (strategy == null)
+            throw new SerializationException("No strategy found for " + fieldValue.getClass().getName());
 
         BaseJsonNode serializedValue = strategy.serialize(fieldValue);
         if (serializedValue == null) {
@@ -84,6 +83,6 @@ public class RecursedValueStrategy extends AbstractStrategy<ObjectNode, Map<Stri
 
     @Override
     public Map<String, ?> deserialize(JsonNode jsonNode) {
-        return null;
+        return Map.of();
     }
 }

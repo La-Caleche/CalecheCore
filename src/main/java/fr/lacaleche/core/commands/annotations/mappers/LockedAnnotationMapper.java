@@ -12,7 +12,7 @@ public class LockedAnnotationMapper implements ParserRegistry.AnnotationMapper<L
 
     @Override
     public @NonNull ParserParameters mapAnnotation(final @NonNull Locked locked, final @NonNull TypeToken<?> typeToken) {
-        ParserParameter<Boolean> parameter = switch (locked.value()) {
+        final ParserParameter<Boolean> parameter = switch (locked.value()) {
             case MODULE -> CoreParameters.MODULE_LOCKED;
             case FEATURE -> CoreParameters.FEATURE_LOCKED;
         };

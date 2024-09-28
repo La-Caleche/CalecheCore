@@ -43,7 +43,7 @@ public class DeleteQueryBuilder<T> extends SqlQueryBuilder<T> {
 
     @Override
     public String build() {
-        StringBuilder builder = new StringBuilder("DELETE FROM ");
+        final StringBuilder builder = new StringBuilder("DELETE FROM ");
 
         if (this.getTable() == null || this.getTable().isBlank()) {
             throw new IllegalArgumentException("Table and Where are required");
@@ -60,7 +60,7 @@ public class DeleteQueryBuilder<T> extends SqlQueryBuilder<T> {
 
     @Override
     public PreparedStatement prepare() throws SQLException, IllegalArgumentException {
-        PreparedStatement statement = super.prepare();
+        final PreparedStatement statement = super.prepare();
 
         if (conditions != null && !conditions.isEmpty()) {
             for (int i = 0; i < conditions.size(); i++) {

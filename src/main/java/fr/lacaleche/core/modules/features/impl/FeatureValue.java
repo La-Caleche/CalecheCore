@@ -1,7 +1,7 @@
 package fr.lacaleche.core.modules.features.impl;
 
-import fr.lacaleche.core.modules.features.interfaces.IFeatureValue;
 import fr.lacaleche.core.modules.features.interfaces.IFeature;
+import fr.lacaleche.core.modules.features.interfaces.IFeatureValue;
 
 public class FeatureValue<T> implements IFeatureValue<T> {
 

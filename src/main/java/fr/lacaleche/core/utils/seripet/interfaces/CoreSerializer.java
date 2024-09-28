@@ -7,7 +7,7 @@ import fr.lacaleche.core.utils.seripet.typesconverter.TypeConverterFactory;
 
 public interface CoreSerializer {
     
-    public static CoreSerializer get() {
+    static CoreSerializer get() {
         return Seripet.getInstance();
     }
     

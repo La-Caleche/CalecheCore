@@ -23,8 +23,10 @@ public class TaskBuilder {
         this.loop = false;
         this.async = false;
         this.executeNow = false;
-        this.callback = (t) -> {};
-        this.stopCallback = () -> {};
+        this.callback = (t) -> {
+        };
+        this.stopCallback = () -> {
+        };
     }
 
     public TaskBuilder startAfter(int delay) {

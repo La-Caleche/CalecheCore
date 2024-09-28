@@ -3,7 +3,6 @@ package fr.lacaleche.core.databases.mysql.morph.builder.builders;
 import fr.lacaleche.core.databases.mysql.morph.builder.SqlQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.*;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
-import fr.lacaleche.core.utils.CalecheDebug;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -12,7 +11,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
 
@@ -95,7 +93,7 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
 
     @Override
     public String build() {
-        StringBuilder builder = new StringBuilder("SELECT ");
+        final StringBuilder builder = new StringBuilder("SELECT ");
 
         if (selectors.isEmpty() || this.getTable() == null || this.getTable().isBlank()) {
             throw new IllegalArgumentException("Selector, Table, and Where are required");
@@ -125,17 +123,17 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
 
     @Override
     public PreparedStatement prepare() throws SQLException, IllegalArgumentException {
-        PreparedStatement statement = super.prepare();
+        final PreparedStatement statement = super.prepare();
 
         if (conditions != null && !conditions.isEmpty()) {
             int index = 1;
 
-            for (Where where : conditions.stream().toList()) {
+            for (final Where where : conditions.stream().toList()) {
                 if (where.getValue() == null) continue ;
                 if (where.getValue() instanceof List list) {
-                    if (where instanceof Where.In || where instanceof WhereNot.NotIn) {
-                        int from = index;
-                        for (Object o : list) {
+                    if (where instanceof Where.In || where instanceof Where.NotIn) {
+                        final int from = index;
+                        for (final Object o : list) {
                             this.setValue(index++, o.toString(), false);
                         }
                         this.debugList(from, index - 1, list);
