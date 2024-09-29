@@ -69,7 +69,7 @@ public abstract class CoreCommandManagerImpl<C> implements CoreCommandManager<C>
 
         this.cloudCommandManager.parserRegistry()
                 .registerNamedParser("client", ClientParser.clientParser())
-                .registerNamedParser("cached_client", CachedClientParser.parser())
+                .registerNamedParser("cached_client", CachedClientParser.clientParser())
                 .registerParser(DurationDateParser.parser())
                 .registerParser(FeatureParser.parser())
                 .registerParser(FeatureValueParser.parser())

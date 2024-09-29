@@ -30,6 +30,11 @@ public class RecursedValueStrategy extends AbstractStrategy<ObjectNode, Map<Stri
     }
 
     @Override
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        return false;
+    }
+
+    @Override
     public ObjectNode serialize(Object value) {
         if (!(value instanceof Pair)) return null;
         final ObjectMapper mapper = new ObjectMapper();

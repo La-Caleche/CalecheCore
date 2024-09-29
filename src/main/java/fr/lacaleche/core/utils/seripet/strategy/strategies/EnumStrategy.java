@@ -15,6 +15,11 @@ public class EnumStrategy extends AbstractStrategy<TextNode, Enum<?>> {
     }
 
     @Override
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        return jsonNode.isTextual();
+    }
+
+    @Override
     public TextNode serialize(Object value) {
         return new TextNode(((Enum<?>) value).name());
     }
@@ -38,4 +43,5 @@ public class EnumStrategy extends AbstractStrategy<TextNode, Enum<?>> {
     public Enum<?> deserialize(JsonNode jsonNode) {
         return null;
     }
+
 }

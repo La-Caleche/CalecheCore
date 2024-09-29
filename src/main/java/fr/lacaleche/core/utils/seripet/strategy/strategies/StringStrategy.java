@@ -13,6 +13,11 @@ public class StringStrategy extends AbstractStrategy<TextNode, String> {
     }
 
     @Override
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        return jsonNode.isTextual();
+    }
+
+    @Override
     public TextNode serialize(Object value) {
         return new TextNode((String) value);
     }

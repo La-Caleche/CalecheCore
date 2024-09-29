@@ -13,6 +13,11 @@ public class JsonStrategy extends AbstractStrategy<ObjectNode, JsonNode> {
     }
 
     @Override
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        return false;
+    }
+
+    @Override
     public void serialize(String field, Object value, ObjectNode node) {
         node.set(field, (JsonNode) value);
     }

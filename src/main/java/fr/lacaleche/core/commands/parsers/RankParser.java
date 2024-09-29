@@ -1,6 +1,8 @@
 package fr.lacaleche.core.commands.parsers;
 
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.generic.ModelFilter;
+import fr.lacaleche.core.models.clients.AbstractCoreClient;
 import fr.lacaleche.core.models.clients.ranks.AbstractCoreRank;
 import fr.lacaleche.core.models.clients.ranks.interfaces.CoreRank;
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -14,7 +16,7 @@ import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 
 import java.util.stream.Collectors;
 
-public class RankParser<C> implements ArgumentParser<C, CoreRank>, BlockingSuggestionProvider.Strings<C> {
+public class RankParser<C, T extends CoreRank> implements ArgumentParser<C, T>, BlockingSuggestionProvider.Strings<C> {
 
     protected static CloudParserException exception(
             final @NonNull String input,
@@ -32,18 +34,18 @@ public class RankParser<C> implements ArgumentParser<C, CoreRank>, BlockingSugge
     }
 
     @Override
-    public @NonNull ArgumentParseResult<CoreRank> parse(
+    public @NonNull ArgumentParseResult<T> parse(
             final @NonNull CommandContext<C> commandContext,
             final @NonNull CommandInput commandInput
     ) {
         final String input = commandInput.readString();
         try {
             final CoreRank coreRank = new ModelFilter<AbstractCoreRank>()
-                    .model(AbstractCoreRank.class)
+                    .model((Class<AbstractCoreRank>) Core.matchClass(AbstractCoreRank.class))
                     .cache(cached -> cached.getSlug().equalsIgnoreCase(input))
                     .sql(sql -> sql.where("slug", input))
                     .getOneOrThrow(() -> new IllegalArgumentException("Rank not found"));
-            return ArgumentParseResult.success(coreRank);
+            return (ArgumentParseResult<T>) ArgumentParseResult.success(coreRank);
         } catch (final IllegalArgumentException exception) {
             return ArgumentParseResult.failure(exception(input, commandContext));
         }

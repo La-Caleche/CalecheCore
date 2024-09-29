@@ -13,6 +13,11 @@ public class DoubleStrategy extends AbstractStrategy<DoubleNode, Double> {
     }
 
     @Override
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        return jsonNode.isDouble();
+    }
+
+    @Override
     public DoubleNode serialize(Object value) {
         return new DoubleNode((Double) value);
     }
@@ -31,4 +36,5 @@ public class DoubleStrategy extends AbstractStrategy<DoubleNode, Double> {
     public Double deserialize(JsonNode jsonNode) {
         return jsonNode.asDouble();
     }
+
 }

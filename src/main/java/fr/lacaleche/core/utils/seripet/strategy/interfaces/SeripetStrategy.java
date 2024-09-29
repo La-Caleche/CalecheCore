@@ -20,4 +20,6 @@ public interface SeripetStrategy<S extends BaseJsonNode, T> {
 
     T deserialize(JsonNode jsonNode);
 
+    boolean canBeDeserialized(JsonNode jsonNode);
+
 }

@@ -35,4 +35,14 @@ public class DurationDate implements Duration {
         return this.rawInput;
     }
 
+    @Override
+    public String dateToHumanReadable() {
+        return DateParser.toHumanReadable(this.date);
+    }
+
+    @Override
+    public String durationToHumanReadable() {
+        return DateParser.durationToHumanReadable(this.date);
+    }
+
 }

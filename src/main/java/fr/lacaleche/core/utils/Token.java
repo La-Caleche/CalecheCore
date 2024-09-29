@@ -5,7 +5,7 @@ import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import java.util.Objects;
 import java.util.Random;
 
-@Serializer(variables = {"size", "token"})
+@Serializer(variables = {"size", "tokenValue"})
 public class Token {
 
     private final int size;

@@ -28,6 +28,11 @@ public class ListStrategy extends DefaultStrategy<ObjectNode, List<?>> {
     }
 
     @Override
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        return jsonNode.isArray();
+    }
+
+    @Override
     public ObjectNode serialize(Object object) {
         List<?> list = (List<?>) object;
 

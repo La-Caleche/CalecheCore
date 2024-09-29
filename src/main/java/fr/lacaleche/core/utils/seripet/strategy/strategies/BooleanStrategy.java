@@ -13,6 +13,11 @@ public class BooleanStrategy extends AbstractStrategy<BooleanNode, Boolean> {
     }
 
     @Override
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        return jsonNode.isBoolean();
+    }
+
+    @Override
     public BooleanNode serialize(Object value) {
         return BooleanNode.valueOf((Boolean) value);
     }
@@ -31,4 +36,5 @@ public class BooleanStrategy extends AbstractStrategy<BooleanNode, Boolean> {
     public Boolean deserialize(JsonNode jsonNode) {
         return jsonNode.asBoolean();
     }
+
 }

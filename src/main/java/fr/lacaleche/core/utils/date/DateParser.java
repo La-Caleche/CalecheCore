@@ -3,6 +3,7 @@ package fr.lacaleche.core.utils.date;
 import fr.lacaleche.core.utils.date.interfaces.IParser;
 import fr.lacaleche.core.utils.date.parsers.*;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.Map;
@@ -34,6 +35,14 @@ public class DateParser {
 
     public static IParser getParser(Formats formats) {
         return getParsers().getOrDefault(formats, null);
+    }
+
+    public static String toHumanReadable(LocalDateTime date) {
+        return "";
+    }
+
+    public static String durationToHumanReadable(LocalDateTime date) {
+        return "";
     }
 
 }

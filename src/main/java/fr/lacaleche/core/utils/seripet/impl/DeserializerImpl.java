@@ -37,12 +37,14 @@ public class DeserializerImpl implements IDeserializer {
     @Override
     public <T> T processNode(JsonNode jsonNode) throws DeserializationException {
         if (jsonNode == null) return null;
-        if (!jsonNode.has("__strategy") || !jsonNode.has("__class"))
-            throw new DeserializationException("Trying to deserialize a node without __strategy or __class");
 
         SeripetStrategy<? extends BaseJsonNode, ?> strategy = this.strategyFactory.getStrategies().stream()
-                .filter(seripetStrategy -> seripetStrategy.getClass().getName().equals(jsonNode.get("__strategy").asText())).findFirst()
-                .orElse(this.strategyFactory.getDefaultStrategy());
+                .filter(seripetStrategy -> {
+                    final JsonNode strategyNode = jsonNode.get("__strategy");
+                    return strategyNode != null && seripetStrategy.getClass().getName().equals(strategyNode.asText());
+                }).findFirst()
+                .orElse(this.searchStrategyFor(jsonNode));
+        if (strategy == null) throw new DeserializationException("Unable to find a valid strategy to deserialize the node");
 
         return (T) strategy.deserialize(jsonNode);
     }
@@ -57,6 +59,11 @@ public class DeserializerImpl implements IDeserializer {
         } catch (ClassNotFoundException exception) {
             throw new DeserializationException("Failed to get class from node", exception);
         }
+    }
+
+    private SeripetStrategy<? extends BaseJsonNode, ?> searchStrategyFor(JsonNode jsonNode) {
+        return this.strategyFactory.getStrategies().stream()
+                .filter(seripetStrategy -> seripetStrategy.canBeDeserialized(jsonNode)).findFirst().orElse(null);
     }
 
 }

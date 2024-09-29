@@ -1,5 +1,6 @@
 package fr.lacaleche.core;
 
+import fr.lacaleche.core.utils.DebugFlag;
 import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
@@ -12,6 +13,8 @@ import java.util.*;
 public class TestSerializer {
 
     public static void main(String[] args) {
+        Core.get().conf().setDebugEnabled(true);
+        Core.get().conf().setDebugFlag(DebugFlag.SERIPET, true);
         TestClass testClass = new TestClass("Hello World", 42, 3.14, true);
 
         SerializedResult serializedResult = CoreSerializer.get().serialize(testClass);
@@ -76,7 +79,7 @@ public class TestSerializer {
 
     }
 
-    @Serializer(variables = {"text", "subText", "token", "testEnum", "list"})
+    @Serializer(variables = {"text", "subText", "token", "testEnum", "list", "stringList"})
     private static class ClassB {
 
         public String text;
@@ -85,9 +88,11 @@ public class TestSerializer {
         public TestEnum testEnum;
 
         public List<Integer> list;
+        public List<String> stringList;
 
         public ClassB(String text, TestEnum testEnum) {
             this.list = new ArrayList<>();
+            this.stringList = new ArrayList<>();
             this.text = text;
             this.subText = this.text.chars().map(c -> c == ' ' ? ' ' : '*').collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString();
             this.token = new Token(8, false);
@@ -96,6 +101,10 @@ public class TestSerializer {
             this.list.add(1);
             this.list.add(21);
             this.list.add(42);
+
+            for (int i = 0; i < 10; i++) {
+                this.stringList.add(new Token(8, false).getToken());
+            }
         }
 
         public String token() {

@@ -13,6 +13,11 @@ public class LongStrategy extends AbstractStrategy<LongNode, Long> {
     }
 
     @Override
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        return jsonNode.isLong();
+    }
+
+    @Override
     public LongNode serialize(Object value) {
         return new LongNode((Long) value);
     }

@@ -37,6 +37,7 @@ public class SeripetStrategyFactory implements SeripetFactory {
         strategies.add(new MapStrategy());
         strategies.add(new PairStrategy());
         strategies.add(new RecursedValueStrategy());
+        strategies.add(this.defaultStrategy);
 
         interfacedMapping.put(Map.class, HashMap.class);
         interfacedMapping.put(List.class, ArrayList.class);

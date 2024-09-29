@@ -25,6 +25,11 @@ public class PairStrategy extends AbstractStrategy<ObjectNode, Pair<?, ?>> {
     }
 
     @Override
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        return jsonNode.has("left") && jsonNode.has("right");
+    }
+
+    @Override
     public ObjectNode serialize(Object object) {
         Pair<?, ?> pair = (Pair<?, ?>) object;
 

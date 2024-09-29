@@ -46,12 +46,12 @@ public class ModelManagerImpl implements ModelManager {
     }
 
     @Override
-    public <T> Collection<T> get(Class<T> modelClass) {
+    public <T extends Model> Collection<T> get(Class<T> modelClass) {
         return this.get(this.getEntity(modelClass).value());
     }
 
     @Override
-    public <T> Collection<T> get(String entityName) {
+    public <T extends Model> Collection<T> get(String entityName) {
         return (Collection<T>) this.models.getOrDefault(entityName, new ArrayList<>());
     }
 

@@ -14,6 +14,11 @@ public class IntegerStrategy extends AbstractStrategy<IntNode, Integer> {
     }
 
     @Override
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        return jsonNode.isInt();
+    }
+
+    @Override
     public void serialize(String field, Object value, ObjectNode node) {
         node.put(field, (Integer) value);
     }
@@ -37,4 +42,5 @@ public class IntegerStrategy extends AbstractStrategy<IntNode, Integer> {
     public Integer deserialize(JsonNode jsonNode) {
         return jsonNode.asInt();
     }
+
 }

@@ -1,6 +1,8 @@
 package fr.lacaleche.core.commands.parsers;
 
+import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.generic.ModelFilter;
+import fr.lacaleche.core.models.clients.AbstractCoreClient;
 import fr.lacaleche.core.models.i18n.LocaleImpl;
 import fr.lacaleche.core.models.i18n.interfaces.Locale;
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -14,7 +16,7 @@ import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 
 import java.util.stream.Collectors;
 
-public class LocaleParser<C> implements ArgumentParser<C, Locale>, BlockingSuggestionProvider.Strings<C> {
+public class LocaleParser<C, T extends Locale> implements ArgumentParser<C, T>, BlockingSuggestionProvider.Strings<C> {
 
     protected static CloudParserException exception(
             final @NonNull String input,
@@ -32,18 +34,18 @@ public class LocaleParser<C> implements ArgumentParser<C, Locale>, BlockingSugge
     }
 
     @Override
-    public @NonNull ArgumentParseResult<Locale> parse(
+    public @NonNull ArgumentParseResult<T> parse(
             final @NonNull CommandContext<C> commandContext,
             final @NonNull CommandInput commandInput
     ) {
         final String input = commandInput.readString();
         try {
             final Locale locale = new ModelFilter<LocaleImpl>()
-                    .model(LocaleImpl.class)
+                    .model((Class<LocaleImpl>) Core.matchClass(LocaleImpl.class))
                     .cache(cached -> cached.getSlug().equalsIgnoreCase(input))
                     .sql(sql -> sql.where("slug", input))
                     .getOneOrThrow(() -> new IllegalArgumentException("Locale not found"));
-            return ArgumentParseResult.success(locale);
+            return (ArgumentParseResult<T>) ArgumentParseResult.success(locale);
         } catch (final IllegalArgumentException exception) {
             return ArgumentParseResult.failure(exception(input, commandContext));
         }

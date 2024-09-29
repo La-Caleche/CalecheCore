@@ -9,6 +9,7 @@ import fr.lacaleche.core.models.clients.CoreClient;
 import fr.lacaleche.core.models.i18n.builder.TranslationBuilder;
 import fr.lacaleche.core.models.i18n.interfaces.Locale;
 import fr.lacaleche.core.modules.interfaces.ICentralModuleManager;
+import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.tasks.interfaces.Task;
 import fr.lacaleche.core.tasks.interfaces.TaskManager;
 import fr.lacaleche.core.utils.Callback;
@@ -277,7 +278,7 @@ public interface Core {
     enum AppType {
 
         PAPER,
-        BUNGEE,
+        PROXY,
         OTHER
 
     }

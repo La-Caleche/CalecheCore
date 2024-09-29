@@ -17,6 +17,17 @@ public class UUIDStrategy extends AbstractStrategy<TextNode, UUID> {
     }
 
     @Override
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        if (!jsonNode.isTextual()) return false;
+        try {
+            UUID.fromString(jsonNode.asText());
+        } catch (IllegalArgumentException ignored) {
+            return false;
+        }
+        return true;
+    }
+
+    @Override
     public TextNode serialize(Object value) {
         return new TextNode(value.toString());
     }

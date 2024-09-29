@@ -11,4 +11,8 @@ public interface Duration {
 
     String rawInput();
 
+    String dateToHumanReadable();
+
+    String durationToHumanReadable();
+
 }

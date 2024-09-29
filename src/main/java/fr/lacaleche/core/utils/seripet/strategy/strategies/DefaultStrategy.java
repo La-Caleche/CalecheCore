@@ -34,6 +34,11 @@ public class DefaultStrategy<S extends BaseJsonNode, T> extends AbstractStrategy
     }
 
     @Override
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        return true;
+    }
+
+    @Override
     public void insert(Object value, ArrayNode node) {
         SerializedResult result = CoreSerializer.get().serialize(value);
         if (result.failed()) return;

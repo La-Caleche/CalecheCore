@@ -18,6 +18,11 @@ public class SqlStrategy extends AbstractStrategy<BaseJsonNode, SqlModel> {
     }
 
     @Override
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        return jsonNode.has("id");
+    }
+
+    @Override
     public void serialize(String field, Object value, ObjectNode node) {
         node.set(field, this.getStrategyFactory().getDefaultStrategy().serialize(value));
     }

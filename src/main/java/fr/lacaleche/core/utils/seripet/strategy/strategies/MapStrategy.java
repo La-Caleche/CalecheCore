@@ -23,6 +23,11 @@ public class MapStrategy extends DefaultStrategy<ObjectNode, Map<?, ?>> {
     }
 
     @Override
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        return jsonNode.has("keyType") && jsonNode.has("valueType") && jsonNode.has("values");
+    }
+
+    @Override
     public ObjectNode serialize(Object value) {
         Map<?, ?> map = (Map<?, ?>) value;
 
