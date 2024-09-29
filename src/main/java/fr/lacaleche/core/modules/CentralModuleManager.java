@@ -189,7 +189,7 @@ public class CentralModuleManager implements ICentralModuleManager {
 
                 AModule annotation = aClass.getAnnotation(AModule.class);
                 if (annotation.target() == ModuleTarget.ALL) return aClass;
-                else if (annotation.target() == ModuleTarget.BUKKIT && appType == Core.AppType.BUKKIT) return aClass;
+                else if (annotation.target() == ModuleTarget.PAPER && appType == Core.AppType.PAPER) return aClass;
                 else if (annotation.target() == ModuleTarget.PROXY && appType == Core.AppType.BUNGEE) return aClass;
                 else if (annotation.target() == ModuleTarget.OTHER && appType == Core.AppType.OTHER) return aClass;
 

@@ -276,7 +276,7 @@ public interface Core {
      * */
     enum AppType {
 
-        BUKKIT,
+        PAPER,
         BUNGEE,
         OTHER
 
