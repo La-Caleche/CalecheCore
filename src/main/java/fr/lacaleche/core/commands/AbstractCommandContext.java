@@ -2,6 +2,7 @@ package fr.lacaleche.core.commands;
 
 import fr.lacaleche.core.commands.enums.CommandExecutor;
 import fr.lacaleche.core.commands.interfaces.CommandContext;
+import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.utils.logger.Logger;
 
 import java.lang.reflect.Method;

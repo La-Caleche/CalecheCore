@@ -31,7 +31,7 @@ public class CentralModuleManager implements ICentralModuleManager {
 
     @Override
     public void enableModule(IModuleHandler handler, Class<? extends IModule> moduleClazz) {
-        handler.enableModule(this.instantiateModule(moduleClazz, handler));
+        handler.enableModule(this.instantiateModule(moduleClazz));
     }
 
     @Override
@@ -46,9 +46,9 @@ public class CentralModuleManager implements ICentralModuleManager {
         streamToRemove.toList().forEach(aClass -> this.enableModule(handler, aClass));
     }
 
-    private IModule instantiateModule(Class<? extends IModule> moduleClazz, IModuleHandler handler) {
+    private IModule instantiateModule(Class<? extends IModule> moduleClazz) {
         try {
-            return moduleClazz.getConstructor(IModuleHandler.class).newInstance(handler);
+            return moduleClazz.getConstructor().newInstance();
         } catch (Exception e) {
             SentryAPIImpl.getInstance().captureException(e);
             return null;

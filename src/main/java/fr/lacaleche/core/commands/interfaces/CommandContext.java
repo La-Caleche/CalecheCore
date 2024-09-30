@@ -1,6 +1,7 @@
 package fr.lacaleche.core.commands.interfaces;
 
 import fr.lacaleche.core.commands.enums.CommandExecutor;
+import fr.lacaleche.core.modules.interfaces.IModule;
 
 import java.util.Optional;
 
