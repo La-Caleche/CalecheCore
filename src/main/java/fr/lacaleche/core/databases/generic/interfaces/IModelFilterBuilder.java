@@ -4,6 +4,7 @@ import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 import fr.lacaleche.core.utils.promises.Default;
 
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 public interface IModelFilterBuilder<T extends Model> {
@@ -20,10 +21,14 @@ public interface IModelFilterBuilder<T extends Model> {
 
     IModelFilterBuilder<T> disableSql();
 
+    IModelFilterBuilder<T> saveInCache();
+
     T getOne();
 
     Stream<T> getN(int n);
 
     Stream<T> getAll();
+
+    <X extends Throwable> T getOneOrThrow(Supplier<? extends X> exceptionSupplier) throws X;
 
 }

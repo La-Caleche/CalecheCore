@@ -22,14 +22,12 @@ public class StoredFeature<T> extends SqlModel implements IStoredFeature<T> {
         super();
 
         this.name = name;
-        this.host = global ? null : Core.get().getHost();
+        this.host = global ? null : Core.get().conf().getHost();
 
         this.insertOrSave();
-        this.cache();
 
         this.value = new StoredFeatureValue<>(this, defaultValue, type);
     }
-
 
     @Override
     public String name() {

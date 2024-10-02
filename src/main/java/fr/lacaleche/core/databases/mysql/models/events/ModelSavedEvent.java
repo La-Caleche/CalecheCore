@@ -4,9 +4,10 @@ import fr.lacaleche.core.events.CoreEvent;
 
 public class ModelSavedEvent extends CoreEvent {
 
-    private Object resource;
+    private final Object resource;
 
     public ModelSavedEvent(Object resource) {
+        super();
         this.resource = resource;
     }
 

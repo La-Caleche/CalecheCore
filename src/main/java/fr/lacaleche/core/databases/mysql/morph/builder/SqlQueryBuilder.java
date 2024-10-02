@@ -4,8 +4,8 @@ import com.github.vertical_blank.sqlformatter.SqlFormatter;
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.QueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
-import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.colors.AsciiColors;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import org.apache.commons.text.WordUtils;
@@ -14,9 +14,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.*;
+import java.util.Arrays;
 
-public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
+public abstract class SqlQueryBuilder<T> implements QueryBuilder<T>, AutoCloseable {
 
     private Query<T> query;
 
@@ -91,7 +91,7 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
             query = SqlFormatter.format(query);
         }
 
-        if (Core.get().inDev())
+        if (Core.get().conf().inDev())
             this.debugBuilder.append(AsciiColors.CYAN).append(this.reduceQuery(query)).append(AsciiColors.RESET).append(" (");
 
         this.statement = this.query.getConnection().prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
@@ -101,7 +101,7 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
 
     @Override
     public ResultSet execute() throws SQLException, IllegalArgumentException {
-        if (Core.get().inDev()) {
+        if (Core.get().conf().inDev()) {
             if (statement != null) {
                 if (this.debugBuilder.toString().endsWith(", ")) {
                     this.debugBuilder.delete(this.debugBuilder.lastIndexOf(", "), this.debugBuilder.length());
@@ -109,9 +109,9 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
                 } else this.debugBuilder.delete(this.debugBuilder.lastIndexOf("("), this.debugBuilder.length());
             }
 
-            String from = WordUtils.capitalizeFully(this.getTable().replace("_", " ")).replace(" ", "");
-            String query = this.debugBuilder.toString();
-            Arrays.stream(query.split("\n")).forEach(line -> Logger.customDebug(Source.at(from), "%s%s%s", AsciiColors.CYAN, line, AsciiColors.RESET));
+            final String from = WordUtils.capitalizeFully(this.getTable().replace("_", " ")).replace(" ", "");
+            final String query = this.debugBuilder.toString();
+            Arrays.stream(query.split("\n")).forEach(line -> Logger.debug(Source.at(from), "%s%s%s", AsciiColors.CYAN, line, AsciiColors.RESET));
         }
 
         return null;
@@ -124,7 +124,8 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
 
     @Override
     public void setValue(int id, Object value, boolean debug) throws SQLException {
-        if (debug) this.debugBuilder.append(AsciiColors.GREEN).append("[%d, %s]".formatted(id, value)).append(AsciiColors.RESET).append(", ");
+        if (debug)
+            this.debugBuilder.append(AsciiColors.GREEN).append("[%d, %s]".formatted(id, value)).append(AsciiColors.RESET).append(", ");
 
         if (value instanceof String str) {
             statement.setString(id, str);
@@ -136,7 +137,8 @@ public abstract class SqlQueryBuilder<T> implements QueryBuilder<T> {
     @Override
     public void debugList(int from, int to, Object value) {
         String printableValue = value.toString();
-        if (printableValue.length() > 25 && !Core.get().debugEnabled()) printableValue = "[.. debug mode to expand ..]";
+        if (printableValue.length() > 25 && !Core.get().conf().debugEnabled())
+            printableValue = "[.. debug mode to expand ..]";
         this.debugBuilder.append(AsciiColors.GREEN).append("[%d..%d, %s]".formatted(from, to, printableValue)).append(AsciiColors.RESET).append(", ");
     }
 }

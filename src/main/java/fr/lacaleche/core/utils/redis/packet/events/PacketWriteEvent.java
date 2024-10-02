@@ -7,9 +7,10 @@ import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 public class PacketWriteEvent extends CoreEvent implements Cancellable {
 
     private boolean cancelled = false;
-    private PacketImpl packet;
+    private final PacketImpl packet;
 
     public PacketWriteEvent(PacketImpl packet) {
+        super();
         this.packet = packet;
     }
 

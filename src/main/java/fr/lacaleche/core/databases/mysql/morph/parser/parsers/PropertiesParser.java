@@ -1,9 +1,6 @@
 package fr.lacaleche.core.databases.mysql.morph.parser.parsers;
 
-import fr.lacaleche.core.databases.generic.interfaces.Model;
-import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.Property;
-import fr.lacaleche.core.databases.mysql.morph.builder.SqlQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.InsertQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.UpdateQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Insert;
@@ -16,7 +13,6 @@ import java.lang.reflect.Field;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Locale;
 
 public class PropertiesParser<T> extends AbstractParser<T> {
 

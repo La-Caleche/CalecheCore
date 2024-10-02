@@ -18,7 +18,7 @@ public abstract class PacketImpl implements IPacket {
 
     public PacketImpl() {
         this.uuid = UUID.randomUUID();
-        this.from = Core.get().getHost();
+        this.from = Core.get().conf().getHost();
     }
 
     @Override

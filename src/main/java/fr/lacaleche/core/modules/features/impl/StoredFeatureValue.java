@@ -1,11 +1,10 @@
 package fr.lacaleche.core.modules.features.impl;
 
-import fr.lacaleche.core.databases.generic.ModelFilter;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
 import fr.lacaleche.core.databases.mysql.models.annotations.Property;
 import fr.lacaleche.core.modules.features.interfaces.IFeature;
-import fr.lacaleche.core.modules.features.interfaces.IStoredFeature;
+import fr.lacaleche.core.modules.features.interfaces.IFeatureValue;
 import fr.lacaleche.core.modules.features.interfaces.IStoredFeatureValue;
 
 public class StoredFeatureValue<T> extends SqlModel implements IStoredFeatureValue<T> {
@@ -29,9 +28,15 @@ public class StoredFeatureValue<T> extends SqlModel implements IStoredFeatureVal
         this.value = value;
 
         this.insertOrSave();
-        this.cache();
     }
 
+    public StoredFeatureValue(T value, Class<?> type) {
+        super();
+        this.type = type;
+        if (value.getClass() != type)
+            throw new IllegalArgumentException("Incompatible value type for feature " + feature.name() + " : " + value.getClass().getSimpleName() + " != " + type.getSimpleName());
+        this.value = value;
+    }
 
     @Override
     public IFeature<T> getFeature() {
@@ -62,5 +67,10 @@ public class StoredFeatureValue<T> extends SqlModel implements IStoredFeatureVal
     @Override
     public Class<?> type() {
         return this.type;
+    }
+
+    @Override
+    public IFeatureValue<T> copyWith(T value) {
+        return new StoredFeatureValue<>(value, this.type);
     }
 }

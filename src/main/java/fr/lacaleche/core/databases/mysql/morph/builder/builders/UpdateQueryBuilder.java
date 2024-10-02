@@ -58,9 +58,9 @@ public class UpdateQueryBuilder<T> extends SqlQueryBuilder<T> {
 
     @Override
     public String build() {
-        StringBuilder builder = new StringBuilder("UPDATE ");
+        final StringBuilder builder = new StringBuilder("UPDATE ");
 
-        if (updates.size() < 1 || this.getTable() == null || this.getTable().isBlank()) {
+        if (updates.isEmpty() || this.getTable() == null || this.getTable().isBlank()) {
             Logger.info("Update: " + updates.size());
             Logger.info("Table: " + this.getTable());
 
@@ -69,7 +69,7 @@ public class UpdateQueryBuilder<T> extends SqlQueryBuilder<T> {
 
         builder.append(this.getTable()).append(" SET ").append(updates.stream().map(Update::toQuery).collect(Collectors.joining(", ")));
 
-        if (conditions != null && conditions.size() > 0) {
+        if (conditions != null && !conditions.isEmpty()) {
             builder.append(" WHERE ").append(conditions.stream().map(Where::toQuery).collect(Collectors.joining(" AND ")));
         }
 
@@ -78,16 +78,16 @@ public class UpdateQueryBuilder<T> extends SqlQueryBuilder<T> {
 
     @Override
     public PreparedStatement prepare() throws SQLException, IllegalArgumentException {
-        PreparedStatement statement = super.prepare();
+        final PreparedStatement statement = super.prepare();
 
-        if (updates != null && updates.size() > 0) {
+        if (updates != null && !updates.isEmpty()) {
             for (int i = 0; i < updates.size(); i++) {
                 this.setValue(i + 1, updates.get(i).getValue());
             }
         }
 
-        if (conditions != null && conditions.size() > 0) {
-            int incUpdates = updates != null ? updates.size() : 0;
+        if (conditions != null && !conditions.isEmpty()) {
+            final int incUpdates = updates != null ? updates.size() : 0;
             for (int i = 0; i < conditions.size(); i++) {
                 this.setValue(i + incUpdates + 1, conditions.get(i).getValue());
             }

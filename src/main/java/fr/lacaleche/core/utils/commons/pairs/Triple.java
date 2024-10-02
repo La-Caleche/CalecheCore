@@ -1,5 +1,7 @@
 package fr.lacaleche.core.utils.commons.pairs;
 
+import java.util.Objects;
+
 public class Triple<L, M, R> implements ITriple<L, M, R> {
 
     private L left;
@@ -53,8 +55,15 @@ public class Triple<L, M, R> implements ITriple<L, M, R> {
     }
 
     @Override
-    public boolean equals(ITriple<L, M, R> triple) {
-        return this.equals(triple.getLeft(), triple.getMiddle(), triple.getRight());
+    public boolean equals(Object object) {
+        if (this == object) return true;
+
+        if (!(object instanceof ITriple<?, ?, ?> triple))
+            return false;
+
+        return Objects.equals(this.getLeft(), triple.getLeft()) &&
+                Objects.equals(this.getMiddle(), triple.getMiddle()) &&
+                Objects.equals(this.getRight(), triple.getRight());
     }
 
     @Override

@@ -6,7 +6,11 @@ public interface Model {
 
     String getEntityName();
 
+    void waitBeforeSave();
+
     void save();
+
+    void save(boolean force);
 
     void insert();
 

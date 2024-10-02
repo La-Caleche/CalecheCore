@@ -9,7 +9,6 @@ import fr.lacaleche.core.databases.mysql.morph.builder.builders.UpdateQueryBuild
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.Parser;
 import fr.lacaleche.core.databases.mysql.morph.parser.strategy.interfaces.SqlStrategy;
-import fr.lacaleche.core.utils.logger.Logger;
 import org.joor.Reflect;
 
 import java.lang.annotation.Annotation;
@@ -53,13 +52,13 @@ public abstract class AbstractParser<T> implements Parser<T> {
 
     @Override
     public List<Field> getAnnotatedFields(Class<?> clazz, Class<? extends Annotation> annotation) {
-        List<Field> fields = Arrays.stream(clazz.getDeclaredFields()).filter(f -> f.isAnnotationPresent(annotation)).collect(Collectors.toList());
+        final List<Field> fields = Arrays.stream(clazz.getDeclaredFields()).filter(f -> f.isAnnotationPresent(annotation)).collect(Collectors.toList());
 
         if (clazz.getSuperclass() != null) {
             fields.addAll(this.getAnnotatedFields(clazz.getSuperclass(), annotation));
         }
 
-        for (Class<?> i : clazz.getInterfaces()) {
+        for (final Class<?> i : clazz.getInterfaces()) {
             fields.addAll(this.getAnnotatedFields(i, annotation));
         }
 
@@ -80,7 +79,7 @@ public abstract class AbstractParser<T> implements Parser<T> {
         }
 
         if (field == null) {
-            for (Class<?> i : clazz.getInterfaces()) {
+            for (final Class<?> i : clazz.getInterfaces()) {
                 field = this.getIdField(i);
             }
         }
@@ -99,7 +98,7 @@ public abstract class AbstractParser<T> implements Parser<T> {
             throw new RuntimeException("Class %s is not annotated with @Entity".formatted(clazz.getName()));
         }
 
-        Entity entity = this.getEntity(clazz);
+        final Entity entity = this.getEntity(clazz);
         if (entity.value().isBlank() || entity.value().isEmpty()) {
             return clazz.getSimpleName();
         }
@@ -109,7 +108,7 @@ public abstract class AbstractParser<T> implements Parser<T> {
 
     @Override
     public int getReferenceId(Object o) {
-        Field id = this.getIdField(o.getClass());
+        final Field id = this.getIdField(o.getClass());
         if (id == null) {
             throw new RuntimeException("Class %s is not annotated with @Id".formatted(o.getClass().getName()));
         }
@@ -118,23 +117,24 @@ public abstract class AbstractParser<T> implements Parser<T> {
     }
 
     @Override
-    public void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) throws SQLException {}
+    public void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) throws SQLException {
+    }
 
     @Override
-    public void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder) {}
+    public void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder) {
+    }
 
     @Override
     public void setValue(Reflect reflect, String name, Object value) {
         if (value == null) return;
-        Map<String, Object> cachedValues = reflect.get("cachedValues");
+        final Map<String, Object> cachedValues = reflect.get("cachedValues");
 
-        SqlStrategy<?, ?> strategy = getDatabase().getSqlStrategyFactory().getStrategies()
+        final SqlStrategy<?, ?> strategy = getDatabase().getSqlStrategyFactory().getStrategies()
                 .stream().filter(sqlStrategy -> sqlStrategy.supports(value.getClass())).findFirst()
                 .orElse(getDatabase().getSqlStrategyFactory().getDefaultStrategy());
 
-        if (cachedValues != null) {
+        if (cachedValues != null)
             cachedValues.put(name, strategy.fromDatabase(value));
-        }
 
         reflect.set(name, strategy.fromDatabase(value));
     }
@@ -152,7 +152,7 @@ public abstract class AbstractParser<T> implements Parser<T> {
         }
 
         if (entity == null) {
-            for (Class<?> i : clazz.getInterfaces()) {
+            for (final Class<?> i : clazz.getInterfaces()) {
                 entity = this.getEntity(i);
                 if (entity != null) break;
             }

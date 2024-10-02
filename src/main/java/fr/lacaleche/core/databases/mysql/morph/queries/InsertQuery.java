@@ -1,11 +1,10 @@
 package fr.lacaleche.core.databases.mysql.morph.queries;
 
-import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.InsertQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.IInsertQuery;
-import fr.lacaleche.core.utils.CalecheDebug;
-import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
+import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
+import io.vavr.control.Try;
 import org.joor.Reflect;
 
 import java.sql.PreparedStatement;
@@ -25,9 +24,9 @@ public class InsertQuery<T> extends QueryImpl<T> implements IInsertQuery<T> {
         this.builder = new InsertQueryBuilder<>(this);
 
         this.buildQuery();
-        this.execute();
-
-        Reflect.on(this.object).call("inserted");
+        Try.run(this::execute).onFailure(e -> {
+            throw new RuntimeException(e);
+        }).onSuccess(t -> Reflect.on(this.object).call("inserted"));
     }
 
     @Override
@@ -51,7 +50,7 @@ public class InsertQuery<T> extends QueryImpl<T> implements IInsertQuery<T> {
     }
 
     @Override
-    public void execute() {
+    public void execute() throws SQLException {
         try (
                 PreparedStatement preparedStatement = this.getBuilder().prepare();
                 ResultSet resultSet = this.getBuilder().execute();
@@ -60,8 +59,6 @@ public class InsertQuery<T> extends QueryImpl<T> implements IInsertQuery<T> {
                 Reflect reflect = Reflect.on(this.object);
                 reflect.set(this.getParser().getIdField().getName(), resultSet.getInt(1));
             }
-        } catch (SQLException e) {
-            SentryAPIImpl.getInstance().captureException(e);
         }
     }
 }

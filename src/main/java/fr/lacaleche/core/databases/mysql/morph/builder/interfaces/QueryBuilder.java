@@ -5,7 +5,6 @@ import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Map;
 
 public interface QueryBuilder<T> {
 
@@ -32,8 +31,6 @@ public interface QueryBuilder<T> {
     ResultSet getResultSet();
 
     void setResultSet(ResultSet set);
-
-    void close();
 
     void setTable(String table);
 

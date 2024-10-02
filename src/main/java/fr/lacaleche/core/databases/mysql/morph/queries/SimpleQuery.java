@@ -1,9 +1,6 @@
 package fr.lacaleche.core.databases.mysql.morph.queries;
 
-import fr.lacaleche.core.databases.generic.interfaces.Model;
-import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.morph.builder.SqlQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.builder.builders.SimpleQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 
 public class SimpleQuery<T> extends QueryImpl<T> {

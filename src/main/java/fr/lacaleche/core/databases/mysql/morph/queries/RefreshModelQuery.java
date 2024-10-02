@@ -1,20 +1,20 @@
 package fr.lacaleche.core.databases.mysql.morph.queries;
 
-import fr.lacaleche.core.databases.generic.interfaces.Model;
-import fr.lacaleche.core.databases.mysql.models.SqlModel;
-import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
-import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
+import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
+import io.vavr.control.Try;
 
 import java.lang.reflect.InvocationTargetException;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class RefreshModelQuery<T> extends QueryImpl<T> implements ISelectQuery<T> {
@@ -45,7 +45,9 @@ public class RefreshModelQuery<T> extends QueryImpl<T> implements ISelectQuery<T
         this.t = t;
 
         this.buildQuery();
-        this.execute();
+        Try.run(this::execute).onFailure(e -> {
+            throw new RuntimeException(e);
+        });
     }
 
     private void buildQuery() {
@@ -85,7 +87,7 @@ public class RefreshModelQuery<T> extends QueryImpl<T> implements ISelectQuery<T
     }
 
     @Override
-    public void execute() {
+    public void execute() throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException {
         try (
                 PreparedStatement statement = this.getBuilder().prepare();
                 ResultSet set = this.getBuilder().execute();
@@ -94,8 +96,7 @@ public class RefreshModelQuery<T> extends QueryImpl<T> implements ISelectQuery<T
                 this.getParser().apply(set, this.t);
                 this.set.add(this.getParser().get());
             }
-        } catch (SQLException | InvocationTargetException | NoSuchMethodException | IllegalAccessException exception) {
-            SentryAPIImpl.getInstance().captureException(exception);
+            this.set = this.set.stream().filter(Objects::nonNull).collect(Collectors.toSet());
         }
     }
 }

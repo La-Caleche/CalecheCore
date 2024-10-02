@@ -6,6 +6,4 @@ public interface KeyValueQuery extends Query {
 
     Object getValue();
 
-
-
 }

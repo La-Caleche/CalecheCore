@@ -21,7 +21,6 @@ public class LogsImpl extends SqlModel implements ILogs {
         Logger.info(Source.at("LogsImpl"), "New log created");
 
         this.insertOrSave();
-        this.cache();
     }
 
     @Override

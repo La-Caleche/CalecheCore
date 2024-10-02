@@ -4,7 +4,6 @@ import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.generic.interfaces.ModelManager;
 import fr.lacaleche.core.databases.mysql.models.annotations.Entity;
 import fr.lacaleche.core.utils.Token;
-import fr.lacaleche.core.utils.logger.Logger;
 
 import java.util.*;
 
@@ -32,7 +31,7 @@ public class ModelManagerImpl implements ModelManager {
     public boolean insert(Model model) {
         if (model == null) return false;
 
-        List<Model> modelList = this.models.getOrDefault(model.getEntityName(), new ArrayList<>());
+        final List<Model> modelList = this.models.getOrDefault(model.getEntityName(), new ArrayList<>());
         modelList.add(model);
         return this.models.put(model.getEntityName(), modelList) != null;
     }
@@ -41,18 +40,18 @@ public class ModelManagerImpl implements ModelManager {
     public boolean delete(Model model) {
         if (model == null || !model.expire()) return false;
 
-        List<Model> modelList = this.models.getOrDefault(model.getEntityName(), new ArrayList<>());
+        final List<Model> modelList = this.models.getOrDefault(model.getEntityName(), new ArrayList<>());
         modelList.remove(model);
         return this.models.put(model.getEntityName(), modelList) != null;
     }
 
     @Override
-    public <T> Collection<T> get(Class<T> modelClass) {
+    public <T extends Model> Collection<T> get(Class<T> modelClass) {
         return this.get(this.getEntity(modelClass).value());
     }
 
     @Override
-    public <T> Collection<T> get(String entityName) {
+    public <T extends Model> Collection<T> get(String entityName) {
         return (Collection<T>) this.models.getOrDefault(entityName, new ArrayList<>());
     }
 
@@ -60,10 +59,10 @@ public class ModelManagerImpl implements ModelManager {
     public void cancelCacheExpiration(Model model) {
         if (model == null) return;
 
-        Token expirationToken = model.cacheExpirationToken();
+        final Token expirationToken = model.cacheExpirationToken();
         if (expirationToken == null) return;
 
-        Timer timer = this.expirationTimers.get(expirationToken);
+        final Timer timer = this.expirationTimers.get(expirationToken);
         if (timer == null) return;
 
         timer.cancel();
@@ -72,8 +71,8 @@ public class ModelManagerImpl implements ModelManager {
 
     @Override
     public void expireIn(Model model, long time) {
-        Token expirationToken = new Token();
-        Timer timer = new Timer();
+        final Token expirationToken = new Token();
+        final Timer timer = new Timer();
 
         model.setCacheExpirationToken(expirationToken);
 
@@ -100,7 +99,7 @@ public class ModelManagerImpl implements ModelManager {
         }
 
         if (entity == null) {
-            for (Class<?> i : clazz.getInterfaces()) {
+            for (final Class<?> i : clazz.getInterfaces()) {
                 entity = this.getEntity(i);
                 if (entity != null) break;
             }
@@ -111,7 +110,7 @@ public class ModelManagerImpl implements ModelManager {
 
     @Override
     public void flushCache() {
-        List<Model> toFlush = this.models.values().stream().flatMap(Collection::stream).toList();
+        final List<Model> toFlush = this.models.values().stream().flatMap(Collection::stream).toList();
         toFlush.forEach(Model::expireNow);
         this.models.clear();
 

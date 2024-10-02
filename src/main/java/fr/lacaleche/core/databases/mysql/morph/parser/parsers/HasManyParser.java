@@ -4,10 +4,12 @@ import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.generic.ModelFilter;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
-import fr.lacaleche.core.databases.mysql.models.annotations.*;
+import fr.lacaleche.core.databases.mysql.models.annotations.BelongsTo;
+import fr.lacaleche.core.databases.mysql.models.annotations.HasMany;
+import fr.lacaleche.core.databases.mysql.models.annotations.Id;
+import fr.lacaleche.core.databases.mysql.models.annotations.Property;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.WhereIn;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
 import fr.lacaleche.core.databases.mysql.morph.queries.SimpleQuery;
@@ -41,7 +43,7 @@ public class HasManyParser<T> extends AbstractParser<T> {
             Class<?> clazz = f.getType();
 
             if (!(clazz.isAssignableFrom(List.class) || clazz.isAssignableFrom(Set.class) || clazz.isAssignableFrom(Stream.class) || clazz.isAssignableFrom(Collection.class))) {
-                Logger.warn("%s is not supported yet. Please use List, Set, Stream or Collection", clazz.getName());
+                Logger.warning("%s is not supported yet. Please use List, Set, Stream or Collection", clazz.getName());
                 continue;
             }
 
@@ -84,7 +86,7 @@ public class HasManyParser<T> extends AbstractParser<T> {
 
             this.checkBelongs(hasMany, ids);
 
-            Stream<SqlModel> models = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasMany.clazz()).parent(t).cache(model -> ids.contains(model.getId())).sql(sql -> sql.whereIn(new WhereIn(finalIdColumnName, ids))).getAll();
+            Stream<SqlModel> models = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasMany.clazz()).parent(t).cache(model -> ids.contains(model.getId())).sql(sql -> sql.where(new Where.In(finalIdColumnName, ids))).getAll();
             List<SqlModel> refs = models.collect(Collectors.toList());
 
             this.setValue(reflect, f.getName(), refs);
@@ -110,13 +112,14 @@ public class HasManyParser<T> extends AbstractParser<T> {
             Logger.info("BelongsTo not empty for " + hasManyClazz.getName());
             for (Field bField : this.getAnnotatedFields(hasManyClazz, BelongsTo.class)) {
                 BelongsTo belongsTo = bField.getAnnotation(BelongsTo.class);
-                new ModelFilter<SqlModel>().model((Class<SqlModel>) bField.getType()).sql(sql -> sql.whereIn(new WhereIn(belongsTo.column(), ids))).getAll();
+                new ModelFilter<SqlModel>().model((Class<SqlModel>) bField.getType()).sql(sql -> sql.where(new Where.In(belongsTo.column(), ids))).getAll();
             }
         }
     }
 
     private String searchField(String dbName, Object object) {
-        Class<?> clazz = (Class<?>) object.getClass();
+        Class<?> clazz = object.getClass();
+
         if (!this.getAnnotatedFields(clazz, BelongsTo.class).isEmpty()) {
             for (Field bField : this.getAnnotatedFields(clazz, BelongsTo.class)) {
                 BelongsTo belongsTo = bField.getAnnotation(BelongsTo.class);
@@ -138,7 +141,7 @@ public class HasManyParser<T> extends AbstractParser<T> {
     }
 
     private List<Integer> getHasManyIds(String table, String field, String targetField, int tId) throws SQLException {
-        Core core = Core.get();
+        final Core core = Core.get();
         SimpleQuery<SqlModel> simpleQuery = new SimpleQuery<>(core.<SqlDatabase>getDatabase().getDatastore());
         SelectQueryBuilder<SqlModel> queryBuilder = new SelectQueryBuilder<>(simpleQuery);
         List<Integer> ids = new ArrayList<>();
@@ -157,6 +160,5 @@ public class HasManyParser<T> extends AbstractParser<T> {
     public List<Field> getHasMany() {
         return this.getAnnotatedFields(HasMany.class);
     }
-
 
 }

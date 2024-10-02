@@ -4,14 +4,14 @@ import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.Query;
 
 public class Limit implements Query {
 
-    private int limit;
+    private final int value;
 
-    public Limit(int limit) {
-        this.limit = limit;
+    public Limit(int value) {
+        this.value = value;
     }
 
     public int getLimit() {
-        return limit;
+        return value;
     }
 
     @Override

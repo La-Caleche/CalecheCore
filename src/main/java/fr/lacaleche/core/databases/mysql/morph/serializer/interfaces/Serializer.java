@@ -1,7 +1,6 @@
 package fr.lacaleche.core.databases.mysql.morph.serializer.interfaces;
 
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 

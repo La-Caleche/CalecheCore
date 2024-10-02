@@ -6,10 +6,11 @@ import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 
 public class PacketReadEvent extends CoreEvent {
 
-    private PacketImpl packet;
-    private JsonNode data;
+    private final PacketImpl packet;
+    private final JsonNode data;
 
     public PacketReadEvent(PacketImpl packet, JsonNode data) {
+        super();
         this.packet = packet;
         this.data = data;
     }

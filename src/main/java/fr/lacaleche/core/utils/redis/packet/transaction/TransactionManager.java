@@ -10,15 +10,20 @@ import java.util.TimerTask;
 
 public class TransactionManager implements ITransactionManager {
 
-    private static final Map<String, ITransaction> transactions = new HashMap<>();
-    private static final Map<String, Timer> timers = new HashMap<>();
+    private final Map<String, ITransaction> transactions;
+    private final Map<String, Timer> timers;
+
+    public TransactionManager() {
+        this.transactions = new HashMap<>();
+        this.timers = new HashMap<>();
+    }
 
     @Override
     public void registerTransaction(ITransaction transaction) {
         if (transaction == null || transactions.containsKey(transaction.getToken().toString())) return;
         transactions.put(transaction.getToken().toString(), transaction);
         Timer timer = new Timer();
-        TimerTask task = new TimerTask(){
+        TimerTask task = new TimerTask() {
             @Override
             public void run() {
                 transaction.timedOut();

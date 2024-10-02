@@ -3,6 +3,10 @@ package fr.lacaleche.core.utils.seripet;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.lacaleche.core.Core;
+import fr.lacaleche.core.utils.DebugFlag;
+import fr.lacaleche.core.utils.logger.Logger;
+import fr.lacaleche.core.utils.logger.Source;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import fr.lacaleche.core.utils.seripet.impl.DeserializerImpl;
 import fr.lacaleche.core.utils.seripet.impl.SerializerImpl;
@@ -14,19 +18,16 @@ import fr.lacaleche.core.utils.seripet.typesconverter.TypeConverterFactory;
 
 public class Seripet implements CoreSerializer {
     
-    private static CoreSerializer instance;
     private final SeripetStrategyFactory strategyFactory;
     private final TypeConverterFactory typeConverterFactory;
     
     public Seripet() {
-        instance = this;
         this.strategyFactory = new SeripetStrategyFactory();
         this.typeConverterFactory = new TypeConverterFactory();
     }
     
     public static CoreSerializer getInstance() {
-        if (instance == null) return new Seripet();
-        return instance;
+        return SerializerSingletonHelper.INSTANCE;
     }
     
     @Override
@@ -40,7 +41,13 @@ public class Seripet implements CoreSerializer {
     }
 
     @Override
+    public DeserializedResult<Class<?>> deserializeClass(String json) {
+        return new DeserializerImpl().deserializeClass(this.toJson(json));
+    }
+
+    @Override
     public JsonNode toJson(String json) {
+        if (json.isBlank()) return null;
         try {
             return new ObjectMapper().readValue(json, JsonNode.class);
         } catch (JsonProcessingException exception) {
@@ -57,6 +64,15 @@ public class Seripet implements CoreSerializer {
     @Override
     public TypeConverterFactory getTypeConverterFactory() {
         return typeConverterFactory;
+    }
+
+    public static void debug(Source source, String message, Object... args) {
+        if (!Core.get().conf().debugFlagEnabled(DebugFlag.SERIPET)) return ;
+        Logger.debugDev(source, message, args);
+    }
+
+    private static class SerializerSingletonHelper {
+        private static final CoreSerializer INSTANCE = new Seripet();
     }
 
 }

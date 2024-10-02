@@ -7,12 +7,10 @@ import fr.lacaleche.core.events.interfaces.IListenerManager;
 import fr.lacaleche.core.events.interfaces.Unregisterable;
 import fr.lacaleche.core.events.utils.ListenersUtils;
 import fr.lacaleche.core.modules.interfaces.IModule;
-import fr.lacaleche.core.utils.CalecheDebug;
 import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 import fr.lacaleche.core.utils.redis.packet.annotations.Packet;
 import fr.lacaleche.core.utils.redis.packet.events.PacketReadEvent;
 import fr.lacaleche.core.utils.redis.reader.PacketReader;
-import fr.lacaleche.core.utils.logger.Logger;
 
 import java.lang.reflect.Method;
 import java.util.*;
@@ -20,9 +18,15 @@ import java.util.stream.Collectors;
 
 public class GlobalListenerManager implements IListenerManager {
 
-    private static final Map<IModule, List<CoreListener>> customListeners = new HashMap<>();
-    private static final Map<IModule, List<CoreListener>> customToUnregister = new HashMap<>();
-    private static final Map<CoreListener, Map<Method, Class<? extends CoreEvent>>> cachedMethod = new HashMap<>();
+    private final Map<IModule, List<CoreListener>> customListeners;
+    private final Map<IModule, List<CoreListener>> customToUnregister;
+    private final Map<CoreListener, Map<Method, Class<? extends CoreEvent>>> cachedMethod;
+
+    public GlobalListenerManager() {
+        this.customListeners = new HashMap<>();
+        this.customToUnregister = new HashMap<>();
+        this.cachedMethod = new HashMap<>();
+    }
 
     @Override
     public void registerCustomListener(IModule module, CoreListener listener) {

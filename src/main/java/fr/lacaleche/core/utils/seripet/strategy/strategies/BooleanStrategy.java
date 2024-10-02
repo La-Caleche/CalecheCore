@@ -2,13 +2,10 @@ package fr.lacaleche.core.utils.seripet.strategy.strategies;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import fr.lacaleche.core.utils.seripet.strategy.interfaces.SeripetStrategy;
+import com.fasterxml.jackson.databind.node.BooleanNode;
 import org.joor.Reflect;
 
-import java.lang.reflect.Field;
-
-public class BooleanStrategy extends AbstractStrategy<Boolean> {
+public class BooleanStrategy extends AbstractStrategy<BooleanNode, Boolean> {
 
     @Override
     public boolean supports(Class<?> clazz) {
@@ -16,8 +13,13 @@ public class BooleanStrategy extends AbstractStrategy<Boolean> {
     }
 
     @Override
-    public void serialize(String field, Object value, ObjectNode node) {
-        node.put(field, (Boolean) value);
+    public boolean canBeDeserialized(JsonNode jsonNode) {
+        return jsonNode.isBoolean();
+    }
+
+    @Override
+    public BooleanNode serialize(Object value) {
+        return BooleanNode.valueOf((Boolean) value);
     }
 
     @Override
@@ -28,6 +30,11 @@ public class BooleanStrategy extends AbstractStrategy<Boolean> {
     @Override
     public void deserialize(Reflect reflect, String fieldName, JsonNode jsonNode) {
         reflect.set(fieldName, jsonNode.asBoolean());
+    }
+
+    @Override
+    public Boolean deserialize(JsonNode jsonNode) {
+        return jsonNode.asBoolean();
     }
 
 }

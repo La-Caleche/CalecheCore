@@ -2,7 +2,6 @@ package fr.lacaleche.core.utils.redis.packet;
 
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.Token;
-import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.promises.interfaces.Reject;
 import fr.lacaleche.core.utils.promises.interfaces.Resolve;
 import fr.lacaleche.core.utils.redis.packet.enums.PacketType;

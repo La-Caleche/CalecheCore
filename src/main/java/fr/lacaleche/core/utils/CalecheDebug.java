@@ -6,7 +6,6 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -25,9 +24,9 @@ public class CalecheDebug {
     }
 
     public static void printStack() {
-        Logger.customDebug("Stack called at %s",
+        Logger.debug("Stack called at %s",
                 new SimpleDateFormat().format(LocalDateTime.now(ZoneId.systemDefault())));
-        Arrays.stream(CalecheDebug.getStack()).forEach(System.out::println);
+        Arrays.stream(getStack()).forEach(System.out::println);
     }
 
     public static String[] getStack() {
@@ -53,7 +52,7 @@ public class CalecheDebug {
     }
 
     public static void endMillis(String name) {
-        Logger.customDebug("Time for %s: %dms", name, System.currentTimeMillis() - millis.get(name));
+        Logger.debug("Time for %s: %dms", name, System.currentTimeMillis() - millis.get(name));
     }
 
 }

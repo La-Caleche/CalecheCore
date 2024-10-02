@@ -1,19 +1,20 @@
 package fr.lacaleche.core;
 
+import fr.lacaleche.core.utils.DebugFlag;
 import fr.lacaleche.core.utils.Token;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
 import fr.lacaleche.core.utils.seripet.interfaces.DeserializedResult;
 import fr.lacaleche.core.utils.seripet.interfaces.SerializedResult;
-import org.apache.commons.lang3.builder.MultilineRecursiveToStringStyle;
-import org.apache.commons.lang3.builder.ToStringBuilder;
 
 import java.util.*;
 
 public class TestSerializer {
 
     public static void main(String[] args) {
+        Core.get().conf().setDebugEnabled(true);
+        Core.get().conf().setDebugFlag(DebugFlag.SERIPET, true);
         TestClass testClass = new TestClass("Hello World", 42, 3.14, true);
 
         SerializedResult serializedResult = CoreSerializer.get().serialize(testClass);
@@ -33,7 +34,7 @@ public class TestSerializer {
         deserializedResult.log();
     }
 
-    @Serializer(variables = {"text", "uuid", "objectList", "stringObject", "i", "d", "b", "map", "classB", "classC"})
+    @Serializer(variables = {"text", "uuid", "objectList", "stringObject", "i", "d", "b", "map", "classB", "classC", "classD"})
     private static class TestClass {
 
         private String text;
@@ -49,6 +50,7 @@ public class TestSerializer {
 
         private ClassB classB;
         private ClassC classC;
+        private ClassD classD;
 
         public TestClass(String text, int i, double d, boolean b) {
             this.text = text;
@@ -71,11 +73,13 @@ public class TestSerializer {
 
             this.classB = new ClassB(this.text + " " + this.i + " " + this.d + " " + this.b, TestEnum.TEST_3);
             this.classC = new ClassC(42, "This is a test");
+
+            this.classD = new ClassD();
         }
 
     }
 
-    @Serializer(variables = {"text", "subText", "token", "testEnum", "list"})
+    @Serializer(variables = {"text", "subText", "token", "testEnum", "list", "stringList"})
     private static class ClassB {
 
         public String text;
@@ -84,9 +88,11 @@ public class TestSerializer {
         public TestEnum testEnum;
 
         public List<Integer> list;
+        public List<String> stringList;
 
         public ClassB(String text, TestEnum testEnum) {
             this.list = new ArrayList<>();
+            this.stringList = new ArrayList<>();
             this.text = text;
             this.subText = this.text.chars().map(c -> c == ' ' ? ' ' : '*').collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString();
             this.token = new Token(8, false);
@@ -95,6 +101,10 @@ public class TestSerializer {
             this.list.add(1);
             this.list.add(21);
             this.list.add(42);
+
+            for (int i = 0; i < 10; i++) {
+                this.stringList.add(new Token(8, false).getToken());
+            }
         }
 
         public String token() {
@@ -127,7 +137,27 @@ public class TestSerializer {
 
     }
 
-    private static enum TestEnum {
+    @Serializer(variables = {"classE", "i"})
+    private static class ClassD {
+        private ClassE classE;
+        private int i;
+
+        public ClassD() {
+            this.i = 42;
+            this.classE = new ClassE(this);
+        }
+    }
+
+    @Serializer(variables = {"classD.i"})
+    private static class ClassE {
+        private ClassD classD;
+
+        public ClassE(ClassD classD) {
+            this.classD = classD;
+        }
+    }
+
+    private enum TestEnum {
 
         TEST_1("Test 1"),
         TEST_2("Test 2"),

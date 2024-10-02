@@ -1,9 +1,7 @@
 package fr.lacaleche.core.modules.interfaces;
 
-import fr.lacaleche.core.utils.CalecheDebug;
 import fr.lacaleche.core.utils.commons.pairs.IPair;
 
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -15,7 +13,7 @@ public interface IModuleHandler {
     /**
      * TODO
      * */
-    public void shutdown();
+    void shutdown();
 
     /**
      * Store instance of a specific module
@@ -152,5 +150,7 @@ public interface IModuleHandler {
      * @return module stored in the enabled modules map
      * */
     IModule getAnyModule(String module);
+
+    <T> T getParent();
 
 }

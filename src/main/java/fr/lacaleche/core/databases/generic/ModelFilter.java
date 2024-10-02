@@ -6,13 +6,12 @@ import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.SqlPredicate;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.ISelectQuery;
-import fr.lacaleche.core.utils.CalecheDebug;
 import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.promises.Default;
 
-import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -24,6 +23,7 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
     private Default<T> def;
     private Object parent;
     private boolean disableSql = false;
+    private boolean saveInCache = false;
 
     @Override
     public IModelFilterBuilder<T> model(Class<T> clazz) {
@@ -62,26 +62,33 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
     }
 
     @Override
+    public IModelFilterBuilder<T> saveInCache() {
+        this.saveInCache = true;
+        return this;
+    }
+
+    @Override
     public Stream<T> getAll() {
-        Core core = Core.get();
+        final Core core = Core.get();
 
         if (cache != null) {
-            Set<T> cached = Core.get().getModelManager().get(model).stream().filter(cache).collect(Collectors.toUnmodifiableSet());
+            final Set<T> cached = Core.get().getModelManager().get(model).stream().filter(cache).collect(Collectors.toUnmodifiableSet());
             if (!cached.isEmpty()) {
                 return cached.stream();
             }
         }
 
-        if (disableSql && sql != null) Logger.warn("You are trying to disable sql but you have defined an sql predicate");
+        if (disableSql && sql != null) Logger.warning("You are trying to disable sql but you have defined an sql predicate");
 
         if (!disableSql) {
-            ISelectQuery<T> query = core.<SqlDatabase>getDatabase().getDatastore().find(model, parent, sql);
-            Stream<T> streamResult = query.stream();
-            Set<T> result = cache != null ?
+            final ISelectQuery<T> query = core.<SqlDatabase>getDatabase().getDatastore().find(model, parent, sql);
+            final Stream<T> streamResult = query.stream();
+            final Set<T> result = cache != null ?
                     streamResult.filter(cache).collect(Collectors.toUnmodifiableSet()) :
                     streamResult.collect(Collectors.toUnmodifiableSet());
 
             if (!result.isEmpty()) {
+                if (this.saveInCache) result.forEach(Model::cache);
                 return result.stream();
             }
         }
@@ -91,13 +98,27 @@ public class ModelFilter<T extends Model> implements IModelFilterBuilder<T> {
 
     @Override
     public T getOne() {
-        Set<T> all = this.getAll().collect(Collectors.toUnmodifiableSet());
+        final Set<T> all = this.getAll().collect(Collectors.toUnmodifiableSet());
         if (!all.isEmpty()) {
-            return all.iterator().next();
+            final T t = all.iterator().next();
+            if (this.saveInCache) t.cache();
+            return t;
         }
 
-        if (def != null) return def.resolve();
+        if (def != null) {
+            final T t = def.resolve();
+            if (this.saveInCache) t.cache();
+            return t;
+        }
         return null;
+    }
+
+    @Override
+    public <X extends Throwable> T getOneOrThrow(Supplier<? extends X> exceptionSupplier) throws X {
+        final T one = getOne();
+        if (one == null)
+            throw exceptionSupplier.get();
+        return one;
     }
 
     @Override

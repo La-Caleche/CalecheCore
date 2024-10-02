@@ -1,5 +1,7 @@
 package fr.lacaleche.core.utils.commons.pairs;
 
+import java.util.Objects;
+
 public class Pair<L, R> implements IPair<L, R> {
 
     private L left;
@@ -7,9 +9,14 @@ public class Pair<L, R> implements IPair<L, R> {
 
     public Pair() {
     }
+
     public Pair(L left, R right) {
         this.left = left;
         this.right = right;
+    }
+
+    public static <L, R> Pair<L, R> of(L left, R right) {
+        return new Pair<>(left, right);
     }
 
     @Override
@@ -39,8 +46,14 @@ public class Pair<L, R> implements IPair<L, R> {
     }
 
     @Override
-    public boolean equals(IPair<L, R> pair) {
-        return this.equals(pair.getLeft(), pair.getRight());
+    public boolean equals(Object object) {
+        if (this == object) return true;
+
+        if (!(object instanceof IPair<?, ?> pair))
+            return false;
+
+        return Objects.equals(this.getLeft(), pair.getLeft()) &&
+                Objects.equals(this.getRight(), pair.getRight());
     }
 
     @Override

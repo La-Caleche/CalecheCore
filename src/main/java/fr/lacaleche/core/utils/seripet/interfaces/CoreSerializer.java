@@ -7,13 +7,15 @@ import fr.lacaleche.core.utils.seripet.typesconverter.TypeConverterFactory;
 
 public interface CoreSerializer {
     
-    public static CoreSerializer get() {
+    static CoreSerializer get() {
         return Seripet.getInstance();
     }
     
     SerializedResult serialize(Object object);
 
     <T> DeserializedResult<T> deserialize(String json);
+
+    DeserializedResult<Class<?>> deserializeClass(String json);
 
     JsonNode toJson(String json);
 

@@ -3,10 +3,8 @@ package fr.lacaleche.core.utils.redis;
 import com.fasterxml.jackson.databind.JsonNode;
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.utils.logger.Logger;
-import fr.lacaleche.core.utils.redis.exceptions.BadPacketException;
 import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 import fr.lacaleche.core.utils.redis.packet.events.PacketReadEvent;
-import fr.lacaleche.core.utils.redis.packet.interfaces.IPacket;
 import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
 import fr.lacaleche.core.utils.seripet.interfaces.CoreSerializer;
 import fr.lacaleche.core.utils.seripet.interfaces.DeserializedResult;
@@ -15,13 +13,12 @@ import redis.clients.jedis.JedisPubSub;
 
 import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileInputStream;
-import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Files;
 import java.time.LocalDateTime;
 
-import static java.nio.charset.StandardCharsets.*;
-import static java.nio.file.StandardOpenOption.*;
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.nio.file.StandardOpenOption.APPEND;
+import static java.nio.file.StandardOpenOption.CREATE;
 
 public class Subscriber extends JedisPubSub {
 
@@ -34,14 +31,32 @@ public class Subscriber extends JedisPubSub {
 
         JsonNode data = CoreSerializer.get().toJson(message);
         if (data == null) {
-            Logger.err("Failed to convert message to JSON %s. Maybe we didn't receive a valid JSON message.", message);
+            Logger.error("Failed to convert message to JSON %s. Maybe we didn't receive a valid JSON message.", message);
             return;
         }
 
         try {
             if (!data.has("id")) {
-                Logger.customDebugWCheck("Received a JSON message without an id. Ignoring. %s", message);
+                Logger.debugDev("Received a JSON message without an id. Ignoring. %s", message);
                 return;
+            }
+
+            DeserializedResult<Class<?>> packetClass = CoreSerializer.get().deserializeClass(message);
+            if (packetClass.failed()) {
+                SentryAPIImpl.getInstance().captureException(packetClass.getException());
+                Logger.debugDev("Failed to deserialize packet class %s", message);
+                return;
+            } else {
+                Class<?> clazz = packetClass.get();
+                if (!PacketImpl.class.isAssignableFrom(clazz)) {
+                    Logger.debugDev("Received a packet with a class that is not a packet %s", clazz);
+                    return;
+                }
+
+                if (!Core.get().getPacketManager().getProtocolManager().packetRegistered((Class<? extends PacketImpl>) clazz)) {
+                    Logger.debugDev("Received a packet with a class that is not registered %s", clazz);
+                    return;
+                }
             }
 
             DeserializedResult<? extends PacketImpl> deserialization = CoreSerializer.get().deserialize(message);
@@ -57,7 +72,7 @@ public class Subscriber extends JedisPubSub {
     }
 
     private void logMessage(String channel, String message) {
-        Logger.customDebugWCheck("Received message on channel %s (Logged in jedis.log)", channel);
+        Logger.debugDev("Received message on channel %s (Logged in jedis.log)", channel);
         File jedisLog = new File("jedis.log");
         try (BufferedWriter writer = Files.newBufferedWriter(jedisLog.toPath(), UTF_8, CREATE, APPEND)) {
             writer.write(String.format("[%s] [%s] %s", LocalDateTime.now(), channel, message));
@@ -72,7 +87,7 @@ public class Subscriber extends JedisPubSub {
     }
 
     public void close() {
-        Logger.customDebugWCheck("Closing subscriber");
+        Logger.debugDev("Closing subscriber");
         if (jedis != null) {
             jedis.close();
             this.jedis = null;

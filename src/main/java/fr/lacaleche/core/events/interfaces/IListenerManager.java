@@ -10,25 +10,25 @@ public interface IListenerManager {
      *
      * @since 1.0.0
      * */
-    public void registerCustomListener(IModule module, CoreListener listener);
+    void registerCustomListener(IModule module, CoreListener listener);
 
     /**
      * TODO
      *
      * @since 1.0.0
      * */
-    public void unregisterCustomListener(CoreListener listener);
+    void unregisterCustomListener(CoreListener listener);
 
     /**
      * TODO
      *
      * @since 1.0.0
      * */
-    public void unregisterCustomListeners(IModule module);
+    void unregisterCustomListeners(IModule module);
     
     /**
      * TODO
      * */
-    public void callEvent(CoreEvent event);
+    void callEvent(CoreEvent event);
     
 }

@@ -20,15 +20,16 @@ public class SentryAPIImpl implements SentryAPI {
     @Override
     public void init() {
         Sentry.init(options -> {
-            options.setDsn(Core.get().getConfig().getString("sentry_dsn"));
-            options.setEnvironment(Core.get().inDev() ? "development" : "production");
+            options.setDsn(Core.get().conf().getConfig().root().node("sentryDsn").getString());
+            options.setEnvironment(Core.get().conf().inDev() ? "development" : "production");
         });
     }
     
     @Override
+
     public void captureException(Throwable exception) {
         Sentry.captureException(exception);
-        if (Core.get().inDev()) exception.printStackTrace();
+        if (Core.get().conf().inDev()) exception.printStackTrace();
     }
     
     @Override
@@ -39,6 +40,6 @@ public class SentryAPIImpl implements SentryAPI {
     @Override
     public void captureMessage(String message, SentryLevel level) {
         Sentry.captureMessage(message, level);
-        if (Core.get().inDev()) Logger.log(level, message);
+        if (Core.get().conf().inDev()) Logger.log(level, message);
     }
 }

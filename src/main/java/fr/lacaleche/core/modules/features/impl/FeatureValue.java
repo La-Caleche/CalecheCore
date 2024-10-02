@@ -1,9 +1,7 @@
 package fr.lacaleche.core.modules.features.impl;
 
-import fr.lacaleche.core.modules.features.interfaces.IFeatureValue;
 import fr.lacaleche.core.modules.features.interfaces.IFeature;
-
-import java.util.List;
+import fr.lacaleche.core.modules.features.interfaces.IFeatureValue;
 
 public class FeatureValue<T> implements IFeatureValue<T> {
 
@@ -17,6 +15,10 @@ public class FeatureValue<T> implements IFeatureValue<T> {
         if (defaultValue.getClass() != type)
             throw new IllegalArgumentException("Incompatible value type for feature " + feature.name() + " : " + defaultValue.getClass().getSimpleName() + " != " + type.getSimpleName());
         this.value = defaultValue;
+    }
+
+    public FeatureValue(T defaultValue, Class<?> type) {
+        this(null, defaultValue, type);
     }
 
     @Override
@@ -42,5 +44,10 @@ public class FeatureValue<T> implements IFeatureValue<T> {
     @Override
     public void setType(Class<?> type) {
         this.type = type;
+    }
+
+    @Override
+    public IFeatureValue<T> copyWith(T value) {
+        return new FeatureValue<>(value, this.type);
     }
 }

@@ -4,8 +4,6 @@ import fr.lacaleche.core.utils.redis.ProtocolManager;
 import fr.lacaleche.core.utils.redis.Publisher;
 import fr.lacaleche.core.utils.redis.Subscriber;
 
-import java.util.List;
-
 public interface PacketManager {
 
     Publisher getPublisher();

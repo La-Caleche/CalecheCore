@@ -5,11 +5,11 @@ import fr.lacaleche.core.utils.seripet.annotations.Serializer;
 import java.util.Objects;
 import java.util.Random;
 
-@Serializer(variables = {"size", "token"})
+@Serializer(variables = {"size", "tokenValue"})
 public class Token {
 
-    private int size;
-    private String token;
+    private final int size;
+    private final String tokenValue;
 
     private static final String CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz123456789";
     private static final String SPECIALS = "{[(!@$%&*<>/_-+=|)]}";
@@ -26,9 +26,9 @@ public class Token {
         this(size, true);
     }
 
-    public Token(String token, int size) throws IllegalArgumentException {
-        if (token.length() != size) throw new IllegalArgumentException(String.format("Given size is not the same as token size. (%d != %d)", size, token.length()));
-        this.token = token;
+    public Token(String tokenValue, int size) throws IllegalArgumentException {
+        if (tokenValue.length() != size) throw new IllegalArgumentException(String.format("Given size is not the same as token size. (%d != %d)", size, tokenValue.length()));
+        this.tokenValue = tokenValue;
         this.size = size;
     }
     
@@ -59,17 +59,17 @@ public class Token {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o instanceof Token _token) return size == _token.size &&
-                Objects.equals(token, _token.token);
+                Objects.equals(tokenValue, _token.tokenValue);
         return false;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(size, token);
+        return Objects.hash(size, tokenValue);
     }
 
     public String getToken() {
-        return token;
+        return tokenValue;
     }
 
     public int getSize() {

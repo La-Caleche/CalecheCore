@@ -39,9 +39,6 @@ public abstract class CoreEvent {
     public enum Result {
         DENY,
         DEFAULT,
-        ALLOW;
-
-        private Result() {
-        }
+        ALLOW
     }
 }

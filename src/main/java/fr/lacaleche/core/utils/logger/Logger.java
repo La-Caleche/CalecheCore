@@ -5,235 +5,19 @@ import fr.lacaleche.core.utils.colors.AsciiColors;
 import io.sentry.SentryLevel;
 import org.apache.logging.log4j.Level;
 
-/**
- * Logger class
- *
- * @author Malo ALLAIN
- * @since 1.0.0
- */
 public class Logger {
 
-    /**
-     * Use to log an Info message.
-     *
-     * @param message message to log as Info.
-     * @since 1.0.0
-     */
-    public static void info(String message, Object... args) {
-        Core.get().getLogger(AsciiColors.CYAN).info(message.formatted(args));
+    private static void log(Level level, Source source, String message, Object... args) {
+        String color = getColorByLevel(level);
+        String formattedMessage = String.format(message, args);
+        if (source != null) {
+            Core.get().getLogger(color, source.get()).log(level, formattedMessage);
+        } else {
+            Core.get().getLogger(color).log(level, formattedMessage);
+        }
     }
 
-    /**
-     * Use to log an Info message.
-     *
-     * @param source  source of log.
-     * @param message message to log as Info.
-     * @since 1.0.0
-     */
-    public static void info(Source source, String message, Object... args) {
-        Core.get().getLogger(AsciiColors.CYAN, source.get()).info(message.formatted(args));
-    }
-
-    /**
-     * Use to log an info WITH StackTrace
-     *
-     * @param message that'll be log.
-     * @since 1.0.0
-     */
-    public static void stack(String message, Object... args) {
-        Exception e = new Exception();
-        Core.get().getLogger(AsciiColors.YELLOW).info("[" + e.getStackTrace()[1].getFileName() + ":" + e.getStackTrace()[1].getLineNumber() + "] " + message.formatted(args));
-    }
-
-    /**
-     * Use to log an warning message.
-     *
-     * @param message message to log as warning.
-     * @since 1.0.0
-     */
-    public static void warning(String message, Object... args) {
-        Core.get().getLogger(AsciiColors.YELLOW).warn(message.formatted(args));
-    }
-
-    /**
-     * Use to log an warning message.
-     *
-     * @param source  source of log.
-     * @param message message to log as warning.
-     * @since 1.0.0
-     */
-    public static void warning(Source source, String message, Object... args) {
-        Core.get().getLogger(AsciiColors.YELLOW, source.get()).warn(message.formatted(args));
-    }
-
-    /**
-     * Use to log an warning message. Alias for warning
-     *
-     * @param message message to log as warning.
-     * @since 1.0.0
-     */
-    public static void warn(String message, Object... args) {
-        Core.get().getLogger(AsciiColors.YELLOW).warn(message.formatted(args));
-    }
-
-    /**
-     * Use to log an warning message. Alias for warning
-     *
-     * @param source  source of log.
-     * @param message message to log as warning.
-     * @since 1.0.0
-     */
-    public static void warn(Source source, String message, Object... args) {
-        Core.get().getLogger(AsciiColors.YELLOW, source.get()).warn(message.formatted(args));
-    }
-
-    /**
-     * Use to log an error message.
-     *
-     * @param message message to log as error.
-     * @since 1.0.0
-     */
-    public static void err(String message, Object... args) {
-        Core.get().getLogger(AsciiColors.RED).error(message.formatted(args));
-    }
-
-    /**
-     * Use to log an error message.
-     *
-     * @param source  source of log.
-     * @param message message to log as error.
-     * @since 1.0.0
-     */
-    public static void err(Source source, String message, Object... args) {
-        Core.get().getLogger(AsciiColors.RED, source.get()).error(message.formatted(args));
-    }
-
-    /**
-     * Use to log an fatal message.
-     *
-     * @param message message to log as fatal.
-     * @since 1.0.0
-     */
-    public static void fatal(String message, Object... args) {
-        Core.get().getLogger(AsciiColors.RED).fatal(message.formatted(args));
-    }
-
-    /**
-     * Use to log an fatal message.
-     *
-     * @param source  source of log.
-     * @param message message to log as fatal.
-     * @since 1.0.0
-     */
-    public static void fatal(Source source, String message, Object... args) {
-        Core.get().getLogger(AsciiColors.RED, source.get()).fatal(message.formatted(args));
-    }
-
-    /**
-     * Use to catch and log an error.
-     *
-     * @param message   message to log as fatal.
-     * @param exception error to log.
-     * @since 1.0.0
-     */
-    public static void catchThrowable(String message, Throwable exception, Object... args) {
-        Core.get().getLogger(AsciiColors.RED).fatal(message.formatted(args), exception);
-    }
-
-    /**
-     * Use to catch and log an error.
-     *
-     * @param source    source of log.
-     * @param message   message to log as fatal.
-     * @param exception error to log.
-     * @since 1.0.0
-     */
-    public static void catchThrowable(Source source, String message, Throwable exception, Object... args) {
-        Core.get().getLogger(AsciiColors.RED, source.get()).fatal(message.formatted(args), exception);
-    }
-
-    /**
-     * Use to log a debug message.
-     *
-     * @param message message to log as debug.
-     * @since 1.0.0
-     */
-    public static void debug(String message, Object... args) {
-        Core.get().getLogger(AsciiColors.GREEN).debug(message.formatted(args));
-    }
-
-    /**
-     * Use to log a debug message.
-     *
-     * @param source  source of log.
-     * @param message message to log as debug.
-     * @since 1.0.0
-     */
-    public static void debug(Source source, String message, Object... args) {
-        Core.get().getLogger(AsciiColors.GREEN, source.get()).debug(message.formatted(args));
-    }
-
-    /**
-     * Use to log a custom debug message using Info.
-     *
-     * @param message message to log as debug.
-     * @since 1.0.0
-     */
-    public static void customDebug(String message, Object... args) {
-        if (Core.get().inDev()) Core.get().getLogger(AsciiColors.GREEN).info(message.formatted(args));
-    }
-
-    /**
-     * Use to log a custom debug message using Info.
-     *
-     * @param source  source of log.
-     * @param message message to log as debug.
-     * @since 1.0.0
-     */
-    public static void customDebug(Source source, String message, Object... args) {
-        if (Core.get().inDev()) Core.get().getLogger(AsciiColors.GREEN, source.get()).info(message.formatted(args));
-    }
-
-    /**
-     * Use to log a custom debug message using Info.
-     *
-     * @param message message to log as debug.
-     * @since 1.0.0
-     */
-    public static void customDebugWCheck(String message, Object... args) {
-        if (Core.get().inDev() && Core.get().debugEnabled()) Core.get().getLogger(AsciiColors.GREEN).info(message.formatted(args));
-    }
-
-    /**
-     * Use to log a custom debug message using Info.
-     *
-     * @param source  source of log.
-     * @param message message to log as debug.
-     * @since 1.0.0
-     */
-    public static void customDebugWCheck(Source source, String message, Object... args) {
-        if (Core.get().inDev() && Core.get().debugEnabled())
-            Core.get().getLogger(AsciiColors.GREEN, source.get()).info(message.formatted(args));
-    }
-
-    /**
-     * Log message from Sentry Level
-     *
-     * @param level   specified level of current log message
-     * @param message message to log as #level.
-     * @since 1.0.0
-     */
-    public static void log(SentryLevel level, String message) {
-        Logger.log(switch (level) {
-            case DEBUG -> Level.DEBUG;
-            case INFO -> Level.INFO;
-            case WARNING -> Level.WARN;
-            case ERROR -> Level.ERROR;
-            case FATAL -> Level.FATAL;
-        }, message);
-    }
-
-    public static String colorByLevel(Level level) {
+    public static String getColorByLevel(Level level) {
         return switch (level.getStandardLevel()) {
             case DEBUG -> AsciiColors.GREEN;
             case INFO -> AsciiColors.BLUE;
@@ -244,15 +28,104 @@ public class Logger {
         };
     }
 
-    /**
-     * Log message from Level
-     *
-     * @param level   specified level of current log message
-     * @param message message to log as #level.
-     * @since 1.0.0
-     */
-    public static void log(Level level, String message, Object... args) {
-        Core.get().getLogger(Logger.colorByLevel(level)).log(level, message.formatted(args));
+    // Info methods
+    public static void info(String message, Object... args) {
+        log(Level.INFO, null, message, args);
+    }
+
+    public static void info(Source source, String message, Object... args) {
+        log(Level.INFO, source, message, args);
+    }
+
+    // Warn methods
+    public static void warning(String message, Object... args) {
+        log(Level.WARN, null, message, args);
+    }
+
+    public static void warning(Source source, String message, Object... args) {
+        log(Level.WARN, source, message, args);
+    }
+
+    // Error methods
+    public static void error(String message, Object... args) {
+        log(Level.ERROR, null, message, args);
+    }
+
+    public static void error(Source source, String message, Object... args) {
+        log(Level.ERROR, source, message, args);
+    }
+
+    // Fatal methods
+    public static void fatal(String message, Object... args) {
+        log(Level.FATAL, null, message, args);
+    }
+
+    public static void fatal(Source source, String message, Object... args) {
+        log(Level.FATAL, source, message, args);
+    }
+
+    // Catch Throwable methods
+    public static void catchThrowable(String message, Throwable exception, Object... args) {
+        String formattedMessage = String.format(message, args);
+        Core.get().getLogger(AsciiColors.RED).fatal(formattedMessage, exception);
+    }
+
+    public static void catchThrowable(Source source, String message, Throwable exception, Object... args) {
+        String formattedMessage = String.format(message, args);
+        Core.get().getLogger(AsciiColors.RED, source.get()).fatal(formattedMessage, exception);
+    }
+
+    // Stack method
+    public static void stack(String message, Object... args) {
+        Exception e = new Exception();
+        StackTraceElement caller = e.getStackTrace()[1];
+        String formattedMessage = String.format("[%s:%d] %s", caller.getFileName(), caller.getLineNumber(), String.format(message, args));
+        Core.get().getLogger(AsciiColors.YELLOW).info(formattedMessage);
+    }
+
+    // Debug methods
+    public static void debug(String message, Object... args) {
+        logDebug(false, null, message, args);
+    }
+
+    public static void debug(Source source, String message, Object... args) {
+        logDebug(false, source, message, args);
+    }
+
+    public static void debugDev(String message, Object... args) {
+        logDebug(true, null, message, args);
+    }
+
+    public static void debugDev(Source source, String message, Object... args) {
+        logDebug(true, source, message, args);
+    }
+
+    private static void logDebug(boolean checkDebugEnabled, Source source, String message, Object... args) {
+        boolean shouldLog = Core.get().conf().inDev() && (!checkDebugEnabled || Core.get().conf().debugEnabled());
+        if (shouldLog) {
+            String formattedMessage = String.format("[%s]: %s", Core.get().conf().instanceHash(), String.format(message, args));
+            if (source != null) {
+                Core.get().getLogger(AsciiColors.GREEN, source.get()).info(formattedMessage);
+            } else {
+                Core.get().getLogger(AsciiColors.GREEN).info(formattedMessage);
+            }
+        }
+    }
+
+    // Method to log messages based on SentryLevel
+    public static void log(SentryLevel level, String message) {
+        Level logLevel = mapSentryLevel(level);
+        log(logLevel, null, message);
+    }
+
+    public static Level mapSentryLevel(SentryLevel level) {
+        return switch (level) {
+            case DEBUG -> Level.DEBUG;
+            case INFO -> Level.INFO;
+            case WARNING -> Level.WARN;
+            case ERROR -> Level.ERROR;
+            case FATAL -> Level.FATAL;
+        };
     }
 
 }

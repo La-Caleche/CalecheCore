@@ -14,13 +14,13 @@ import java.util.UUID;
 public class GenerateMassiveUUIDSql {
 
     public static void main(String[] args) throws IOException, SQLException {
-        Core core = Core.get();
+        final Core core = Core.get();
         core.setDatabase(new SqlDatabaseImpl());
 
         if (core.<SqlDatabase>getDatabase().openConnection()) {
             Logger.info("Mysql connection initialized");
         } else {
-            Logger.err("Mysql connection failed");
+            Logger.error("Mysql connection failed");
         }
 
         for (int i = 0; i < 8896; i++) {
@@ -48,7 +48,7 @@ public class GenerateMassiveUUIDSql {
         if (core.<SqlDatabase>getDatabase().closeConnection(true)) {
             Logger.info("Mysql connection closed");
         } else {
-            Logger.err("Mysql connection failed");
+            Logger.error("Mysql connection failed");
         }
     }
 

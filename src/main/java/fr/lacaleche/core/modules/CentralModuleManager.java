@@ -31,7 +31,7 @@ public class CentralModuleManager implements ICentralModuleManager {
 
     @Override
     public void enableModule(IModuleHandler handler, Class<? extends IModule> moduleClazz) {
-        handler.enableModule(this.instantiateModule(moduleClazz, handler));
+        handler.enableModule(this.instantiateModule(moduleClazz));
     }
 
     @Override
@@ -46,9 +46,9 @@ public class CentralModuleManager implements ICentralModuleManager {
         streamToRemove.toList().forEach(aClass -> this.enableModule(handler, aClass));
     }
 
-    private IModule instantiateModule(Class<? extends IModule> moduleClazz, IModuleHandler handler) {
+    private IModule instantiateModule(Class<? extends IModule> moduleClazz) {
         try {
-            return moduleClazz.getConstructor(IModuleHandler.class).newInstance(handler);
+            return moduleClazz.getConstructor().newInstance();
         } catch (Exception e) {
             SentryAPIImpl.getInstance().captureException(e);
             return null;
@@ -109,7 +109,7 @@ public class CentralModuleManager implements ICentralModuleManager {
 
     @Override
     public Map<Class<? extends IModule>, IModule> getModules() {
-        return this.getHandlersList().stream().flatMap(h -> h.getModules().values().stream()).collect(java.util.stream.Collectors.toMap(IModule::getClass, m -> m));
+        return this.getHandlersList().stream().flatMap(h -> h.getModules().values().stream()).collect(Collectors.toMap(IModule::getClass, m -> m));
     }
 
     @Override
@@ -171,7 +171,7 @@ public class CentralModuleManager implements ICentralModuleManager {
     @Override
     public Set<Class<? extends IModule>> getAvailableModules() {
         if (this.availableModules == null) {
-            List<ClassLoader> classLoadersList = new ArrayList<ClassLoader>();
+            List<ClassLoader> classLoadersList = new ArrayList<>();
             classLoadersList.add(ClasspathHelper.contextClassLoader());
             classLoadersList.add(ClasspathHelper.staticClassLoader());
             Core.get().getChilds().forEach(o -> classLoadersList.add(o.getClass().getClassLoader()));
@@ -183,13 +183,15 @@ public class CentralModuleManager implements ICentralModuleManager {
 
             Set<Class<? extends IModule>> set = reflections.getSubTypesOf(IModule.class);
             this.availableModules = set.stream().map(aClass -> {
+                final Core.AppType appType = Core.get().conf().getAppType();
+
                 if (!aClass.isAnnotationPresent(AModule.class)) return null;
 
                 AModule annotation = aClass.getAnnotation(AModule.class);
                 if (annotation.target() == ModuleTarget.ALL) return aClass;
-                else if (annotation.target() == ModuleTarget.BUKKIT && Core.get().getAppType() == Core.AppType.BUKKIT) return aClass;
-                else if (annotation.target() == ModuleTarget.PROXY && Core.get().getAppType() == Core.AppType.BUNGEE) return aClass;
-                else if (annotation.target() == ModuleTarget.OTHER && Core.get().getAppType() == Core.AppType.OTHER) return aClass;
+                else if (annotation.target() == ModuleTarget.PAPER && appType == Core.AppType.PAPER) return aClass;
+                else if (annotation.target() == ModuleTarget.PROXY && appType == Core.AppType.PROXY) return aClass;
+                else if (annotation.target() == ModuleTarget.OTHER && appType == Core.AppType.OTHER) return aClass;
 
                 return null;
             }).filter(Objects::nonNull).collect(Collectors.toSet());

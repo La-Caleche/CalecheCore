@@ -1,14 +1,12 @@
 package fr.lacaleche.core.databases.mysql.morph.queries;
 
-import fr.lacaleche.core.databases.generic.interfaces.Model;
-import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.interfaces.ISqlModel;
-import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.DeleteQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.IUpdateQuery;
-import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
+import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
+import io.vavr.control.Try;
 import org.joor.Reflect;
 
 import java.sql.PreparedStatement;
@@ -25,12 +23,13 @@ public class DeleteQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
         super(datastore, (Class<T>) object.getClass());
         this.parser = new SqlParser<>(this);
         this.object = object;
-        this.builder = new DeleteQueryBuilder<T>(this);
+        this.builder = new DeleteQueryBuilder<>(this);
 
         this.buildQuery();
-        this.execute();
 
-        Reflect.on(this.object).call("deleted");
+        Try.run(this::execute).onFailure(e -> {
+            throw new RuntimeException(e);
+        }).onSuccess(t -> Reflect.on(this.object).call("deleted"));
     }
 
     private void buildQuery() {
@@ -54,12 +53,11 @@ public class DeleteQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
     }
 
     @Override
-    public void execute() {
-        try (
+    public void execute() throws SQLException {
+        try ( //NOPMD - suppressed EmptyControlStatement - No need to have a body here
                 PreparedStatement preparedStatement = this.getBuilder().prepare();
                 ResultSet set = this.getBuilder().execute();
-        ) {} catch (SQLException e) {
-            SentryAPIImpl.getInstance().captureException(e);
+        ) {
         }
     }
 }

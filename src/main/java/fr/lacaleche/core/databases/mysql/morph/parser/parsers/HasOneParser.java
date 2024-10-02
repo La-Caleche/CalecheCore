@@ -2,14 +2,12 @@ package fr.lacaleche.core.databases.mysql.morph.parser.parsers;
 
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.generic.ModelFilter;
-import fr.lacaleche.core.databases.generic.interfaces.Model;
 import fr.lacaleche.core.databases.mysql.SqlDatabase;
 import fr.lacaleche.core.databases.mysql.models.SqlModel;
 import fr.lacaleche.core.databases.mysql.models.annotations.HasOne;
 import fr.lacaleche.core.databases.mysql.models.annotations.Id;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.SelectQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
-import fr.lacaleche.core.databases.mysql.morph.builder.sql.WhereIn;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
 import fr.lacaleche.core.databases.mysql.morph.queries.SimpleQuery;
@@ -19,7 +17,6 @@ import java.lang.reflect.Field;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.stream.Stream;
 
 public class HasOneParser<T> extends AbstractParser<T> {
 
@@ -65,7 +62,7 @@ public class HasOneParser<T> extends AbstractParser<T> {
     }
 
     private int getHasOneId(HasOne hasOne, int tId) throws SQLException {
-        Core core = Core.get();
+        final Core core = Core.get();
         SimpleQuery<SqlModel> simpleQuery = new SimpleQuery<>(core.<SqlDatabase>getDatabase().getDatastore());
         SelectQueryBuilder<SqlModel> queryBuilder = new SelectQueryBuilder<>(simpleQuery);
         int id = -1;

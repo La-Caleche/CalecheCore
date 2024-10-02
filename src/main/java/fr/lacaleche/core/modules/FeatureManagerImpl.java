@@ -4,10 +4,9 @@ import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.generic.ModelFilter;
 import fr.lacaleche.core.databases.mysql.morph.builder.sql.Where;
 import fr.lacaleche.core.modules.features.impl.StoredFeature;
-import fr.lacaleche.core.modules.interfaces.IFeatureManager;
-import fr.lacaleche.core.modules.interfaces.FeaturePredicate;
-import fr.lacaleche.core.modules.interfaces.IModule;
 import fr.lacaleche.core.modules.features.interfaces.IFeature;
+import fr.lacaleche.core.modules.interfaces.FeaturePredicate;
+import fr.lacaleche.core.modules.interfaces.IFeatureManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -132,7 +131,7 @@ public abstract class FeatureManagerImpl implements IFeatureManager {
                 .cache(storedFeature -> storedFeature.name().equals(featureName))
                 .sql(sql -> {
                     sql.where(new Where("name", featureName));
-                    if (!global) sql.where(new Where("host", Core.get().getHost()));
+                    if (!global) sql.where(new Where("host", Core.get().conf().getHost()));
                 })
                 .def(() -> new StoredFeature<>(featureName, defaultValue, type, global)).getOne();
         feature.setType(type);
