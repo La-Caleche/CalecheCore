@@ -14,17 +14,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
-public class PropertiesParser<T> extends AbstractParser<T> {
-
-    public PropertiesParser(Query<T> query, Object parent) {
-        super(query, parent);
-    }
+public class PropertiesParser extends AbstractParser {
 
     @Override
-    public void apply(ResultSet rs, T t) throws SQLException {
+    public <T> T apply(ResultSet rs, T t, Query<T> query, Object parent) throws SQLException {
         Reflect reflect = Reflect.on(t);
 
-        for (Field f : this.getProperties()) {
+        for (Field f : this.getProperties(query.getClazz())) {
             Property property = f.getAnnotation(Property.class);
             String columnName = property.column();
             if (columnName.isBlank() || columnName.equals("."))
@@ -32,11 +28,13 @@ public class PropertiesParser<T> extends AbstractParser<T> {
 
             this.setValue(reflect, f.getName(), rs.getObject(this.toSnakeCase(columnName)));
         }
+
+        return t;
     }
 
     @Override
-    public void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) {
-        for (Field f : this.getProperties()) {
+    public <T> void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) {
+        for (Field f : this.getProperties(builder.getQuery().getClazz())) {
             Property property = f.getAnnotation(Property.class);
             String column = property.column().isBlank() || property.column().equalsIgnoreCase(".") ? f.getName() : property.column();
 
@@ -45,8 +43,8 @@ public class PropertiesParser<T> extends AbstractParser<T> {
     }
 
     @Override
-    public void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder) {
-        for (Field f : this.getProperties()) {
+    public <T> void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder) {
+        for (Field f : this.getProperties(builder.getQuery().getClazz())) {
             Property property = f.getAnnotation(Property.class);
             String column = property.column().isBlank() || property.column().equalsIgnoreCase(".") ? f.getName() : property.column();
 
@@ -54,8 +52,8 @@ public class PropertiesParser<T> extends AbstractParser<T> {
         }
     }
 
-    public List<Field> getProperties() {
-        return this.getAnnotatedFields(Property.class);
+    public List<Field> getProperties(Class<?> clazz) {
+        return this.getAnnotatedFields(clazz, Property.class);
     }
 
 }

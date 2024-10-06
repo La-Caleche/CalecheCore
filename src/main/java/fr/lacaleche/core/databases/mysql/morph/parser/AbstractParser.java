@@ -6,7 +6,6 @@ import fr.lacaleche.core.databases.mysql.models.annotations.Entity;
 import fr.lacaleche.core.databases.mysql.models.annotations.Id;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.InsertQueryBuilder;
 import fr.lacaleche.core.databases.mysql.morph.builder.builders.UpdateQueryBuilder;
-import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.Parser;
 import fr.lacaleche.core.databases.mysql.morph.parser.strategy.interfaces.SqlStrategy;
 import org.joor.Reflect;
@@ -20,35 +19,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public abstract class AbstractParser<T> implements Parser<T> {
-
-    private Query<T> query;
-    private Object parent;
-
-    public AbstractParser(Query<T> query, Object parent) {
-        this.query = query;
-        this.parent = parent;
-    }
-
-    @Override
-    public Class<T> getClazz() {
-        return query.getClazz();
-    }
-
-    @Override
-    public Query<T> getQuery() {
-        return query;
-    }
-
-    @Override
-    public Object getParent() {
-        return parent;
-    }
-
-    @Override
-    public List<Field> getAnnotatedFields(Class<? extends Annotation> annotation) {
-        return this.getAnnotatedFields(this.getClazz(), annotation);
-    }
+public abstract class AbstractParser implements Parser {
 
     @Override
     public List<Field> getAnnotatedFields(Class<?> clazz, Class<? extends Annotation> annotation) {
@@ -66,11 +37,6 @@ public abstract class AbstractParser<T> implements Parser<T> {
     }
 
     @Override
-    public Field getIdField() {
-        return this.getIdField(this.getClazz());
-    }
-
-    @Override
     public Field getIdField(Class<?> clazz) {
         Field field = Arrays.stream(clazz.getDeclaredFields()).filter(f -> f.isAnnotationPresent(Id.class)).findFirst().orElse(null);
 
@@ -85,11 +51,6 @@ public abstract class AbstractParser<T> implements Parser<T> {
         }
 
         return field;
-    }
-
-    @Override
-    public String getTable() {
-        return this.getTable(this.getClazz());
     }
 
     @Override
@@ -117,11 +78,11 @@ public abstract class AbstractParser<T> implements Parser<T> {
     }
 
     @Override
-    public void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) throws SQLException {
+    public <T> void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) throws SQLException {
     }
 
     @Override
-    public void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder) {
+    public <T> void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder) {
     }
 
     @Override

@@ -9,7 +9,9 @@ import java.util.stream.Stream;
 
 public interface IModelFilterBuilder<T extends Model> {
 
-    IModelFilterBuilder<T> model(Class<T> clazz);
+    IModelFilterBuilder<T> model(Class<? extends T> clazz);
+
+    IModelFilterBuilder<T> modelFromUnknown(Class<?> clazz);
 
     IModelFilterBuilder<T> cache(Predicate<T> predicate);
 

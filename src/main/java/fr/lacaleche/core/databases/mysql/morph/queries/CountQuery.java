@@ -13,7 +13,6 @@ import java.sql.SQLException;
 
 public class CountQuery<T> extends QueryImpl<T> implements ICountQuery<T> {
 
-    private final SqlParser<T> parser;
     private final SqlPredicate<T> predicate;
     private final SelectQueryBuilder<T> builder;
     private int count;
@@ -24,7 +23,6 @@ public class CountQuery<T> extends QueryImpl<T> implements ICountQuery<T> {
 
     public CountQuery(Class<T> clazz, Datastore datastore, SqlPredicate<T> sqlPredicate) {
         super(datastore, clazz);
-        this.parser = new SqlParser<>(this);
         this.predicate = sqlPredicate;
         this.builder = new SelectQueryBuilder<>(this);
         this.count = 0;
@@ -34,7 +32,7 @@ public class CountQuery<T> extends QueryImpl<T> implements ICountQuery<T> {
     }
 
     private void buildQuery() {
-        this.getBuilder().select("COUNT(*)").from(this.getParser().getTable());
+        this.getBuilder().select("COUNT(*)").from(this.getParser().getTable(this.getClazz()));
         if (this.predicate != null) this.getPredicate().resolve(this.getBuilder());
     }
 
@@ -45,10 +43,6 @@ public class CountQuery<T> extends QueryImpl<T> implements ICountQuery<T> {
     @Override
     public SelectQueryBuilder<T> getBuilder() {
         return builder;
-    }
-
-    private SqlParser<T> getParser() {
-        return this.parser;
     }
 
     @Override

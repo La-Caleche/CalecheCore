@@ -1,19 +1,14 @@
 package fr.lacaleche.core.databases.mysql.morph.parser.parsers;
 
-import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
 import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.BlobParser;
 import fr.lacaleche.core.databases.mysql.morph.serializer.interfaces.Serializer;
 import org.joor.Reflect;
 
-public abstract class AbstractBlobParser<T> extends AbstractParser<T> implements BlobParser<T> {
-
-    public AbstractBlobParser(Query<T> query, Object parent) {
-        super(query, parent);
-    }
+public abstract class AbstractBlobParser extends AbstractParser implements BlobParser {
 
     @Override
-    public <U extends Serializer> U instantiate(Class<U> clazz) {
+    public <U extends Serializer<?>> U instantiate(Class<U> clazz) {
         return Reflect.onClass(clazz).create().get();
     }
 }

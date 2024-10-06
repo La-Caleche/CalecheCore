@@ -3,7 +3,8 @@ package fr.lacaleche.core.databases.mysql;
 import fr.lacaleche.core.Core;
 import fr.lacaleche.core.databases.mysql.morph.DatastoreImpl;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
-import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
+import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
+import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.Parser;
 import fr.lacaleche.core.databases.mysql.morph.parser.parsers.*;
 import fr.lacaleche.core.databases.mysql.morph.parser.strategy.SqlStrategyFactory;
 import fr.lacaleche.core.utils.CoreConfig;
@@ -31,7 +32,8 @@ public class SqlDatabaseImpl implements SqlDatabase {
     private final Datastore datastore;
     private final SqlStrategyFactory sqlStrategyFactory;
 
-    private List<IPair<Integer, Class<? extends AbstractParser>>> parsers;
+    private final List<IPair<Integer, Parser>> parsers;
+    private final SqlParser defaultSqlParser;
 
     public SqlDatabaseImpl() {
         this.datastore = new DatastoreImpl(this);
@@ -39,11 +41,13 @@ public class SqlDatabaseImpl implements SqlDatabase {
 
         this.parsers = new ArrayList<>();
 
-        this.addParser(SetIdParser.class, 0);
-        this.addParser(PropertiesParser.class, 1);
-        this.addParser(HasOneParser.class, 2);
-        this.addParser(HasManyParser.class, 3);
-        this.addParser(BelongsToParser.class, 4);
+        this.addParser(new SetIdParser(), 0);
+        this.addParser(new PropertiesParser(), 1);
+        this.addParser(new HasOneParser(), 2);
+        this.addParser(new HasManyParser(), 3);
+        this.addParser(new BelongsToParser(), 4);
+
+        this.defaultSqlParser = new SqlParser(this.parsers);
     }
 
     @Override
@@ -115,18 +119,25 @@ public class SqlDatabaseImpl implements SqlDatabase {
     }
 
     @Override
-    public List<IPair<Integer, Class<? extends AbstractParser>>> getParsers() {
+    public List<IPair<Integer, Parser>> getParsers() {
         return parsers;
     }
 
     @Override
-    public void addParser(Class<? extends AbstractParser> parser, int priority) {
+    public void addParser(Parser parser, int priority) {
         this.parsers.add(new Pair<>(priority, parser));
+        if (this.defaultSqlParser == null) return ;
+        this.defaultSqlParser.reloadParserOrder(this.parsers);
     }
 
     @Override
     public SqlStrategyFactory getSqlStrategyFactory() {
         return sqlStrategyFactory;
+    }
+
+    @Override
+    public SqlParser getDefaultSqlParser() {
+        return defaultSqlParser;
     }
 
     private void refreshConnection() {

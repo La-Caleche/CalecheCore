@@ -26,19 +26,15 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class HasManyParser<T> extends AbstractParser<T> {
-
-    public HasManyParser(Query<T> query, Object parent) {
-        super(query, parent);
-    }
+public class HasManyParser extends AbstractParser {
 
     @Override
-    public void apply(ResultSet rs, T t) throws SQLException {
+    public <T> T apply(ResultSet rs, T t, Query<T> query, Object parent) throws SQLException {
         Reflect reflect = Reflect.on(t);
-        Field idField = this.getIdField();
+        Field idField = this.getIdField(query.getClazz());
         int tId = reflect.get(idField.getName());
 
-        for (Field f : this.getHasMany()) {
+        for (Field f : this.getHasMany(query.getClazz())) {
             HasMany hasMany = f.getAnnotation(HasMany.class);
             Class<?> clazz = f.getType();
 
@@ -59,7 +55,7 @@ public class HasManyParser<T> extends AbstractParser<T> {
             final String finalIdColumnName = idColumnName;
 
             if (hasMany.table().isEmpty()) {
-                Stream<SqlModel> models = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasMany.clazz()).parent(t).cache(model -> {
+                Stream<SqlModel> models = new ModelFilter<SqlModel>().model(hasMany.clazz()).parent(t).cache(model -> {
                     Reflect modelReflect = Reflect.on(model);
                     String field = hasMany.field();
 
@@ -86,33 +82,32 @@ public class HasManyParser<T> extends AbstractParser<T> {
 
             this.checkBelongs(hasMany, ids);
 
-            Stream<SqlModel> models = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasMany.clazz()).parent(t).cache(model -> ids.contains(model.getId())).sql(sql -> sql.where(new Where.In(finalIdColumnName, ids))).getAll();
+            Stream<SqlModel> models = new ModelFilter<SqlModel>().model(hasMany.clazz()).parent(t).cache(model -> ids.contains(model.getId())).sql(sql -> sql.where(new Where.In(finalIdColumnName, ids))).getAll();
             List<SqlModel> refs = models.collect(Collectors.toList());
 
             this.setValue(reflect, f.getName(), refs);
         }
+
+        return t;
     }
 
     private boolean compareIdWithField(Reflect reflect, String field, int id) {
-        Object result = reflect.get(field);
-        if (result == null) return false;
-
-        if (result instanceof Integer integer)
-            return integer == id;
-        else if (result instanceof SqlModel sqlModel)
-            return sqlModel.getId() == id;
-        else if (result instanceof String string)
-            return Integer.parseInt(string) == id;
-        return false;
+        return switch (reflect.get(field)) {
+            case null -> false;
+            case Integer integer -> integer == id;
+            case SqlModel sqlModel -> sqlModel.getId() == id;
+            case String string -> Integer.parseInt(string) == id;
+            default -> false;
+        };
     }
 
     private void checkBelongs(HasMany hasMany, List<Integer> ids) {
-        Class<SqlModel> hasManyClazz = (Class<SqlModel>) hasMany.clazz();
+        Class<? extends SqlModel> hasManyClazz = hasMany.clazz();
         if (!this.getAnnotatedFields(hasManyClazz, BelongsTo.class).isEmpty()) {
             Logger.info("BelongsTo not empty for " + hasManyClazz.getName());
             for (Field bField : this.getAnnotatedFields(hasManyClazz, BelongsTo.class)) {
                 BelongsTo belongsTo = bField.getAnnotation(BelongsTo.class);
-                new ModelFilter<SqlModel>().model((Class<SqlModel>) bField.getType()).sql(sql -> sql.where(new Where.In(belongsTo.column(), ids))).getAll();
+                new ModelFilter<SqlModel>().modelFromUnknown(bField.getType()).sql(sql -> sql.where(new Where.In(belongsTo.column(), ids))).getAll();
             }
         }
     }
@@ -157,8 +152,8 @@ public class HasManyParser<T> extends AbstractParser<T> {
         return ids;
     }
 
-    public List<Field> getHasMany() {
-        return this.getAnnotatedFields(HasMany.class);
+    public List<Field> getHasMany(Class<?> clazz) {
+        return this.getAnnotatedFields(clazz, HasMany.class);
     }
 
 }

@@ -18,13 +18,11 @@ import java.time.LocalDateTime;
 
 public class UpdateQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
 
-    private final SqlParser<T> parser;
     private final T object;
     private final UpdateQueryBuilder<T> builder;
 
     public UpdateQuery(Datastore datastore, T object) {
-        super(datastore, (Class<T>) object.getClass());
-        this.parser = new SqlParser<>(this);
+        super(datastore, object.getClass());
         this.object = object;
         this.builder = new UpdateQueryBuilder<>(this);
 
@@ -38,16 +36,10 @@ public class UpdateQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
         ISqlModel sqlModel = (ISqlModel) this.object;
         Reflect reflect = Reflect.on(this.object);
 
-        this.getBuilder().update(this.getParser().getTable());
+        this.getBuilder().update(this.getParser().getTable(this.getClazz()));
         this.getParser().updateQuery(reflect, this.getBuilder());
-
         this.getBuilder().set(new Update("updated_at", Timestamp.valueOf(LocalDateTime.now())));
-
         this.getBuilder().where(new Where("id", sqlModel.getId()));
-    }
-
-    private SqlParser<T> getParser() {
-        return this.parser;
     }
 
     @Override

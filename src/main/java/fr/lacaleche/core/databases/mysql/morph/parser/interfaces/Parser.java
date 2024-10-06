@@ -13,31 +13,19 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
-public interface Parser<T> {
+public interface Parser {
 
-    void apply(ResultSet rs, T t) throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException;
+    <T> T apply(ResultSet rs, T t, Query<T> query, Object parent) throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException;
 
-    void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) throws SQLException;
+    <T> void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) throws SQLException;
 
-    void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder);
+    <T> void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder);
 
     int getReferenceId(Object object);
 
-    Class<T> getClazz();
-
-    Query<T> getQuery();
-
-    Object getParent();
-
-    List<Field> getAnnotatedFields(Class<? extends Annotation> annotation);
-
     List<Field> getAnnotatedFields(Class<?> clazz, Class<? extends Annotation> annotation);
 
-    Field getIdField();
-
     Field getIdField(Class<?> clazz);
-
-    String getTable();
 
     String getTable(Class<?> clazz);
 

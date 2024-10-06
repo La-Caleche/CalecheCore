@@ -17,13 +17,18 @@ import fr.lacaleche.core.utils.seripet.strategy.SeripetStrategyFactory;
 import fr.lacaleche.core.utils.seripet.typesconverter.TypeConverterFactory;
 
 public class Seripet implements CoreSerializer {
-    
+
+    private final SerializerImpl serializer;
+    private final DeserializerImpl deserializer;
     private final SeripetStrategyFactory strategyFactory;
     private final TypeConverterFactory typeConverterFactory;
     
     public Seripet() {
         this.strategyFactory = new SeripetStrategyFactory();
         this.typeConverterFactory = new TypeConverterFactory();
+
+        this.serializer = new SerializerImpl(this);
+        this.deserializer = new DeserializerImpl(this);
     }
     
     public static CoreSerializer getInstance() {
@@ -32,17 +37,17 @@ public class Seripet implements CoreSerializer {
     
     @Override
     public SerializedResult serialize(Object object) {
-        return new SerializerImpl().serialize(object);
+        return this.serializer.serialize(object);
     }
 
     @Override
     public <T> DeserializedResult<T> deserialize(String json) {
-        return new DeserializerImpl().deserialize(this.toJson(json));
+        return this.deserializer.deserialize(this.toJson(json));
     }
 
     @Override
     public DeserializedResult<Class<?>> deserializeClass(String json) {
-        return new DeserializerImpl().deserializeClass(this.toJson(json));
+        return this.deserializer.deserializeClass(this.toJson(json));
     }
 
     @Override

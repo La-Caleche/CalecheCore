@@ -15,8 +15,8 @@ import java.util.List;
 
 public class SimpleQueryBuilder<T> extends SqlQueryBuilder<T> {
 
-    private String stringQuery;
-    private List<Object> parameters;
+    private final String stringQuery;
+    private final List<Object> parameters;
 
     public SimpleQueryBuilder(Query<T> query, String stringQuery) {
         super(query);

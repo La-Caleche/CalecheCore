@@ -2,7 +2,8 @@ package fr.lacaleche.core.databases.mysql;
 
 import fr.lacaleche.core.databases.generic.interfaces.Database;
 import fr.lacaleche.core.databases.mysql.morph.interfaces.Datastore;
-import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
+import fr.lacaleche.core.databases.mysql.morph.parser.SqlParser;
+import fr.lacaleche.core.databases.mysql.morph.parser.interfaces.Parser;
 import fr.lacaleche.core.databases.mysql.morph.parser.strategy.SqlStrategyFactory;
 import fr.lacaleche.core.utils.commons.pairs.IPair;
 
@@ -21,10 +22,12 @@ public interface SqlDatabase extends Database {
 
     Connection getConnection();
 
-    List<IPair<Integer, Class<? extends AbstractParser>>> getParsers();
+    List<IPair<Integer, Parser>> getParsers();
 
     SqlStrategyFactory getSqlStrategyFactory();
 
-    void addParser(Class<? extends AbstractParser> parser, int priority);
+    void addParser(Parser parser, int priority);
+
+    SqlParser getDefaultSqlParser();
 
 }

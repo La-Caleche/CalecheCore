@@ -18,23 +18,19 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
-public class HasOneParser<T> extends AbstractParser<T> {
-
-    public HasOneParser(Query<T> query, Object parent) {
-        super(query, parent);
-    }
+public class HasOneParser extends AbstractParser {
 
     @Override
-    public void apply(ResultSet rs, T t) throws SQLException {
+    public <T> T apply(ResultSet rs, T t, Query<T> query, Object parent) throws SQLException {
         Reflect reflect = Reflect.on(t);
-        Field idField = this.getIdField();
+        Field idField = this.getIdField(query.getClazz());
         int tId = reflect.get(idField.getName());
 
-        for (Field f : this.getHasOne()) {
+        for (Field f : this.getHasOne(query.getClazz())) {
             HasOne hasOne = f.getAnnotation(HasOne.class);
 
             if (hasOne.table().isEmpty()) {
-                SqlModel ref = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasOne.clazz()).parent(t).sql((sql) -> sql.where(new Where(hasOne.field(), tId))).getOne();
+                SqlModel ref = new ModelFilter<SqlModel>().model(hasOne.clazz()).parent(t).sql((sql) -> sql.where(new Where(hasOne.field(), tId))).getOne();
 
                 this.setValue(reflect, f.getName(), ref);
                 continue;
@@ -55,10 +51,12 @@ public class HasOneParser<T> extends AbstractParser<T> {
 
             if (id == -1) continue;
 
-            SqlModel ref = new ModelFilter<SqlModel>().model((Class<SqlModel>) hasOne.clazz()).parent(t).sql((sql) -> sql.where(new Where(finalIdColumnName, id))).getOne();
+            SqlModel ref = new ModelFilter<SqlModel>().model(hasOne.clazz()).parent(t).sql((sql) -> sql.where(new Where(finalIdColumnName, id))).getOne();
 
             this.setValue(reflect, f.getName(), ref);
         }
+
+        return t;
     }
 
     private int getHasOneId(HasOne hasOne, int tId) throws SQLException {
@@ -78,8 +76,8 @@ public class HasOneParser<T> extends AbstractParser<T> {
         return id;
     }
 
-    public List<Field> getHasOne() {
-        return this.getAnnotatedFields(HasOne.class);
+    public List<Field> getHasOne(Class<?> clazz) {
+        return this.getAnnotatedFields(clazz, HasOne.class);
     }
 
 }

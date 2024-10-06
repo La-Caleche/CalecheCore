@@ -13,10 +13,10 @@ import fr.lacaleche.core.utils.seripet.strategy.interfaces.SeripetStrategy;
 
 public class SerializerImpl implements ISerializer {
 
-    private final SeripetStrategyFactory strategyFactory;
+    private final Seripet seripet;
 
-    public SerializerImpl() {
-        this.strategyFactory = CoreSerializer.get().getFactory();
+    public SerializerImpl(Seripet seripet) {
+        this.seripet = seripet;
     }
 
     @Override
@@ -29,9 +29,9 @@ public class SerializerImpl implements ISerializer {
     }
 
     private ObjectNode processObject(Object object) throws SerializationException {
-        SeripetStrategy<? extends BaseJsonNode, ?> strategy = this.strategyFactory.getStrategies().stream()
+        SeripetStrategy<? extends BaseJsonNode, ?> strategy = this.seripet.getFactory().getStrategies().stream()
                 .filter(seripetStrategy -> seripetStrategy.supports(object.getClass())).findFirst()
-                .orElse(this.strategyFactory.getDefaultStrategy());
+                .orElse(this.seripet.getFactory().getDefaultStrategy());
         Seripet.debug(Source.at("Serializer Processing Object"), "Strategy for %s is %s", object.getClass().getName(), strategy.getClass().getName());
         BaseJsonNode node = strategy.serialize(object);
 

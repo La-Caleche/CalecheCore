@@ -8,7 +8,7 @@ public interface IDeserializer {
 
     <T> DeserializedResult<T> deserialize(JsonNode jsonNode) throws DeserializationException;
 
-    DeserializedResultImpl<Class<?>> deserializeClass(JsonNode jsonNode) throws DeserializationException;
+    DeserializedResult<Class<?>> deserializeClass(JsonNode jsonNode) throws DeserializationException;
 
     <T> T processNode(JsonNode jsonNode);
 

@@ -16,8 +16,8 @@ import java.util.stream.Collectors;
 
 public class UpdateQueryBuilder<T> extends SqlQueryBuilder<T> {
 
-    private List<Update> updates;
-    private List<Where> conditions;
+    private final List<Update> updates;
+    private final List<Where> conditions;
 
     public UpdateQueryBuilder(Query<T> query) {
         super(query);

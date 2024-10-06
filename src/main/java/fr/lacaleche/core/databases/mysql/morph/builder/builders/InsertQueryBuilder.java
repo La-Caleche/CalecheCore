@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 
 public class InsertQueryBuilder<T> extends SqlQueryBuilder<T> {
 
-    private List<Insert> inserts;
+    private final List<Insert> inserts;
 
     public InsertQueryBuilder(Query<T> query) {
         super(query);

@@ -15,13 +15,11 @@ import java.sql.SQLException;
 
 public class DeleteQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
 
-    private final SqlParser<T> parser;
     private final T object;
     private final DeleteQueryBuilder<T> builder;
 
     public DeleteQuery(Datastore datastore, T object) {
-        super(datastore, (Class<T>) object.getClass());
-        this.parser = new SqlParser<>(this);
+        super(datastore, object.getClass());
         this.object = object;
         this.builder = new DeleteQueryBuilder<>(this);
 
@@ -35,12 +33,8 @@ public class DeleteQuery<T> extends QueryImpl<T> implements IUpdateQuery<T> {
     private void buildQuery() {
         ISqlModel sqlModel = (ISqlModel) this.object;
 
-        this.getBuilder().delete(this.getParser().getTable());
+        this.getBuilder().delete(this.getParser().getTable(this.getClazz()));
         this.getBuilder().where(new Where("id", sqlModel.getId()));
-    }
-
-    private SqlParser<T> getParser() {
-        return this.parser;
     }
 
     @Override

@@ -4,7 +4,7 @@ import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.Query;
 
 public class Selector implements Query {
 
-    private String value;
+    private final String value;
     private String alias;
 
     public Selector(String value) {

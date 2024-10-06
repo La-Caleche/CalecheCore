@@ -17,69 +17,48 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
 
-public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
+public class SqlParser extends AbstractParser implements ObjectParser {
 
     private final Objenesis objenesis;
-    private T result;
-    private boolean valid = false;
+    private List<Parser> orderedParsers;
 
-    private List<? extends AbstractParser> orderedParsers;
-
-    public SqlParser(Query<T> query, Object parent) {
-        super(query, parent);
-
+    public SqlParser(List<IPair<Integer, Parser>> parsers) {
         this.objenesis = new ObjenesisStd();
-
-        List<IPair<Integer, Class<? extends AbstractParser>>> prioritizedParsers = new ArrayList<>(getDatabase().getParsers());
-        prioritizedParsers.sort(Comparator.comparingInt(IPair::getLeft));
-
-        this.orderedParsers = prioritizedParsers.stream().map(IPair::getRight).map((clazz) -> {
-            try {
-                return clazz.getConstructor(Query.class, Object.class).newInstance(this.getQuery(), this.getParent());
-            } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
-                Logger.warning("Unable to instantiate parser %s", clazz.getName());
-                return null;
-            }
-        }).toList();
-    }
-
-    public SqlParser(Query<T> query) {
-        this(query, null);
+        this.reloadParserOrder(parsers);
     }
 
     @Override
-    public void apply(ResultSet rs) throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException {
-        this.result = this.objenesis.newInstance(this.getClazz());
+    public <T> T apply(ResultSet rs, Query<T> query, Object parent) throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException {
+        T result = this.objenesis.newInstance(query.getClazz());
+        return this.apply(rs, result, query, parent);
+    }
 
-        Reflect reflect = Reflect.on(this.result);
+    @Override
+    public <T> T apply(ResultSet rs, T result, Query<T> query, Object parent) throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException {
+        Reflect reflect = Reflect.on(result);
         Map<String, String> cachedvalues = new HashMap<>();
         reflect.set("cachedValues", cachedvalues);
 
-        this.apply(rs, this.result);
-    }
-
-    @Override
-    public void apply(ResultSet rs, T t) throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException {
         this.orderedParsers.forEach((parser) -> {
             try {
-                parser.apply(rs, t);
+                parser.apply(rs, result, query, parent);
             } catch (SQLException | InvocationTargetException | NoSuchMethodException | IllegalAccessException e) {
                 Logger.warning("Unable to apply parser %s", parser.getClass().getName());
                 Logger.warning("└ Error : %s", e.getMessage());
             }
         });
-
-        this.loaded(t);
-        this.valid = this.valid(t);
+        if (result == null) return null;
+        this.loaded(result);
+        return this.valid(result) ? result : null;
     }
 
     @Override
-    public void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder) {
+    public <T> void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder) {
         this.orderedParsers.forEach((parser) -> parser.insertQuery(reflect, builder));
     }
 
     @Override
-    public void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) {
+    public <T> void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) {
         this.orderedParsers.forEach((parser) -> {
             try {
                 parser.updateQuery(reflect, builder);
@@ -91,26 +70,28 @@ public class SqlParser<T> extends AbstractParser<T> implements ObjectParser<T> {
     }
 
     @Override
-    public List<? extends AbstractParser> getOrderedParsers() {
+    public List<Parser> getOrderedParsers() {
         return orderedParsers;
     }
 
     @Override
-    public T get() {
-        return this.valid ? this.result : null;
+    public Parser getParser(Class<? extends Parser> clazz) {
+        return this.orderedParsers.stream().filter((parser) -> parser.getClass().equals(clazz)).findFirst().orElse(null);
     }
 
-    @Override
-    public <U extends Parser<T>> U getParser(Class<? extends AbstractParser> clazz) {
-        return (U) this.orderedParsers.stream().filter((parser) -> parser.getClass().equals(clazz)).findFirst().orElse(null);
+    public void reloadParserOrder(List<IPair<Integer, Parser>> parsers) {
+        List<IPair<Integer, Parser>> prioritizedParsers = new ArrayList<>(parsers);
+        prioritizedParsers.sort(Comparator.comparingInt(IPair::getLeft));
+
+        this.orderedParsers = prioritizedParsers.stream().map(IPair::getRight).toList();
     }
 
-    private void loaded(T t) throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+    private <T> void loaded(T t) throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         Method method = t.getClass().getMethod("loaded");
         method.invoke(t);
     }
 
-    private boolean valid(T t) throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+    private <T> boolean valid(T t) throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         Method method = t.getClass().getMethod("valid");
         return (boolean) method.invoke(t);
     }

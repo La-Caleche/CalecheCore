@@ -130,7 +130,7 @@ public class SelectQueryBuilder<T> extends SqlQueryBuilder<T> {
 
             for (final Where where : conditions.stream().toList()) {
                 if (where.getValue() == null) continue ;
-                if (where.getValue() instanceof List list) {
+                if (where.getValue() instanceof List<?> list) {
                     if (where instanceof Where.In || where instanceof Where.NotIn) {
                         final int from = index;
                         for (final Object o : list) {

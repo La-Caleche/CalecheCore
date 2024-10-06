@@ -18,9 +18,9 @@ import java.util.Arrays;
 
 public abstract class SqlQueryBuilder<T> implements QueryBuilder<T>, AutoCloseable {
 
-    private Query<T> query;
+    private final Query<T> query;
 
-    private StringBuilder debugBuilder;
+    private final StringBuilder debugBuilder;
     private PreparedStatement statement;
     private ResultSet resultSet;
     private String table;

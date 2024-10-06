@@ -10,8 +10,8 @@ import java.util.stream.Stream;
 
 public abstract class KeyValue implements KeyValueQuery {
 
-    private String key;
-    private Object value;
+    private final String key;
+    private final Object value;
 
     public KeyValue(String key, Object value) {
         this.key = key;

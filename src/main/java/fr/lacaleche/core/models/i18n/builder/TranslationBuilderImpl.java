@@ -25,7 +25,6 @@ public abstract class TranslationBuilderImpl<C extends TranslationBuilder<C>> im
         this.locale = locale;
     }
 
-    @SuppressWarnings("unchecked")
     protected C self() {
         return (C) this;
     }

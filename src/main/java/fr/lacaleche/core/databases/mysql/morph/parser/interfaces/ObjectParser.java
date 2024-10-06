@@ -1,20 +1,18 @@
 package fr.lacaleche.core.databases.mysql.morph.parser.interfaces;
 
-import fr.lacaleche.core.databases.mysql.morph.parser.AbstractParser;
+import fr.lacaleche.core.databases.mysql.morph.interfaces.Query;
 
 import java.lang.reflect.InvocationTargetException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
-public interface ObjectParser<T> extends Parser<T> {
+public interface ObjectParser extends Parser {
 
-    void apply(ResultSet rs) throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException;
+    <T> T apply(ResultSet rs, Query<T> query, Object parent) throws SQLException, InvocationTargetException, NoSuchMethodException, IllegalAccessException;
 
-    T get();
+    Parser getParser(Class<? extends Parser> clazz);
 
-    <U extends Parser<T>> U getParser(Class<? extends AbstractParser> clazz);
-
-    List<? extends AbstractParser> getOrderedParsers();
+    List<Parser> getOrderedParsers();
 
 }

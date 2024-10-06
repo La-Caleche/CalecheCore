@@ -2,8 +2,8 @@ package fr.lacaleche.core.databases.mysql.morph.parser.interfaces;
 
 import fr.lacaleche.core.databases.mysql.morph.serializer.interfaces.Serializer;
 
-public interface BlobParser<T> extends Parser<T> {
+public interface BlobParser extends Parser {
 
-    <U extends Serializer> U instantiate(Class<U> clazz);
+    <U extends Serializer<?>> U instantiate(Class<U> clazz);
 
 }

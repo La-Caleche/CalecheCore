@@ -40,6 +40,11 @@ public class Subscriber extends JedisPubSub {
                 Logger.debugDev("Received a JSON message without an id. Ignoring. %s", message);
                 return;
             }
+            final String id = data.get("id").asText();
+            if (!Core.get().getPacketManager().getProtocolManager().packetRegistered(id)) {
+                Logger.debugDev("Received a packet with an id that is not registered %s", id);
+                return;
+            }
 
             DeserializedResult<Class<?>> packetClass = CoreSerializer.get().deserializeClass(message);
             if (packetClass.failed()) {

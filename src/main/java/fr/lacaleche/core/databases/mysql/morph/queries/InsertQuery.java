@@ -13,13 +13,11 @@ import java.sql.SQLException;
 
 public class InsertQuery<T> extends QueryImpl<T> implements IInsertQuery<T> {
 
-    private final SqlParser<T> parser;
     private final T object;
     private final InsertQueryBuilder<T> builder;
 
     public InsertQuery(Datastore datastore, T object) {
-        super(datastore, (Class<T>) object.getClass());
-        this.parser = new SqlParser<>(this);
+        super(datastore, object.getClass());
         this.object = object;
         this.builder = new InsertQueryBuilder<>(this);
 
@@ -37,12 +35,8 @@ public class InsertQuery<T> extends QueryImpl<T> implements IInsertQuery<T> {
     private void buildQuery() {
         Reflect reflect = Reflect.on(this.object);
 
-        this.getBuilder().into(this.getParser().getTable());
+        this.getBuilder().into(this.getParser().getTable(this.getClazz()));
         this.getParser().insertQuery(reflect, this.getBuilder());
-    }
-
-    private SqlParser<T> getParser() {
-        return this.parser;
     }
 
     @Override
@@ -57,7 +51,7 @@ public class InsertQuery<T> extends QueryImpl<T> implements IInsertQuery<T> {
         ) {
             if (resultSet.next()) {
                 Reflect reflect = Reflect.on(this.object);
-                reflect.set(this.getParser().getIdField().getName(), resultSet.getInt(1));
+                reflect.set(this.getParser().getIdField(this.getClazz()).getName(), resultSet.getInt(1));
             }
         }
     }

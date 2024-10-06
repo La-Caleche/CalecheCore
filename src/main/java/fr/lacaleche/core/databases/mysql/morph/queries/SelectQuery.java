@@ -19,7 +19,6 @@ import java.util.stream.Stream;
 
 public class SelectQuery<T> extends QueryImpl<T> implements ISelectQuery<T> {
 
-    private final SqlParser<T> parser;
     private Set<T> set;
     private Stream<T> stream;
     private final SqlPredicate<T> predicate;
@@ -35,7 +34,6 @@ public class SelectQuery<T> extends QueryImpl<T> implements ISelectQuery<T> {
 
     public SelectQuery(Class<T> clazz, Datastore datastore, Object parent, SqlPredicate<T> sqlPredicate) {
         super(datastore, clazz);
-        this.parser = new SqlParser<>(this, parent);
         this.set = new HashSet<>();
         this.predicate = sqlPredicate;
         this.builder = new SelectQueryBuilder<>(this);
@@ -47,7 +45,7 @@ public class SelectQuery<T> extends QueryImpl<T> implements ISelectQuery<T> {
     }
 
     private void buildQuery() {
-        this.getBuilder().select("*").from(this.getParser().getTable());
+        this.getBuilder().select("*").from(this.getParser().getTable(this.getClazz()));
         if (this.getPredicate() != null) {
             this.getPredicate().resolve(this.getBuilder());
         }
@@ -61,10 +59,6 @@ public class SelectQuery<T> extends QueryImpl<T> implements ISelectQuery<T> {
     @Override
     public SqlPredicate<T> getPredicate() {
         return predicate;
-    }
-
-    private SqlParser<T> getParser() {
-        return this.parser;
     }
 
     @Override
@@ -89,8 +83,7 @@ public class SelectQuery<T> extends QueryImpl<T> implements ISelectQuery<T> {
                 ResultSet set = this.getBuilder().execute();
         ) {
             while (set.next()) {
-                this.getParser().apply(set);
-                this.set.add(this.getParser().get());
+                this.set.add(this.getParser().apply(set, this, null));
             }
             this.set = this.set.stream().filter(Objects::nonNull).collect(Collectors.toSet());
         }

@@ -4,8 +4,8 @@ import fr.lacaleche.core.databases.mysql.morph.builder.interfaces.Query;
 
 public class Order implements Query {
 
-    private String value;
-    private Direction direction;
+    private final String value;
+    private final Direction direction;
 
     public Order(String value, Direction direction) {
         this.value = value;

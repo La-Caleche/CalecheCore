@@ -19,17 +19,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
-public class BelongsToParser<T> extends AbstractParser<T> {
-
-    public BelongsToParser(Query<T> query, Object parent) {
-        super(query, parent);
-    }
+public class BelongsToParser extends AbstractParser {
 
     @Override
-    public void apply(ResultSet rs, T t) throws SQLException {
+    public <T> T apply(ResultSet rs, T t, Query<T> query, Object parent) throws SQLException {
         Reflect reflect = Reflect.on(t);
 
-        for (Field f : this.getBelongs()) {
+        for (Field f : this.getBelongs(query.getClazz())) {
             BelongsTo belongs = f.getAnnotation(BelongsTo.class);
 
             String columnName = belongs.column();
@@ -51,28 +47,30 @@ public class BelongsToParser<T> extends AbstractParser<T> {
             int id = rs.getInt(this.toSnakeCase(columnName));
             if (id == 0) continue;
 
-            if (this.getParent() != null) {
-                if (f.getType() == this.getParent().getClass()) {
-                    if (f.getType().isAssignableFrom(SqlModel.class) && this.getParent() instanceof SqlModel parentModel) {
-                        if (parentModel.getId() == id) this.setValue(reflect, f.getName(), this.getParent());
+            if (parent != null) {
+                if (f.getType() == parent.getClass()) {
+                    if (f.getType().isAssignableFrom(SqlModel.class) && parent instanceof SqlModel parentModel) {
+                        if (parentModel.getId() == id) this.setValue(reflect, f.getName(), parent);
                     } else {
-                        this.setValue(reflect, f.getName(), this.getParent());
+                        this.setValue(reflect, f.getName(), parent);
                     }
                     continue;
                 }
             }
 
             String finalIdColumnName = idColumnName;
-            SqlModel ref = new ModelFilter<SqlModel>().model((Class<SqlModel>) modelClazz).cache(model -> model.getId() == id).sql(sql -> sql.where(new Where(finalIdColumnName, id))).parent(t).getOne();
+            SqlModel ref = new ModelFilter<SqlModel>().modelFromUnknown(modelClazz).cache(model -> model.getId() == id).sql(sql -> sql.where(new Where(finalIdColumnName, id))).parent(t).getOne();
             if (ref == null) continue;
 
             this.setValue(reflect, f.getName(), ref);
         }
+
+        return t;
     }
 
     @Override
-    public void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) {
-        for (Field f : this.getBelongs()) {
+    public <T> void updateQuery(Reflect reflect, UpdateQueryBuilder<T> builder) {
+        for (Field f : this.getBelongs(builder.getQuery().getClazz())) {
             BelongsTo belongs = f.getAnnotation(BelongsTo.class);
             String column = belongs.column().isBlank() || belongs.column().equalsIgnoreCase(".") ? f.getName() : belongs.column();
             Object ref = reflect.get(f.getName());
@@ -83,8 +81,8 @@ public class BelongsToParser<T> extends AbstractParser<T> {
     }
 
     @Override
-    public void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder) {
-        for (Field f : this.getBelongs()) {
+    public <T> void insertQuery(Reflect reflect, InsertQueryBuilder<T> builder) {
+        for (Field f : this.getBelongs(builder.getQuery().getClazz())) {
             BelongsTo belongs = f.getAnnotation(BelongsTo.class);
             String column = belongs.column().isBlank() || belongs.column().equalsIgnoreCase(".") ? f.getName() : belongs.column();
             Object ref = reflect.get(f.getName());
@@ -94,8 +92,8 @@ public class BelongsToParser<T> extends AbstractParser<T> {
         }
     }
 
-    public List<Field> getBelongs() {
-        return this.getAnnotatedFields(BelongsTo.class);
+    public List<Field> getBelongs(Class<?> clazz) {
+        return this.getAnnotatedFields(clazz, BelongsTo.class);
     }
 
 }

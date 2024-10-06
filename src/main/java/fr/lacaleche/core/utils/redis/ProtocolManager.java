@@ -2,6 +2,7 @@ package fr.lacaleche.core.utils.redis;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
+import fr.lacaleche.core.utils.logger.Logger;
 import fr.lacaleche.core.utils.redis.exceptions.BadPacketException;
 import fr.lacaleche.core.utils.redis.packet.PacketImpl;
 import fr.lacaleche.core.utils.redis.packet.annotations.Packet;
@@ -21,6 +22,10 @@ public class ProtocolManager {
     public Class<? extends PacketImpl> getPacketFor(String packetId) throws BadPacketException {
         if (this.getPackets().containsKey(packetId)) return this.getPackets().get(packetId);
         else throw new BadPacketException(packetId);
+    }
+
+    public boolean packetRegistered(String packet) {
+        return this.getPackets().containsKey(packet);
     }
 
     public boolean packetRegistered(Class<? extends PacketImpl> packet) {
