@@ -5,12 +5,11 @@ variables:
 
 stages:
   - build
-  - publish
 
 build:
   stage: build
   script:
-    - ./gradlew --build-cache --refresh-dependencies clean build
+    - ./gradlew --build-cache --refresh-dependencies clean shadowJar publish
   cache:
     key: "$CI_COMMIT_REF_NAME"
     policy: push
@@ -19,13 +18,5 @@ build:
   artifacts:
     paths:
       - build/libs/*.jar
-  only:
-    - main
-    - tags
-
-publish:
-  stage: publish
-  script:
-    - ./gradlew --build-cache --refresh-dependencies publish
   only:
     - tags
