@@ -1,5 +1,5 @@
 plugins {
-    id("fr.lacaleche.caldle") version "1.2.2"
+    id("fr.lacaleche.caldle") version "1.2.3"
 }
 
 dependencies {
