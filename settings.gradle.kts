@@ -16,4 +16,9 @@ pluginManagement {
             }
         }
     }
+
+    plugins {
+        id("fr.lacaleche.caldle") version settings.providers.gradleProperty("caldleVersion")
+        id("fr.lacaleche.caldle.dev-dependencies-override") version settings.providers.gradleProperty("caldleVersion")
+    }
 }
