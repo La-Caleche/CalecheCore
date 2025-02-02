@@ -162,7 +162,8 @@ public class SqlDatabaseImpl implements SqlDatabase {
                 .append(sqlNode.node("host").getString())
                 .append(":").append(sqlNode.node("port").getString())
                 .append("/").append(sqlNode.node("database").getString())
-                .append("?useSSL=false");
+                .append("?useSSL=false")
+                .append(Core.get().conf().inDev() ? "&allowPublicKeyRetrieval=true" : "");
 
         try {
             Class.forName("com.mysql.cj.jdbc.Driver"); // Manually load the driver to avoid class not found exception.. (I don't know why it's not working without this line)
