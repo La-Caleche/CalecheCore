@@ -1,3 +1,7 @@
+plugins {
+    id("fr.lacaleche.caldle")
+}
+
 dependencies {
     implementation(libs.redis.client)
 
