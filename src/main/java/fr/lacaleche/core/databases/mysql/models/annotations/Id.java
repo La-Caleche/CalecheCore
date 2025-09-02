@@ -11,4 +11,12 @@ public @interface Id {
 
     String column() default ".";
 
+    Type type() default Type.AUTO_INCREMENT;
+
+    enum Type {
+        AUTO_INCREMENT,
+        UUID,
+        CUSTOM
+    }
+
 }

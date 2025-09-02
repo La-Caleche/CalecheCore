@@ -8,6 +8,7 @@ import org.joor.Reflect;
 import java.lang.reflect.Field;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.UUID;
 
 public class SetIdParser extends AbstractParser {
 
@@ -24,7 +25,12 @@ public class SetIdParser extends AbstractParser {
         if (columnName.isBlank() || columnName.equals("."))
             columnName = idField.getName();
 
-        this.setValue(reflect, idField.getName(), rs.getInt(columnName));
+        if (idAnnotation.type() == Id.Type.UUID)
+            this.setValue(reflect, idField.getName(), rs.getObject(columnName, UUID.class));
+        else if (idAnnotation.type() == Id.Type.AUTO_INCREMENT)
+            this.setValue(reflect, idField.getName(), rs.getInt(columnName));
+        else this.setValue(reflect, idField.getName(), rs.getString(columnName));
+
         reflect.call("cache");
         return t;
     }
