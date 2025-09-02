@@ -291,15 +291,7 @@ public interface Core {
     }
 
     static <T, R> Class<R> matchClass(Class<T> clazz, Class<R> returnType) {
-        if (returnType == null) throw new IllegalArgumentException("Return type cannot be null");
-        if (!returnType.isAssignableFrom(clazz)) {
-            throw new IllegalArgumentException("Return type " + returnType.getName() + " is not assignable from " + clazz.getName());
-        }
-        @SuppressWarnings("unchecked") Class<R> result = (Class<R>) get().getClassMatcher().match(clazz);
-        if (result == null) {
-            throw new IllegalArgumentException("No match found for class " + clazz.getName() + " with return type " + returnType.getName());
-        }
-        return result;
+        return (Class<R>) matchClass(clazz);
     }
 
     static Core get() {
