@@ -32,32 +32,38 @@ public interface Core {
 
     /**
      * TODO
-     * */
+     *
+     */
     JedisFactory getJedisFactory();
 
     /**
      * TODO
-     * */
+     *
+     */
     void registerJedisFactory(JedisFactory factory);
 
     /**
      * TODO
-     * */
+     *
+     */
     PacketManager getPacketManager();
 
     /**
      * TODO
-     * */
+     *
+     */
     ModelManager getModelManager();
 
     /**
      * TODO
-     * */
+     *
+     */
     <T> T getDatabase();
 
     /**
      * TODO
-     * */
+     *
+     */
     void setDatabase(Database dbManager);
 
     /**
@@ -65,12 +71,14 @@ public interface Core {
      *
      * @since 1.0.0
      *
-     * */
+     *
+     */
     <T extends IListenerManager> T getListenerManager();
 
     /**
      * TODO
-     * */
+     *
+     */
     void setListenerManager(IListenerManager manager);
 
     /**
@@ -78,17 +86,20 @@ public interface Core {
      *
      * @since 1.0.0
      *
-     * */
+     *
+     */
     ITransactionManager getTransactionManager();
 
     /**
      * TODO
-     * */
+     *
+     */
     void setTransactionManager(ITransactionManager manager);
 
     /**
      * TODO
-     * */
+     *
+     */
     ICentralModuleManager getCentralModuleManager();
 
     /**
@@ -121,46 +132,51 @@ public interface Core {
 
     /**
      * TODO
-     * */
+     *
+     */
     void registerChild(Object child);
 
     /**
      * TODO
-     * */
+     *
+     */
     List<Object> getChilds();
 
     /**
      * TODO
-     * */
+     *
+     */
     SentryAPI getSentry();
 
     /**
      * Get logger
      *
-     * @since 1.0.0
-     *
      * @param child source of log
      * @return instance of child plugin logger
-     * */
+     * @since 1.0.0
+     *
+     */
     Logger getLogger(String color, String child);
 
     /**
      * Get logger
      *
+     * @return instance of child plugin logger
      * @since 1.0.0
      *
-     * @return instance of child plugin logger
-     * */
+     */
     Logger getLogger(String color);
 
     /**
      * TODO
-     * */
+     *
+     */
     boolean isDisabling();
 
     /**
      * TODO
-     * */
+     *
+     */
     void setDisabling(boolean disabling);
 
     /**
@@ -220,32 +236,38 @@ public interface Core {
 
     /**
      * TODO
-     * */
+     *
+     */
     CoreSettings conf();
 
     /**
      * TODO
-     * */
+     *
+     */
     File getDirectory(String path);
 
     /**
      * TODO
-     * */
+     *
+     */
     File getFile(File directory, String path);
 
     /**
      * TODO
-     * */
+     *
+     */
     File getFile(String path);
 
     /**
      * TODO
-     * */
+     *
+     */
     File overwriteDirectory(String path);
 
     /**
      * TODO
-     * */
+     *
+     */
     boolean isMainThread();
 
     static <T> T getModule(Class<T> module) {
@@ -268,13 +290,26 @@ public interface Core {
         return get().getClassMatcher().match(clazz);
     }
 
+    static <T, R> Class<R> matchClass(Class<T> clazz, Class<R> returnType) {
+        if (returnType == null) throw new IllegalArgumentException("Return type cannot be null");
+        if (!returnType.isAssignableFrom(clazz)) {
+            throw new IllegalArgumentException("Return type " + returnType.getName() + " is not assignable from " + clazz.getName());
+        }
+        @SuppressWarnings("unchecked") Class<R> result = (Class<R>) get().getClassMatcher().match(clazz);
+        if (result == null) {
+            throw new IllegalArgumentException("No match found for class " + clazz.getName() + " with return type " + returnType.getName());
+        }
+        return result;
+    }
+
     static Core get() {
         return CoreImpl.getCore();
     }
 
     /**
      * TODO
-     * */
+     *
+     */
     enum AppType {
 
         PAPER,
