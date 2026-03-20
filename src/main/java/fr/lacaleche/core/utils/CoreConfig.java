@@ -1,7 +1,6 @@
 package fr.lacaleche.core.utils;
 
-import fr.lacaleche.core.Core;
-import fr.lacaleche.core.utils.sentry.SentryAPIImpl;
+import fr.lacaleche.core.utils.logger.Logger;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
@@ -22,8 +21,9 @@ public class CoreConfig {
         try {
             tmpConfig = loader.load();
         } catch (IOException exception) {
-            SentryAPIImpl.getInstance().captureException(exception);
-            Core.get().shutdown("Failed to load caleche configuration file.");
+            System.err.println("Failed to load caleche configuration file.");
+            exception.printStackTrace();
+            throw new RuntimeException("Failed to load caleche configuration file", exception);
         }
 
         this.config = tmpConfig;
@@ -37,8 +37,8 @@ public class CoreConfig {
         try {
             loader.save(config);
         } catch (IOException exception) {
-            SentryAPIImpl.getInstance().captureException(exception);
-            Core.get().shutdown("Failed to save caleche configuration file.");
+            Logger.catchThrowable("Failed to save caleche configuration file.", exception);
+            System.exit(-1);
         }
     }
 

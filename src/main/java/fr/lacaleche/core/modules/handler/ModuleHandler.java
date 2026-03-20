@@ -44,51 +44,61 @@ public abstract class ModuleHandler implements IModuleHandler {
             return false;
         }
 
-        modules.put(index, new Pair<>(module.getClass(), module));
-        module.setHandler(this);
+        try {
+            modules.put(index, new Pair<>(module.getClass(), module));
+            module.setHandler(this);
 
-        Logger.debug(Source.searchClass(), "┌ Enabling %s", name);
-        Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#onEnable()", name);
-        module.onEnable();
-        Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerSql()", name);
-        module.registerSql();
-        Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerPackets()", name);
-        module.registerPackets();
-        Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerFeatures()", name);
-        module.registerFeatures();
-        Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerListeners()", name);
-        module.registerListeners();
-        Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerCommands()", name);
-        module.registerCommands();
-        Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerRecipes()", name);
-        module.registerRecipes();
-        Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerPlaceholders()", name);
-        module.registerPlaceholders();
+            Logger.debug(Source.searchClass(), "┌ Enabling %s", name);
+            Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#onEnable()", name);
+            module.onEnable();
+            Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerSql()", name);
+            module.registerSql();
+            Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerPackets()", name);
+            module.registerPackets();
+            Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerFeatures()", name);
+            module.registerFeatures();
+            Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerListeners()", name);
+            module.registerListeners();
+            Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerCommands()", name);
+            module.registerCommands();
+            Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerRecipes()", name);
+            module.registerRecipes();
+            Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#registerPlaceholders()", name);
+            module.registerPlaceholders();
 
-        Logger.debug(Source.searchClass(), "└ %s enabled", name);
-        module.setEnabled(true);
-        index++;
+            Logger.debug(Source.searchClass(), "└ %s enabled", name);
+            module.setEnabled(true);
+            index++;
+        } catch (Exception exception) {
+            Logger.catchThrowable(Source.searchClass(), "An error occurred while enabling module %s", exception, name);
+            modules.values().removeIf(m -> m.getLeft() == module.getClass());
+            return false;
+        }
 
         return true;
     }
 
     @Override
     public void disableModule(IModule module) {
-        if (!module.isEnabled() || module.disableLocked()) return;
+        try {
+            if (!module.isEnabled() || module.disableLocked()) return;
 
-        String name = module.getClass().getSimpleName().replace("Module", "");
-        modules.values().removeIf(m -> m.getLeft() == module.getClass());
+            String name = module.getClass().getSimpleName().replace("Module", "");
+            modules.values().removeIf(m -> m.getLeft() == module.getClass());
 
-        Logger.debug(Source.searchClass(), "┌ Disabling %s", name);
-        Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#onDisable()", name);
-        module.onDisable();
+            Logger.debug(Source.searchClass(), "┌ Disabling %s", name);
+            Logger.debug(Source.searchClass(), "│ \uD83D\uDF84 %s#onDisable()", name);
+            module.onDisable();
 
-        Logger.debug(Source.searchClass(), "└ %s disabled", name);
-        module.setEnabled(false);
-        index--;
+            Logger.debug(Source.searchClass(), "└ %s disabled", name);
+            module.setEnabled(false);
+            index--;
 
-        Core.get().getCommandManager().unregisterModuleCommands(module);
-        Core.get().<IListenerManager>getListenerManager().unregisterCustomListeners(module);
+            Core.get().getCommandManager().unregisterModuleCommands(module);
+            Core.get().<IListenerManager>getListenerManager().unregisterCustomListeners(module);
+        } catch (Exception exception) {
+            Logger.catchThrowable(Source.searchClass(), "An error occurred while disabling module %s", exception, module.getClass().getSimpleName());
+        }
     }
 
     @Override
