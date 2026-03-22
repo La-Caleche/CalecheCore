@@ -25,6 +25,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import java.io.File;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 
 public interface Core {
 
@@ -178,6 +179,12 @@ public interface Core {
      *
      */
     void setDisabling(boolean disabling);
+
+    /**
+     * TODO
+     */
+    <C> void registerRecipientParser(Class<C> clazz, Function<C, UUID> parser);
+
 
     /**
      * TODO

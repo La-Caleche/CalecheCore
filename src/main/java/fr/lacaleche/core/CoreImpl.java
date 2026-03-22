@@ -39,6 +39,7 @@ import org.joor.ReflectException;
 
 import java.io.File;
 import java.util.*;
+import java.util.function.Function;
 
 public class CoreImpl implements Core {
 
@@ -60,6 +61,7 @@ public class CoreImpl implements Core {
 
     private Locale<? extends TranslationBuilder<?>> defaultLocale;
 
+    private final Map<Object, Function<Object, UUID>> recipientParsers = new HashMap<>();
     private final Map<Object, CoreClient<?, ?>> recipientsCache = new HashMap<>();
     private final ClassMatcher classMatcher;
 
@@ -147,15 +149,30 @@ public class CoreImpl implements Core {
         CoreClient<?, ?> coreClient = this.recipientsCache.getOrDefault(recipient, null);
         if (coreClient != null) return coreClient;
 
-        final Reflect reflect = Reflect.on(recipient);
-        try {
-            final UUID uuid = reflect.call("getUniqueId").get();
-            if (uuid != null) {
-                coreClient = this.getClient(uuid);
-                if (coreClient != null) this.recipientsCache.put(recipient, coreClient);
+        Function<C, UUID> parser = (Function<C, UUID>) this.recipientParsers.get(recipient.getClass());
+        if (parser == null) {
+            final Reflect reflect = Reflect.on(recipient);
+            try {
+                final UUID uuid = reflect.call("getUniqueId").get();
+                if (uuid != null) {
+                    coreClient = this.getClient(uuid);
+                    if (coreClient != null) {
+                        this.recipientsCache.put(recipient, coreClient);
+                        return coreClient;
+                    }
+                }
+            } catch (ReflectException ignored) {
             }
-        } catch (ReflectException ignored) {
+
+            return null;
         }
+
+        final UUID uuid = parser.apply(recipient);
+        if (uuid == null) return null;
+
+        coreClient = this.getClient(uuid);
+        if (coreClient != null) this.recipientsCache.put(recipient, coreClient);
+
         return coreClient;
     }
 
@@ -206,6 +223,11 @@ public class CoreImpl implements Core {
     @Override
     public <C> void setCommandManager(CoreCommandManager<C> commandManager) {
         this.commandManager = commandManager;
+    }
+
+    @Override
+    public <C> void registerRecipientParser(Class<C> clazz, Function<C, UUID> parser) {
+        this.recipientParsers.put(clazz, (Function<Object, UUID>) parser);
     }
 
     @Override
