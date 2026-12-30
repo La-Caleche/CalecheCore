@@ -10,6 +10,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -209,6 +210,8 @@ public final class FakeMySql {
     private static String shown(Object value) {
         if (value == null) return "null";
         if (value instanceof Timestamp timestamp && timestamp.after(TESTS_ARE_BEFORE)) return "Timestamp <now>";
+        // Its own text names the time zone of the computer. This one is the hour the test wrote, wherever it runs.
+        if (value.getClass() == Date.class) return "Date " + new Timestamp(((Date) value).getTime());
         if (value instanceof ByteArrayInputStream stream) return "ByteArrayInputStream of " + stream.available() + " bytes";
         if (value instanceof List<?>) return "List " + value;
         return value.getClass().getSimpleName() + " " + value;
