@@ -1,0 +1,44 @@
+prepare INSERT INTO chests (name, content) VALUES (?, ?)
+    setString 1 String a
+    setObject 2 ByteArrayInputStream of 8 bytes
+    executeUpdate
+inserted Chest #1
+prepare INSERT INTO logs (source, data) VALUES (?, ?)
+    setString 1 String Insert Chest
+    setString 2 String {"id":1}
+    executeUpdate
+prepare SELECT * FROM logs WHERE id = ?
+    setObject 1 Integer 2
+    executeQuery
+told inserted Log #2
+prepare SELECT * FROM chests WHERE id = ?
+    setObject 1 Integer 1
+    executeQuery
+cache Chest #1
+loaded Chest #1
+valid Chest #1
+cache Chest #1
+told inserted Chest #1
+-> Chest #1, name=a, content=3 stones, createdAt=2024-03-01T10:00, updatedAt=null
+
+# changed
+prepare UPDATE chests SET `name` = ?, `created_at` = ?, `updated_at` = ?, `content` = ?, `updated_at` = ? WHERE id = ?
+    setString 1 String a'
+    setObject 2 LocalDateTime 2024-03-01T10:00
+    setObject 3 null
+    setObject 4 ByteArrayInputStream of 8 bytes
+    setObject 5 Timestamp <now>
+    setObject 6 Integer 1
+    executeUpdate
+saved Chest #1
+prepare INSERT INTO logs (source, data) VALUES (?, ?)
+    setString 1 String Update Chest
+    setString 2 String {"id":1,"name":{"before":"a","after":"a'"},"content":{"before":"3 stones","after":"4 stones"}}
+    executeUpdate
+prepare SELECT * FROM logs WHERE id = ?
+    setObject 1 Integer 3
+    executeQuery
+told inserted Log #3
+cache Chest #1
+told saved Chest #1
+open statements: 0

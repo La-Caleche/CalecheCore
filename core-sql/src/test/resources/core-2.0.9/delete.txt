@@ -1,0 +1,35 @@
+prepare SELECT * FROM warps WHERE id = ?
+    setObject 1 Integer 4
+    executeQuery
+cache Warp #4
+loaded Warp #4
+valid Warp #4
+prepare DELETE FROM warps WHERE id = ?
+    setObject 1 Integer 4
+    executeUpdate
+deleted Warp #4
+prepare INSERT INTO logs (source, data) VALUES (?, ?)
+    setString 1 String Delete Warp
+    setString 2 String {"id":4}
+    executeUpdate
+prepare SELECT * FROM logs WHERE id = ?
+    setObject 1 Integer 1
+    executeQuery
+told inserted Log #1
+expire Warp #4
+told deleted Warp #4
+in the cache: []
+
+# fails
+prepare SELECT * FROM warps WHERE id = ?
+    setObject 1 Integer 5
+    executeQuery
+cache Warp #5
+loaded Warp #5
+valid Warp #5
+prepare DELETE FROM warps WHERE id = ?
+    setObject 1 Integer 5
+    executeUpdate
+-> fails, RuntimeException of SQLException: Cannot delete a parent row
+in the cache: [Warp #5]
+open statements: 0

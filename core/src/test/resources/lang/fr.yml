@@ -1,0 +1,2 @@
+welcome.hello: "Bienvenue #{player} !"
+welcome.help: "Une question, #{player} ? Tapez /aide."

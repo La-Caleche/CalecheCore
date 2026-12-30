@@ -1,0 +1,27 @@
+prepare SELECT * FROM teams
+    executeQuery
+cache Team #9
+prepare SELECT * FROM team_badges WHERE team_id = ?
+    setObject 1 Integer 9
+    executeQuery
+prepare SELECT * FROM team_warps WHERE team_id = ?
+    setObject 1 Integer 9
+    executeQuery
+prepare SELECT * FROM owners WHERE owner_id IN (?, ?)
+    setString 1 String 4
+    setString 2 String 5
+    executeQuery
+prepare SELECT * FROM warps WHERE id IN (?, ?)
+    setString 1 String 4
+    setString 2 String 5
+    executeQuery
+cache Warp #4
+loaded Warp #4
+valid Warp #4
+cache Warp #5
+loaded Warp #5
+valid Warp #5
+loaded Team #9
+valid Team #9
+-> Team #9, name=Reds, warps=[Warp #4, Warp #5], badge=null, createdAt=2024-03-01T10:00, updatedAt=null
+open statements: 0

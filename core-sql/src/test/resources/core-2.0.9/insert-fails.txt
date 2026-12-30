@@ -1,0 +1,9 @@
+prepare INSERT INTO warps (name, host, visits, is_public) VALUES (?, ?, ?, ?)
+    setString 1 String spawn
+    setString 2 String build-1
+    setObject 3 Integer 0
+    setObject 4 Boolean false
+    executeUpdate
+-> fails, RuntimeException of SQLException: Duplicate entry 'spawn'
+in the cache: []
+open statements: 0

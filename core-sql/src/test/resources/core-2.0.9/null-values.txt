@@ -1,0 +1,74 @@
+prepare SELECT * FROM warps WHERE id = ?
+    setObject 1 Integer 4
+    executeQuery
+cache Warp #4
+loaded Warp #4
+valid Warp #4
+-> Warp #4, name=null, host=null, visits=0, isPublic=false, openedAt=null, owner=null, createdAt=null, updatedAt=null
+prepare UPDATE warps SET `name` = ?, `host` = ?, `visits` = ?, `is_public` = ?, `opened` = ?, `created_at` = ?, `updated_at` = ?, `updated_at` = ? WHERE id = ?
+    setString 1 String spawn
+    setObject 2 null
+    setObject 3 Integer 0
+    setObject 4 Boolean false
+    setObject 5 null
+    setObject 6 null
+    setObject 7 null
+    setObject 8 Timestamp <now>
+    setObject 9 Integer 4
+    executeUpdate
+saved Warp #4
+prepare INSERT INTO logs (source, data) VALUES (?, ?)
+    setString 1 String Update Warp
+    setString 2 String {"id":4,"name":{"before":"NULL","after":"spawn"}}
+    executeUpdate
+prepare SELECT * FROM logs WHERE id = ?
+    setObject 1 Integer 1
+    executeQuery
+told inserted Log #1
+cache Warp #4
+told saved Warp #4
+
+# already known
+prepare UPDATE warps SET `name` = ?, `host` = ?, `visits` = ?, `is_public` = ?, `opened` = ?, `created_at` = ?, `updated_at` = ?, `updated_at` = ? WHERE id = ?
+    setObject 1 null
+    setObject 2 null
+    setObject 3 Integer 0
+    setObject 4 Boolean false
+    setObject 5 null
+    setObject 6 null
+    setObject 7 null
+    setObject 8 Timestamp <now>
+    setObject 9 Integer 4
+    executeUpdate
+saved Warp #4
+prepare INSERT INTO logs (source, data) VALUES (?, ?)
+    setString 1 String Update Warp
+    setString 2 String {"id":4,"name":{"before":"spawn","after":"NULL"}}
+    executeUpdate
+prepare SELECT * FROM logs WHERE id = ?
+    setObject 1 Integer 2
+    executeQuery
+told inserted Log #2
+cache Warp #4
+told saved Warp #4
+
+# a new one
+prepare INSERT INTO warps (visits, is_public) VALUES (?, ?)
+    setObject 1 Integer 0
+    setObject 2 Boolean false
+    executeUpdate
+inserted Warp #3
+prepare INSERT INTO logs (source, data) VALUES (?, ?)
+    setString 1 String Insert Warp
+    setString 2 String {"id":3}
+    executeUpdate
+prepare SELECT * FROM logs WHERE id = ?
+    setObject 1 Integer 4
+    executeQuery
+told inserted Log #4
+prepare SELECT * FROM warps WHERE id = ?
+    setObject 1 Integer 3
+    executeQuery
+cache Warp #3
+told inserted Warp #3
+open statements: 0

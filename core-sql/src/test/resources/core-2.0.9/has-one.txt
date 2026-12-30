@@ -1,0 +1,14 @@
+prepare SELECT * FROM features
+    executeQuery
+cache Feature #2
+prepare SELECT * FROM feature_values WHERE feature_id = ?
+    setObject 1 Integer 2
+    executeQuery
+cache FeatureValue #6
+loaded FeatureValue #6
+valid FeatureValue #6
+loaded Feature #2
+valid Feature #2
+-> Feature #2, name=BLOCK_PHYSICS, value=FeatureValue #6, createdAt=2024-03-01T10:00, updatedAt=null
+-> FeatureValue #6, value=true, feature=Feature #2, createdAt=2024-03-01T10:00, updatedAt=null
+open statements: 0

@@ -1,0 +1,22 @@
+# What this server is, and its own name among the others.
+appName: build
+host: build-1
+# true on a developer's computer only: the console then shows the queries.
+dev: false
+
+# Without this section, the server keeps its options in a file and its texts are those of the jar.
+sql:
+  host: localhost
+  port: 3306
+  database: caleche
+  username: caleche
+  password: "an-invented-password"
+
+# Without this section, the server does not talk to the others.
+redis:
+  ip: localhost
+  port: 6379
+  timeout: 300
+  pass: "another-invented-password"
+  database: 0
+  mainChannel: nymbis

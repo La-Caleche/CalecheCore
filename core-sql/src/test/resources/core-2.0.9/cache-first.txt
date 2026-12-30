@@ -1,0 +1,16 @@
+prepare SELECT * FROM warps WHERE id = ?
+    setObject 1 Integer 4
+    executeQuery
+cache Warp #4
+loaded Warp #4
+valid Warp #4
+
+# in the cache
+-> Warp #4, name=spawn, host=build-1, visits=3, isPublic=true, openedAt=2024-03-01T10:00, owner=null, createdAt=2024-03-01T10:00, updatedAt=2024-03-02T11:30
+
+# not in the cache
+prepare SELECT * FROM warps WHERE name = ?
+    setString 1 String market
+    executeQuery
+-> nothing
+open statements: 0

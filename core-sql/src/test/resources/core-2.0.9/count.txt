@@ -1,0 +1,11 @@
+prepare SELECT COUNT(*) FROM warps
+    executeQuery
+-> 12
+prepare SELECT COUNT(*) FROM warps WHERE host = ?
+    setString 1 String build-1
+    executeQuery
+-> 0
+prepare SELECT COUNT(*) FROM warps
+    executeQuery
+-> 0
+open statements: 0

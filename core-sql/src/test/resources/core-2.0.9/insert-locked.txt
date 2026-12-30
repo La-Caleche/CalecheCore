@@ -1,0 +1,14 @@
+prepare INSERT INTO receipts (label) VALUES (?)
+    setString 1 String a
+    executeUpdate
+inserted Receipt #1
+prepare SELECT * FROM receipts WHERE id = ?
+    setObject 1 Integer 1
+    executeQuery
+cache Receipt #1
+loaded Receipt #1
+valid Receipt #1
+cache Receipt #1
+told inserted Receipt #1
+-> Receipt #1, label=a, createdAt=2024-03-01T10:00, updatedAt=null
+open statements: 0

@@ -1,0 +1,33 @@
+prepare SELECT * FROM warps WHERE id = ?
+    setObject 1 Integer 4
+    executeQuery
+cache Warp #4
+loaded Warp #4
+valid Warp #4
+prepare UPDATE warps SET `name` = ?, `host` = ?, `visits` = ?, `is_public` = ?, `opened` = ?, `created_at` = ?, `updated_at` = ?, `updated_at` = ? WHERE id = ?
+    setString 1 String spawn
+    setString 2 String build-2
+    setObject 3 Integer 3
+    setObject 4 Boolean true
+    setObject 5 LocalDateTime 2024-03-01T10:00
+    setObject 6 LocalDateTime 2024-03-01T10:00
+    setObject 7 LocalDateTime 2024-03-02T11:30
+    setObject 8 Timestamp <now>
+    setObject 9 Integer 4
+    executeUpdate
+-> fails, RuntimeException of SQLException: Data too long for column 'host'
+
+# the field is still to be saved
+prepare UPDATE warps SET `name` = ?, `host` = ?, `visits` = ?, `is_public` = ?, `opened` = ?, `created_at` = ?, `updated_at` = ?, `updated_at` = ? WHERE id = ?
+    setString 1 String spawn
+    setString 2 String build-2
+    setObject 3 Integer 3
+    setObject 4 Boolean true
+    setObject 5 LocalDateTime 2024-03-01T10:00
+    setObject 6 LocalDateTime 2024-03-01T10:00
+    setObject 7 LocalDateTime 2024-03-02T11:30
+    setObject 8 Timestamp <now>
+    setObject 9 Integer 4
+    executeUpdate
+-> fails, RuntimeException of SQLException: Data too long for column 'host'
+open statements: 0

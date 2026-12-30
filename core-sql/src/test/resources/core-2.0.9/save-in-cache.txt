@@ -1,0 +1,17 @@
+prepare SELECT * FROM warps
+    executeQuery
+cache Warp #4
+loaded Warp #4
+valid Warp #4
+cache Warp #4
+-> [Warp #4]
+prepare SELECT * FROM warps
+    executeQuery
+cache Warp #4
+loaded Warp #4
+valid Warp #4
+cache Warp #4
+cache Warp #4
+-> Warp #4, name=spawn, host=build-1, visits=3, isPublic=true, openedAt=2024-03-01T10:00, owner=null, createdAt=2024-03-01T10:00, updatedAt=2024-03-02T11:30
+in the cache: [Warp #4]
+open statements: 0

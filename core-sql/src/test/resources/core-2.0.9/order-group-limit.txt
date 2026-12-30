@@ -1,0 +1,6 @@
+prepare SELECT * FROM warps ORDER BY visits DESC LIMIT 5
+    executeQuery
+prepare SELECT * FROM warps WHERE host = ? GROUP BY world, host ORDER BY world ASC, id DESC LIMIT 1
+    setString 1 String build-1
+    executeQuery
+open statements: 0

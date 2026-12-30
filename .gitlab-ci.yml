@@ -1,22 +1,42 @@
-image: gradle:8.10.2-jdk21-alpine
+image: eclipse-temurin:25-jdk
 
 variables:
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  # The projects share the build JVM; bound concurrency and override the local heap.
+  GRADLE_OPTS: >-
+    -Dorg.gradle.daemon=false
+    -Dorg.gradle.jvmargs=-Xmx4g
+    -Dorg.gradle.workers.max=2
+    -Dorg.gradle.parallel=false
+  # Keep Gradle's dependency/wrapper cache inside the project dir so GitLab can cache it.
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle-home"
+
+default:
+  cache:
+    key: gradle-home
+    paths:
+      - .gradle-home/caches/modules-2
+      - .gradle-home/wrapper
 
 stages:
-  - build
+  - check
+  - publish
 
-build:
-  stage: build
+check:
+  stage: check
   script:
-    - ./gradlew --build-cache --refresh-dependencies clean publish
-  cache:
-    key: "$CI_COMMIT_REF_NAME"
-    policy: push
-    paths:
-      - build
+    # check covers the tests and the static analysis; jar also validates the packaging.
+    - ./gradlew check jar
+  rules:
+    - if: $CI_COMMIT_BRANCH
+
+publish:
+  stage: publish
+  script:
+    # In one build, a module would be published before the tests of the next one have run.
+    - ./gradlew test
+    - ./gradlew publish
   artifacts:
     paths:
-      - build/libs/*.jar
-  only:
-    - tags
+      - "*/build/libs/*.jar"
+  rules:
+    - if: $CI_COMMIT_TAG

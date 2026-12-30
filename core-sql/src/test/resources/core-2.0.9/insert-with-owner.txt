@@ -1,0 +1,63 @@
+prepare SELECT * FROM owners WHERE id = ?
+    setObject 1 Integer 7
+    executeQuery
+cache Owner #7
+prepare SELECT * FROM warps WHERE owner_id = ?
+    setObject 1 Integer 7
+    executeQuery
+cache Warp #4
+loaded Warp #4
+valid Warp #4
+cache Warp #5
+loaded Warp #5
+valid Warp #5
+loaded Owner #7
+valid Owner #7
+
+# the warp
+prepare INSERT INTO warps (name, visits, is_public) VALUES (?, ?, ?)
+    setString 1 String spawn
+    setObject 2 Integer 0
+    setObject 3 Boolean false
+    executeUpdate
+inserted Warp #42
+prepare INSERT INTO logs (source, data) VALUES (?, ?)
+    setString 1 String Insert Warp
+    setString 2 String {"id":42}
+    executeUpdate
+prepare SELECT * FROM logs WHERE id = ?
+    setObject 1 Integer 43
+    executeQuery
+told inserted Log #43
+prepare SELECT * FROM warps WHERE id = ?
+    setObject 1 Integer 42
+    executeQuery
+cache Warp #42
+told inserted Warp #42
+
+# its owner
+prepare UPDATE warps SET `name` = ?, `host` = ?, `visits` = ?, `is_public` = ?, `opened` = ?, `created_at` = ?, `updated_at` = ?, `owner_id` = ?, `updated_at` = ? WHERE id = ?
+    setString 1 String spawn
+    setObject 2 null
+    setObject 3 Integer 0
+    setObject 4 Boolean false
+    setObject 5 null
+    setObject 6 null
+    setObject 7 null
+    setObject 8 Integer 7
+    setObject 9 Timestamp <now>
+    setObject 10 Integer 42
+    executeUpdate
+saved Warp #42
+prepare INSERT INTO logs (source, data) VALUES (?, ?)
+    setString 1 String Update Warp
+    setString 2 String {"id":42,"owner":{"before":"NULL","after":"fr.lacaleche.core.sql.fixture.Owner@c3e1da95"}}
+    executeUpdate
+prepare SELECT * FROM logs WHERE id = ?
+    setObject 1 Integer 44
+    executeQuery
+told inserted Log #44
+cache Warp #42
+told saved Warp #42
+-> Warp #42, name=spawn, host=null, visits=0, isPublic=false, openedAt=null, owner=Owner #7, createdAt=null, updatedAt=null
+open statements: 0

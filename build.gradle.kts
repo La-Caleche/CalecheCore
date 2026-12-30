@@ -1,41 +1,24 @@
+import org.gradle.api.publish.maven.tasks.AbstractPublishToMaven
+
 plugins {
-    id("fr.lacaleche.caldle")
+    id("fr.lacaleche.caldle") apply false
 }
 
-dependencies {
-    implementation(libs.redis.client)
+// This project has no code of its own: published, it would be an empty jar beside the real ones.
+tasks.withType<AbstractPublishToMaven>().configureEach {
+    enabled = false
+}
 
-    implementation(libs.sentry)
+subprojects {
+    apply(plugin = "fr.lacaleche.caldle")
 
-    implementation(libs.mysql.connector.java)
-    implementation(libs.sql.formatter)
+    dependencies {
+        "testImplementation"(platform(rootProject.libs.junit.bom))
+        "testImplementation"(rootProject.libs.junit.jupiter)
+        "testRuntimeOnly"(rootProject.libs.junit.platform.launcher)
+    }
 
-    implementation(libs.objenesis)
-
-    implementation(libs.log4j.core)
-
-    compileOnlyApi(libs.commons.lang3)
-
-    api(libs.commons.text)
-    api(libs.commons.collections4)
-    api(libs.commons.io)
-
-    api(libs.guava)
-
-    api(libs.joor)
-    api(libs.reflections)
-
-    api(libs.configurate.yaml)
-
-    api(libs.jackson.databind)
-    api(libs.jackson.core)
-
-    api(libs.vavr)
-
-    api(libs.cloud.core)
-    api(libs.cloud.annotations)
-
-    testImplementation(libs.joor)
-    testImplementation(libs.reflections)
-    testImplementation(libs.okhttp)
+    tasks.withType<Test>().configureEach {
+        useJUnitPlatform()
+    }
 }

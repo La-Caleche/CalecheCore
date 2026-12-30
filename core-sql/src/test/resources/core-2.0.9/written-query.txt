@@ -1,0 +1,4 @@
+prepare create unique index migrations_file_name_uindex on migrations (file_name)
+prepare UPDATE warps SET host = 'build-2'
+prepare a text without a table
+open statements: 0

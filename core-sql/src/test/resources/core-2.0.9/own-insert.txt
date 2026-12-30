@@ -1,0 +1,5 @@
+prepare INSERT INTO migrations (migrated_at, file_name) VALUES (?, ?)
+    setObject 1 Date Fri Mar 01 10:00:00 CET 2024
+    setString 2 String a.sql
+    executeUpdate
+open statements: 0

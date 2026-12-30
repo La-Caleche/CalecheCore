@@ -1,0 +1,23 @@
+cache Warp #0
+prepare INSERT INTO warps (name, host, visits, is_public) VALUES (?, ?, ?, ?)
+    setString 1 String spawn
+    setString 2 String build-2
+    setObject 3 Integer 0
+    setObject 4 Boolean false
+    executeUpdate
+inserted Warp #1
+prepare INSERT INTO logs (source, data) VALUES (?, ?)
+    setString 1 String Insert Warp
+    setString 2 String {"id":1}
+    executeUpdate
+prepare SELECT * FROM logs WHERE id = ?
+    setObject 1 Integer 2
+    executeQuery
+told inserted Log #2
+prepare SELECT * FROM warps WHERE id = ?
+    setObject 1 Integer 1
+    executeQuery
+cache Warp #1
+told saved Warp #1
+-> Warp #1, name=spawn, host=build-2, visits=0, isPublic=false, openedAt=null, owner=null, createdAt=null, updatedAt=null
+open statements: 0

@@ -1,0 +1,7 @@
+prepare SELECT * FROM warps
+    executeQuery
+cache Warp #4
+loaded Warp #4
+valid Warp #4
+-> Warp #4, name=spawn, host=null, visits=0, isPublic=false, openedAt=null, owner=null, createdAt=null, updatedAt=null
+open statements: 0

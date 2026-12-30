@@ -1,0 +1,21 @@
+prepare SELECT * FROM ranks
+    executeQuery
+cache PlatformRank #3
+prepare SELECT * FROM rank_permissions WHERE rank_id = ?
+    setObject 1 Integer 3
+    executeQuery
+prepare SELECT * FROM permissions WHERE id IN (?, ?)
+    setString 1 String 1
+    setString 2 String 2
+    executeQuery
+cache Permission #1
+loaded Permission #1
+valid Permission #1
+cache Permission #2
+loaded Permission #2
+valid Permission #2
+loaded PlatformRank #3
+valid PlatformRank #3
+-> PlatformRank #3, slug=staff, permissions=[Permission #1, Permission #2], createdAt=2024-03-01T10:00, updatedAt=null
+in the cache: [Permission #1, Permission #2]
+open statements: 0

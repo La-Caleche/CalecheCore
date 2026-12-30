@@ -1,0 +1,33 @@
+prepare SELECT * FROM teams
+    executeQuery
+cache Team #9
+prepare SELECT * FROM team_badges WHERE team_id = ?
+    setObject 1 Integer 9
+    executeQuery
+prepare SELECT * FROM badges WHERE id = ?
+    setObject 1 Integer 3
+    executeQuery
+cache Badge #3
+loaded Badge #3
+valid Badge #3
+prepare SELECT * FROM team_warps WHERE team_id = ?
+    setObject 1 Integer 9
+    executeQuery
+loaded Team #9
+valid Team #9
+-> Team #9, name=Reds, warps=[], badge=Badge #3, createdAt=2024-03-01T10:00, updatedAt=null
+
+# fails
+prepare SELECT * FROM teams
+    executeQuery
+cache Team #9
+prepare SELECT * FROM team_badges WHERE team_id = ?
+    setObject 1 Integer 9
+    executeQuery
+prepare SELECT * FROM team_warps WHERE team_id = ?
+    setObject 1 Integer 9
+    executeQuery
+loaded Team #9
+valid Team #9
+-> Team #9, name=Reds, warps=[], badge=null, createdAt=2024-03-01T10:00, updatedAt=null
+open statements: 1

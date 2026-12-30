@@ -1,0 +1,67 @@
+prepare SELECT * FROM warps WHERE name = ?
+    setString 1 String spawn
+    executeQuery
+prepare SELECT * FROM warps WHERE visits = ?
+    setObject 1 Integer 3
+    executeQuery
+prepare SELECT * FROM warps WHERE is_public = ?
+    setObject 1 Boolean true
+    executeQuery
+prepare SELECT * FROM warps WHERE uuid = ?
+    setString 1 String 99999999-8888-7777-6666-555555555555
+    executeQuery
+prepare SELECT * FROM warps WHERE sort = ?
+    setString 1 String ASC
+    executeQuery
+prepare SELECT * FROM warps WHERE opened = ?
+    setObject 1 LocalDateTime 2024-03-01T10:00
+    executeQuery
+prepare SELECT * FROM warps WHERE opened = ?
+    setObject 1 Timestamp 2024-03-01 10:00:00.0
+    executeQuery
+prepare SELECT * FROM warps WHERE host = ?
+    executeQuery
+prepare SELECT * FROM warps WHERE visits = ?
+    setObject 1 List [1, 2]
+    executeQuery
+prepare SELECT * FROM warps WHERE world IN (?, ?)
+    setString 1 String overworld
+    setString 2 String nether
+    executeQuery
+prepare SELECT * FROM warps WHERE id IN (?, ?, ?)
+    setString 1 String 1
+    setString 2 String 2
+    setString 3 String 3
+    executeQuery
+prepare SELECT * FROM warps WHERE id IN ()
+    executeQuery
+prepare SELECT * FROM warps WHERE world NOT IN (?)
+    setString 1 String end
+    executeQuery
+prepare SELECT * FROM warps WHERE id NOT IN ()
+    executeQuery
+prepare SELECT * FROM warps WHERE host IS NULL
+    executeQuery
+prepare SELECT * FROM warps WHERE host IS NOT NULL
+    executeQuery
+prepare SELECT * FROM warps WHERE name LIKE ?
+    setString 1 String sp%
+    executeQuery
+prepare SELECT * FROM warps WHERE name NOT LIKE ?
+    setString 1 String sp%
+    executeQuery
+prepare SELECT * FROM warps WHERE is_public IS NOT ?
+    setObject 1 Boolean true
+    executeQuery
+prepare SELECT * FROM warps WHERE visits != ?
+    setObject 1 Integer 3
+    executeQuery
+
+# together
+prepare SELECT * FROM warps WHERE host = ? AND owner_id IS NULL AND world IN (?, ?) AND visits != ?
+    setString 1 String build-1
+    setString 2 String overworld
+    setString 3 String nether
+    setObject 4 Integer 3
+    executeQuery
+open statements: 0

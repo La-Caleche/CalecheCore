@@ -22,3 +22,16 @@ pluginManagement {
         id("fr.lacaleche.caldle.dev-dependencies-override") version settings.providers.gradleProperty("caldleVersion")
     }
 }
+
+plugins {
+    id("fr.lacaleche.caldle.dev-dependencies-override")
+}
+
+rootProject.name = "caleche-core"
+
+include(
+    "core",
+    "core-serial",
+    "core-redis",
+    "core-sql",
+)

@@ -1,0 +1,7 @@
+prepare SELECT * FROM receipts
+    executeQuery
+cache Receipt #2
+loaded Receipt #2
+valid Receipt #2
+-> Receipt #2, label=b, createdAt=2024-03-01T10:00, updatedAt=2024-03-01T10:00
+open statements: 0

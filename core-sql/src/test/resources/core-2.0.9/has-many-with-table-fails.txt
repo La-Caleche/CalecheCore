@@ -1,0 +1,10 @@
+prepare SELECT * FROM ranks
+    executeQuery
+cache PlatformRank #3
+prepare SELECT * FROM rank_permissions WHERE rank_id = ?
+    setObject 1 Integer 3
+    executeQuery
+loaded PlatformRank #3
+valid PlatformRank #3
+-> PlatformRank #3, slug=staff, permissions=null, createdAt=2024-03-01T10:00, updatedAt=null
+open statements: 1

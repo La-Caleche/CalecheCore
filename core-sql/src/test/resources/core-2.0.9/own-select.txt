@@ -1,0 +1,4 @@
+prepare SELECT username, COUNT(*) AS total FROM clients WHERE username IS NOT NULL
+    executeQuery
+-> Ada 2
+open statements: 0

@@ -1,0 +1,5 @@
+prepare SELECT * FROM warps WHERE id = ?
+    setObject 1 Integer 4
+    executeQuery
+-> fails, RuntimeException of SQLException: Table 'warps' doesn't exist
+open statements: 0

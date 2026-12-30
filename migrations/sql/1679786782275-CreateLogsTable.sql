@@ -6,15 +6,13 @@ You can run your migration by using DatabaseMigration artifact and running
 `java -jar DatabaseMigration.jar migrate`
 */
 
-CreateLogsTable {
-    create table logs
-    (
-        id         int auto_increment,
-        source     varchar(255)                        not null,
-        data       text                                not null,
-        created_at timestamp default CURRENT_TIMESTAMP null,
-        updated_at timestamp default CURRENT_TIMESTAMP null,
-        constraint logs_pk
-            primary key (id)
-    );
-}
+create table logs
+(
+    id         int auto_increment,
+    source     varchar(255)                        not null,
+    data       text                                not null,
+    created_at timestamp default CURRENT_TIMESTAMP null,
+    updated_at timestamp default CURRENT_TIMESTAMP null,
+    constraint logs_pk
+        primary key (id)
+);

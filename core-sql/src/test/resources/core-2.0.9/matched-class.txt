@@ -1,0 +1,19 @@
+prepare SELECT * FROM members
+    executeQuery
+cache Member #1
+prepare SELECT * FROM ranks WHERE id = ?
+    setObject 1 Integer 3
+    executeQuery
+cache PlatformRank #3
+prepare SELECT * FROM rank_permissions WHERE rank_id = ?
+    setObject 1 Integer 3
+    executeQuery
+loaded PlatformRank #3
+valid PlatformRank #3
+loaded Member #1
+valid Member #1
+-> Member #1, uuid=99999999, rank=PlatformRank #3, createdAt=2024-03-01T10:00, updatedAt=null
+
+# asked for
+-> PlatformRank #3, slug=staff, permissions=[], createdAt=2024-03-01T10:00, updatedAt=null
+open statements: 0
